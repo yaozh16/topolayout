@@ -1,0 +1,29 @@
+{
+  "nodes": [
+    {"id": "Gateway", "width": 136, "height": 56},
+    {"id": "API", "width": 126, "height": 56},
+    {"id": "Worker", "width": 126, "height": 56},
+    {"id": "Cache", "width": 126, "height": 56},
+    {"id": "Queue", "width": 126, "height": 56},
+    {"id": "Store", "width": 126, "height": 56}
+  ],
+  "edges": [
+    {"source": "Gateway", "target": "API"},
+    {"source": "Gateway", "target": "Worker"},
+    {"source": "API", "target": "Cache"},
+    {"source": "Worker", "target": "Queue"},
+    {"source": "API", "target": "Queue"},
+    {"source": "Worker", "target": "Cache"},
+    {"source": "Cache", "target": "Store"},
+    {"source": "Queue", "target": "Store"}
+  ],
+  "options": {
+    "direction": "LR",
+    "line_jump": "arc",
+    "jump_radius": 9,
+    "node_spacing": 76,
+    "rank_spacing": 86,
+    "edge_spacing": 20,
+    "port_spacing": 22
+  }
+}

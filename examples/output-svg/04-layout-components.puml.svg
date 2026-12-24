@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1840" height="2056" viewBox="0 0 1840 2056" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<title>Layered layout and orthogonal routing in Topolayout</title>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="9" refY="4.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="920" y="52" font-size="23" font-weight="bold" fill="#132d4a">Layered layout and orthogonal routing in Topolayout</text>
+<g color="#334155"><rect x="555.5" y="1964" width="729" height="62" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="920" y="1991" font-size="14" font-weight="normal" fill="currentColor">Arrows show data flow. Crossing detection runs after all group layouts are combined.</text>
+<text x="920" y="2010" font-size="14" font-weight="normal" fill="currentColor">Each edge can carry a label. The result includes label positions and the final canvas size.</text>
+</g>
+<g transform="translate(36.25008741863155 92)">
+<rect x="0" y="0" width="1767.499825162737" height="1838" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
+<text x="12" y="20" text-anchor="start" font-size="14" font-weight="bold" fill="#38516d">topolayout · Rust SDK</text>
+<rect x="36" y="354" width="1614.5" height="1130" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
+<text x="583.1666666666666" y="374" text-anchor="start" font-size="14" font-weight="bold" fill="#38516d">One layout scope · layout::solve_with()</text>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M1026.3067378651617,120 L1040.3067378651617,120 L1260.3067378651615,120 L1274.3067378651615,120" marker-end="url(#arrow)"><title>entry → groups</title></path>
+<path d="M893.3067378651618,190 L893.3067378651618,204 L893.3067378651618,304 A8 8 0 0 1 885.3067378651618,312 L582.1666666666666,312 A8 8 0 0 0 574.1666666666666,320 L574.1666666666666,366.57142857142856 A8 8 0 0 1 566.1666666666666,374.57142857142856 L240.5,374.57142857142856 A8 8 0 0 0 232.5,382.57142857142856 L232.5,498 L232.5,512" marker-end="url(#arrow)"><title>entry → layers</title></path>
+<path d="M1405.3067378651615,190 L1405.3067378651615,204 L1405.3067378651615,316 A8 8 0 0 1 1397.3067378651615,324 L1120.3333333333333,324 A8 8 0 0 0 1112.3333333333333,332 L1112.3333333333333,387.1428571428571 A8 8 0 0 1 1104.3333333333333,395.1428571428571 L280.5,395.1428571428571 A8 8 0 0 0 272.5,403.1428571428571 L272.5,498 L272.5,512" marker-end="url(#arrow)"><title>groups → layers</title></path>
+<path d="M332.5,671 L332.5,685 L332.5,835 L332.5,849" marker-end="url(#arrow)"><title>layers → order</title></path>
+<path d="M462.5,928.5 L476.5,928.5 L696.5,928.5 L710.5,928.5" marker-end="url(#arrow)"><title>order → position</title></path>
+<path d="M458.5,591.5 L472.5,591.5 L1159.5,591.5 A8 8 0 0 1 1167.5,599.5 L1167.5,878.5 A8 8 0 0 0 1175.5,886.5 L1212.5,886.5 L1226.5,886.5" marker-end="url(#arrow)"><title>layers → route</title></path>
+<path d="M978.5,928.5 L992.5,928.5 L1212.5,928.5 L1226.5,928.5" marker-end="url(#arrow)"><title>position → route</title></path>
+<path d="M1226.5,970.5 L1212.5,970.5 L1193.5,970.5 A8 8 0 0 0 1185.5,978.5 L1185.5,1164 A8 8 0 0 1 1177.5,1172 L713,1172 A8 8 0 0 0 705,1180 L705,1223.1666666666665 A8 8 0 0 1 697,1231.1666666666665 L485,1231.1666666666665 L471,1231.1666666666665" marker-end="url(#arrow)"><title>route → pack</title></path>
+<path d="M471,1280.8333333333335 L485,1280.8333333333335 L507,1280.8333333333335 A8 8 0 0 0 515,1272.8333333333335 L515,1264 A8 8 0 0 1 523,1256 L705,1256 L719,1256" marker-end="url(#arrow)"><title>pack → rules</title></path>
+<path d="M310.71428571428567,1316.5 L310.71428571428567,1330.5 L310.71428571428567,1414.2857142857142 A8 8 0 0 0 318.71428571428567,1422.2857142857142 L350.90000000000003,1422.2857142857142 A8 8 0 0 1 358.90000000000003,1430.2857142857142 L358.90000000000003,1584 A8 8 0 0 0 366.90000000000003,1592 L485.83315849606987,1592 A8 8 0 0 1 493.83315849606987,1600 L493.83315849606987,1634 L493.83315849606987,1648" marker-end="url(#arrow)"><title>pack → merge</title></path>
+<path d="M868.4285714285714,1326 L868.4285714285714,1340 L868.4285714285714,1376.142857142857 A5 5 0 0 0 868.4285714285714,1386.142857142857 L868.4285714285714,1393.7142857142858 A8 8 0 0 1 860.4285714285714,1401.7142857142858 L689.8000000000001,1401.7142857142858 A8 8 0 0 0 681.8000000000001,1409.7142857142858 L681.8000000000001,1596 A8 8 0 0 1 673.8000000000001,1604 L605.1664918294032,1604 A8 8 0 0 0 597.1664918294032,1612 L597.1664918294032,1634 L597.1664918294032,1648" marker-end="url(#arrow)"><title>rules → merge</title></path>
+<path d="M397.8571428571429,1316.5 L397.8571428571429,1330.5 L397.8571428571429,1373.142857142857 A8 8 0 0 0 405.8571428571429,1381.142857142857 L996.6999999999999,1381.142857142857 A8 8 0 0 1 1004.6999999999999,1389.142857142857 L1004.6999999999999,1585.933420751965 A6.066579248035055 6.066579248035055 0 0 0 1010.766579248035,1592 L1010.766579248035,1592 A6.066579248035055 6.066579248035055 0 0 1 1016.83315849607,1598.066579248035 L1016.83315849607,1634 L1016.83315849607,1648" marker-end="url(#arrow)"><title>pack → jumps</title></path>
+<path d="M950.1428571428571,1326 L950.1428571428571,1340 L950.1428571428571,1352.5714285714287 A8 8 0 0 0 958.1428571428571,1360.5714285714287 L1319.6000000000001,1360.5714285714287 A8 8 0 0 1 1327.6000000000001,1368.5714285714287 L1327.6000000000001,1596 A8 8 0 0 1 1319.6000000000001,1604 L1121.1664918294034,1604 A8 8 0 0 0 1113.1664918294034,1612 L1113.1664918294034,1634 L1113.1664918294034,1648" marker-end="url(#arrow)"><title>rules → jumps</title></path>
+<path d="M686.4998251627366,1718 L700.4998251627366,1718 L920.4998251627367,1718 L934.4998251627367,1718" marker-end="url(#arrow)"><title>merge → jumps</title></path>
+<path d="M1195.4998251627367,1718 L1209.4998251627367,1718 L1429.499825162737,1718 L1443.499825162737,1718" marker-end="url(#arrow)"><title>jumps → labels</title></path>
+<path d="M868.4285714285714,1376.142857142857 A5 5 0 0 0 868.4285714285714,1386.142857142857" stroke="white" stroke-width="6"/>
+<path d="M868.4285714285714,1376.142857142857 A5 5 0 0 0 868.4285714285714,1386.142857142857"/>
+</g>
+<g transform="translate(760.3067378651618 50)" color="#08675e">
+<rect width="266" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="133" y="34" font-size="17" font-weight="bold" fill="currentColor">Layout entry point</text>
+<text x="133" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Graph</text>
+<text x="133" y="82" font-size="14" font-weight="normal" fill="#35495e">layout_with() checks options</text>
+<text x="133" y="101" font-size="14" font-weight="normal" fill="#35495e">and picks a solver for flat</text>
+<text x="133" y="120" font-size="14" font-weight="normal" fill="#35495e">or grouped graphs.</text>
+</g>
+<g transform="translate(1274.3067378651615 50)" color="#08675e">
+<rect width="262" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="131" y="34" font-size="17" font-weight="bold" fill="currentColor">Group hierarchy</text>
+<text x="131" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · compound.rs</text>
+<text x="131" y="82" font-size="14" font-weight="normal" fill="#35495e">Maps each edge to its nodes'</text>
+<text x="131" y="101" font-size="14" font-weight="normal" fill="#35495e">lowest common ancestor.</text>
+<text x="131" y="120" font-size="14" font-weight="normal" fill="#35495e">Sizes groups inside out.</text>
+</g>
+<g transform="translate(206.5 512)" color="#08675e">
+<rect width="252" height="159" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="126" y="34" font-size="17" font-weight="bold" fill="currentColor">Layer assignment</text>
+<text x="126" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · graph.rs</text>
+<text x="126" y="82" font-size="14" font-weight="normal" fill="#35495e">Finds weakly connected</text>
+<text x="126" y="101" font-size="14" font-weight="normal" fill="#35495e">components, ranks nodes by</text>
+<text x="126" y="120" font-size="14" font-weight="normal" fill="#35495e">longest path and inserts</text>
+<text x="126" y="139" font-size="14" font-weight="normal" fill="#35495e">dummy nodes on long edges</text>
+</g>
+<g transform="translate(202.5 849)" color="#08675e">
+<rect width="260" height="159" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="130" y="34" font-size="17" font-weight="bold" fill="currentColor">Layer ordering</text>
+<text x="130" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · sort_rows()</text>
+<text x="130" y="82" font-size="14" font-weight="normal" fill="#35495e">Sorts by the mean or median</text>
+<text x="130" y="101" font-size="14" font-weight="normal" fill="#35495e">of neighbor positions and</text>
+<text x="130" y="120" font-size="14" font-weight="normal" fill="#35495e">swaps adjacent nodes to</text>
+<text x="130" y="139" font-size="14" font-weight="normal" fill="#35495e">reduce crossings</text>
+</g>
+<g transform="translate(710.5 858.5)" color="#08675e">
+<rect width="268" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="134" y="34" font-size="17" font-weight="bold" fill="currentColor">Node placement</text>
+<text x="134" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Layers::place()</text>
+<text x="134" y="82" font-size="14" font-weight="normal" fill="#35495e">Sets x coordinates from node</text>
+<text x="134" y="101" font-size="14" font-weight="normal" fill="#35495e">widths and spacing. Centers</text>
+<text x="134" y="120" font-size="14" font-weight="normal" fill="#35495e">parents over their children.</text>
+</g>
+<g transform="translate(1226.5 858.5)" color="#08675e">
+<rect width="266" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="133" y="34" font-size="17" font-weight="bold" fill="currentColor">Orthogonal routing</text>
+<text x="133" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Layers::route()</text>
+<text x="133" y="82" font-size="14" font-weight="normal" fill="#35495e">Assigns ports and channels,</text>
+<text x="133" y="101" font-size="14" font-weight="normal" fill="#35495e">reserves space for labels and</text>
+<text x="133" y="120" font-size="14" font-weight="normal" fill="#35495e">builds paths between layers</text>
+</g>
+<g transform="translate(194 1195.5)" color="#08675e">
+<rect width="277" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="138.5" y="34" font-size="17" font-weight="bold" fill="currentColor">Component packing</text>
+<text x="138.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · packing::compact()</text>
+<text x="138.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Fits connected components</text>
+<text x="138.5" y="101" font-size="14" font-weight="normal" fill="#35495e">onto a single canvas</text>
+</g>
+<g transform="translate(719 1186)" color="#08675e">
+<rect width="258" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="129" y="34" font-size="17" font-weight="bold" fill="currentColor">Rules and rerouting</text>
+<text x="129" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · layout</text>
+<text x="129" y="82" font-size="14" font-weight="normal" fill="#35495e">Applies pin, alignment and</text>
+<text x="129" y="101" font-size="14" font-weight="normal" fill="#35495e">order constraints. Reroutes</text>
+<text x="129" y="120" font-size="14" font-weight="normal" fill="#35495e">edges through fixed ports.</text>
+</g>
+<g transform="translate(404.49982516273656 1648)" color="#08675e">
+<rect width="282" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="141" y="34" font-size="17" font-weight="bold" fill="currentColor">Group expansion</text>
+<text x="141" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · compound.rs</text>
+<text x="141" y="82" font-size="14" font-weight="normal" fill="#35495e">Converts local coordinates to</text>
+<text x="141" y="101" font-size="14" font-weight="normal" fill="#35495e">canvas coordinates and extends</text>
+<text x="141" y="120" font-size="14" font-weight="normal" fill="#35495e">paths to their endpoints</text>
+</g>
+<g transform="translate(934.4998251627367 1648)" color="#08675e">
+<rect width="261" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="130.5" y="34" font-size="17" font-weight="bold" fill="currentColor">Crossing detection</text>
+<text x="130.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · routing/jumps.rs</text>
+<text x="130.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Marks crossings with arcs.</text>
+<text x="130.5" y="101" font-size="14" font-weight="normal" fill="#35495e">Uses smaller arcs or gaps</text>
+<text x="130.5" y="120" font-size="14" font-weight="normal" fill="#35495e">when space is tight.</text>
+</g>
+<g transform="translate(1443.499825162737 1648)" color="#08675e">
+<rect width="274" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="137" y="34" font-size="17" font-weight="bold" fill="currentColor">Edge label placement</text>
+<text x="137" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · routing/labels.rs</text>
+<text x="137" y="82" font-size="14" font-weight="normal" fill="#35495e">Avoids nodes, paths, jumps and</text>
+<text x="137" y="101" font-size="14" font-weight="normal" fill="#35495e">other labels, then expands the</text>
+<text x="137" y="120" font-size="14" font-weight="normal" fill="#35495e">canvas to fit the labels</text>
+</g>
+<text x="1150.3067378651617" y="86" font-size="14" font-weight="normal" fill="#243851">Grouped graph</text>
+<text x="1150.3067378651617" y="106" font-size="12" font-weight="normal" fill="#526983">compound::solve()</text>
+<text x="648.6326832796489" y="278" font-size="14" font-weight="normal" fill="#243851">Flat graph</text>
+<text x="648.6326832796489" y="298" font-size="12" font-weight="normal" fill="#526983">layout::solve()</text>
+<text x="893.9766666666666" y="420.1428571428571" font-size="14" font-weight="normal" fill="#243851">Subgraph for each group</text>
+<text x="893.9766666666666" y="440.1428571428571" font-size="12" font-weight="normal" fill="#526983">Tree::place()</text>
+<text x="419" y="755.5" font-size="14" font-weight="normal" fill="#243851">Nodes in each layer</text>
+<text x="419" y="775.5" font-size="12" font-weight="normal" fill="#526983">Layers::build()</text>
+<text x="586.5" y="914.5" font-size="14" font-weight="normal" fill="#243851">Order within each layer</text>
+<text x="986.8" y="557.5" font-size="14" font-weight="normal" fill="#243851">Aligned main path</text>
+<text x="986.8" y="577.5" font-size="12" font-weight="normal" fill="#526983">place_spine()</text>
+<text x="1102.5" y="914.5" font-size="14" font-weight="normal" fill="#243851">Node x coordinates</text>
+<text x="926.03" y="1139" font-size="14" font-weight="normal" fill="#243851">Nodes and paths</text>
+<text x="926.03" y="1158" font-size="14" font-weight="normal" fill="#243851">per component</text>
+<text x="610" y="1281" font-size="14" font-weight="normal" fill="#243851">Rules or ports</text>
+<text x="610" y="1301" font-size="12" font-weight="normal" fill="#526983">constraints::apply()</text>
+<text x="416.40000000000003" y="1531.5" font-size="14" font-weight="normal" fill="#243851">Local paths</text>
+<text x="774.3000000000001" y="1424.7987012987014" font-size="14" font-weight="normal" fill="#243851">Rerouted local paths</text>
+<text x="774.3000000000001" y="1444.7987012987014" font-size="12" font-weight="normal" fill="#526983">path::reroute()</text>
+<text x="774.0997142857143" y="1367.142857142857" font-size="14" font-weight="normal" fill="#243851">Flat graph paths</text>
+<text x="1417.6000000000001" y="1412.8846153846155" font-size="14" font-weight="normal" fill="#243851">Rerouted flat paths</text>
+<text x="810.4998251627367" y="1684" font-size="14" font-weight="normal" fill="#243851">Cross-group paths</text>
+<text x="810.4998251627367" y="1704" font-size="12" font-weight="normal" fill="#526983">Tree::extend()</text>
+<text x="1319.4998251627367" y="1684" font-size="14" font-weight="normal" fill="#243851">Paths and line jumps</text>
+<text x="1319.4998251627367" y="1704" font-size="12" font-weight="normal" fill="#526983">with_labels()</text>
+</g>
+</svg>

@@ -1,0 +1,275 @@
+# JSON v1 interface
+
+The CLI and C API use the same UTF-8 JSON [request](#request) and [response](#response).
+In a field path, `$` is the document root and `[]` stands for any array index. The first edge's label text is at `$.edges[0].label.text`.
+In a type, `[]` means an array. All indices start at zero. Each `enum` lists all possible string values. Use the exact spelling and case shown.
+
+## Request
+
+Field names are case-sensitive. Unknown fields cause an error. Required fields apply only when their parent object is present.
+Omit a field to use its default. Optional fields also accept `null` unless the default is `[]` or `{}`.
+
+| JSON field path | Type | Required | Default | Allowed values and behavior |
+|---|---|---|---|---|
+| `$.version` | integer | No | `1` | Only `1` is supported. |
+| `$.style` | object[] | No | Omitted | [Image styles](#image-styles) for SVG and PNG. Geometry requests skip this field. |
+| `$.nodes` | object[] | Yes | — | Nodes to place. An empty array is valid. |
+| `$.nodes[].id` | string | Yes | — | Node ID. Must be unique across nodes and groups. |
+| `$.nodes[].text` | string | No | `id` | Display text. Nodes can share text. Edges and constraints use IDs. |
+| `$.nodes[].width` | number | Yes | — | Node width, greater than zero. |
+| `$.nodes[].height` | number | Yes | — | Node height, greater than zero. |
+| `$.nodes[].parent` | string | No | Root | ID of the containing group. |
+| `$.groups` | object[] | No | `[]` | Containers for nodes and groups. Children can appear before their parents. |
+| `$.groups[].id` | string | Yes | — | Group ID. Must be unique across nodes and groups. |
+| `$.groups[].text` | string | No | `id` | Group title. A collapsed group keeps this text on its replacement node. |
+| `$.groups[].parent` | string | No | Root | ID of the enclosing group. Parent links must be acyclic. |
+| `$.edges` | object[] | No | `[]` | Directed connections between nodes. |
+| `$.edges[].source` | string | Yes | — | Node ID at the start of the edge. |
+| `$.edges[].target` | string | Yes | — | Node ID at the end of the edge. |
+| `$.edges[].from_port` | object | No | Automatic | Port on the source node. |
+| `$.edges[].from_port.side` | enum | Yes | — | Use `"left"`, `"right"`, `"top"` or `"bottom"` on the source node. |
+| `$.edges[].from_port.offset` | number | Yes | — | From `0` (left or top) to `1` (right or bottom). Use `0.5` for the midpoint. |
+| `$.edges[].to_port` | object | No | Automatic | Port on the target node. |
+| `$.edges[].to_port.side` | enum | Yes | — | Use `"left"`, `"right"`, `"top"` or `"bottom"` on the target node. |
+| `$.edges[].to_port.offset` | number | Yes | — | From `0` (left or top) to `1` (right or bottom). Use `0.5` for the midpoint. |
+| `$.edges[].class` | string | No | Omitted | Edges with the same class may merge during [aggregation or group collapse](#aggregation-and-collapse). |
+| `$.edges[].label` | object | No | No label | Use `{"text": ["POST", "/jobs"]}` for a [two-line label](#aggregation-and-collapse). |
+| `$.edges[].label.text` | string or string[] | Yes | — | Lines in display order. A `\n` starts a new line. An empty array removes the label. |
+| `$.edges[].label.width` | number | No | Measured | Positive width including padding. Overrides only the width. |
+| `$.edges[].label.height` | number | No | Measured | Positive height including padding. Overrides only the height. |
+| `$.constraints` | object[] | No | `[]` | Position, alignment, order and group size rules. |
+| `$.constraints[].type` | enum | Yes | — | `"pin"` fixes the top left of an item at `(x, y)`.<br>`"align"` aligns centers on one axis.<br>`"order"` places items in the listed order.<br>`"equal_size"` gives sibling groups the largest measured width and height in the set. |
+| `$.constraints[].id` | string | For `"pin"` | — | Node or group ID. |
+| `$.constraints[].x` | number | For `"pin"` | — | Left edge relative to the parent's content area, at least `0`. |
+| `$.constraints[].y` | number | For `"pin"` | — | Top edge relative to the parent's content area, at least `0`. |
+| `$.constraints[].axis` | enum | For `"align"` or `"order"` | — | `"x"` aligns centers in a column or orders items left to right.<br>`"y"` aligns centers in a row or orders items top to bottom. |
+| `$.constraints[].items` | string[] | For `"align"`, `"order"` or `"equal_size"` | — | Sibling IDs. `"equal_size"` takes only group IDs and skips collapsed groups. |
+| `$.options` | object | No | `{}` | Layout and routing settings. Distances must be positive, finite and in node units. |
+| `$.options.direction` | enum | No | `"TB"` | `"TB"` top to bottom<br>`"BT"` bottom to top<br>`"LR"` left to right<br>`"RL"` right to left |
+| `$.options.columns` | integer | No | Layered layout | A positive column count selects a grid. Nodes fill each row in input order. |
+| `$.options.routing` | enum | No | `"orthogonal"` | `"orthogonal"` uses horizontal and vertical segments.<br>`"straight"` connects distinct nodes directly and disables crossing marks. |
+| `$.options.bundling` | enum | No | `"auto"` | `"auto"` lets orthogonal routes share segments.<br>`"off"` routes each edge independently. Paths can still overlap. |
+| `$.options.line_jump` | enum | No | `"arc"` | `"arc"` requests a semicircle at a [crossing](#arcs-and-gaps-at-crossings).<br>`"gap"` leaves a break in the line.<br>`"none"` skips detection and omits `$.jumps`. |
+| `$.options.jump_radius` | number | No | `5` | Requested arc radius or half the gap width. |
+| `$.options.node_spacing` | number | No | `60` | Spacing between nodes in a layer. |
+| `$.options.rank_spacing` | number | No | `72` | Spacing between layers. |
+| `$.options.edge_spacing` | number | No | `16` | Spacing between routes. |
+| `$.options.port_spacing` | number | No | `16` | Spacing between ports on a node. |
+| `$.view` | object | No | Omitted | Logical sets, [aggregation and collapse](#aggregation-and-collapse). Even `{}` enables [index mappings](#original-id-lookup). |
+| `$.view.memberships` | object[] | No | `[]` | Logical sets that can overlap without changing group membership. |
+| `$.view.memberships[].id` | string | Yes | — | Unique set ID used in [regions](#regions-and-bundles). |
+| `$.view.memberships[].members` | string[] | Yes | — | Node IDs in the set. A node can belong to several sets. |
+| `$.view.shared` | object[] | No | `[]` | [Shared resources](../examples/input-json/18-memberships.json) to place near their users. |
+| `$.view.shared[].id` | string | Yes | — | ID of an existing resource node. |
+| `$.view.shared[].members` | string[] | Yes | — | User node IDs. The resource moves to their deepest common group or to the root. |
+| `$.view.aggregates` | object[] | No | `[]` | [Combine sibling nodes](#aggregation-and-collapse) into one node. |
+| `$.view.aggregates[].id` | string | Yes | — | New ID unique across nodes, groups and aggregates. |
+| `$.view.aggregates[].members` | string[] | Yes | — | Nonempty list of sibling node IDs. Each node can join at most one aggregate. |
+| `$.view.aggregates[].width` | number | No | `96` | Positive width of the replacement node. |
+| `$.view.aggregates[].height` | number | No | `40` | Positive height of the replacement node. |
+| `$.view.aggregates[].show_members` | boolean | No | `false` | Display the original nodes inside this aggregate in SVG and PNG. |
+| `$.view.collapsed_groups` | array | No | `[]` | [Collapse a group](#aggregation-and-collapse) into one node. Position constraints still apply. Constraints on hidden members are inactive. |
+| `$.view.collapsed_groups[]` | string or object | — | — | Use a group ID or an object such as `{"id": "worker", "height": 48}`. |
+| `$.view.collapsed_groups[].id` | string | Object form | — | Existing group ID. |
+| `$.view.collapsed_groups[].width` | number | No | `96` | Positive width of the replacement node. |
+| `$.view.collapsed_groups[].height` | number | No | `40` | Positive height of the replacement node. |
+| `$.view.collapsed_groups[].show_members` | boolean | No | `false` | Display descendant nodes inside this collapsed group in SVG and PNG. Use the object form to enable it. |
+
+### Image styles
+
+The CLI applies `style` rules in array order for SVG and PNG. Each rule overrides only the properties it supplies. The JSON adapter and C API skip the whole field. Adding styles leaves all dimensions, routes and JSON output unchanged.
+
+```json
+{
+  "nodes": [{"id": "CPU 0", "width": 132, "height": 48}],
+  "style": [
+    {"background": "#f4f7fc"},
+    {"nodes": ["CPU 0"], "icon": "cpu", "icon_position": "right", "stroke": "#007e73"},
+    {"nodes": ["CPU 0"], "fill": "#e9faf6"}
+  ]
+}
+```
+
+| Rule field | Meaning |
+|---|---|
+| `background` | Solid color for the whole image, including gaps around line jumps. No selector is required. |
+| `nodes`, `groups` | Arrays of IDs. Target an aggregate or collapsed group by its replacement node ID. When `show_members` is enabled, use original node IDs to style individual members. Unmatched IDs have no effect. |
+| `edges` | Array of zero-based input edge indices. A merged path receives styles from its original edges in rule order. Hidden edges have no effect. |
+| `icon` | Built-in node icon name, such as `cpu` or `gpu`. Run `topolayout icons` for all names and paths. |
+| `icon_position` | Position relative to the node label. Use `left` (default), `right`, `top` or `bottom`. The icon and label share the node rectangle. |
+| `fill`, `color` | Background and text color of a node, group or edge caption, respectively. |
+| `stroke`, `stroke_width` | Outline or route color and nonnegative line width. Icons and arrowheads use the stroke color. |
+
+Use `#RGB` or `#RRGGBB` colors. Unsupported colors and widths fall back to the defaults. See the [two-GPU example](../examples/input-json/26-styled.json) for a rule that colors a node and its incoming edge together.
+
+### Aggregation and collapse
+
+Both sides use the same display text with different IDs. Only the right side appears in `view`.
+
+```json
+{
+  "view": {
+    "aggregates": [{"id": "pair", "members": ["right_a", "right_b"], "width": 112}],
+    "collapsed_groups": ["right_worker"]
+  }
+}
+```
+
+![The left side shows a and b with the worker group open. The right side shows pair and the collapsed worker.](../examples/output-svg/19-aggregate.json.svg)
+
+| Operation | What it replaces | What the view shows |
+|---|---|---|
+| Aggregate | Selected nodes that share a parent or are all at the top level | One node with a new ID (`pair`) |
+| Collapse | An existing group and all its descendants | One node with the group's ID (`right_worker`) and text (`worker`) |
+
+At a collapsed group or a multi-node aggregate, edges merge when their visible source, target, ports, class, label text and dimensions match. The two `"data"` edges merge. The `"control"` edge stays separate.
+
+Set `show_members` independently on each replacement node. In the [member detail example](../examples/input-json/27-member-detail.json), Pool A and Storage show their original nodes. Pool B uses the default compact display.
+
+```json
+{
+  "view": {
+    "aggregates": [
+      {"id": "Pool A", "members": ["W01", "W02", "W03", "W04"], "width": 144, "height": 112, "show_members": true},
+      {"id": "Pool B", "members": ["W05", "W06"], "width": 144, "height": 48}
+    ],
+    "collapsed_groups": [
+      {"id": "db", "width": 210, "height": 96, "show_members": true}
+    ]
+  }
+}
+```
+
+The renderer fits a grid of original nodes inside the requested dimensions. Allow extra space for long labels or icons. Only the visible replacement's setting applies when a collapsed ancestor hides another group or aggregate. Internal edges remain hidden. Changing `show_members` leaves the geometry, external paths, origin mappings and JSON response unchanged.
+
+## Response
+
+Coordinates start at the top left of the canvas. `x` increases to the right and `y` increases downward. A `point` is a pair of numbers `[x, y]`.
+
+| JSON field path | Type | Meaning |
+|---|---|---|
+| `$.version` | integer | Always `1`. |
+| `$.width` | number | Final canvas width including labels. |
+| `$.height` | number | Final canvas height including labels. |
+| `$.nodes` | object[] | Visible [node rectangles](#node-and-group-rectangles). |
+| `$.groups` | object[] | Visible [group rectangles](#node-and-group-rectangles). |
+| `$.edges` | object[] | Visible [edge paths](#edge-paths) and their labels. |
+| `$.jumps` | object[] | [Crossing marks](#arcs-and-gaps-at-crossings). Omitted when `$.options.line_jump` is `none`. |
+| `$.view` | object | [Regions and bundles](#regions-and-bundles), [drawing order](#drawing-order) and [index mappings](#original-id-lookup). Present only for a request with a `$.view` object. |
+
+Without a view, `$.nodes`, `$.groups` and `$.edges` preserve the order of their respective request arrays. With a view, use `$.view.origins` to map visible items to the request.
+
+### Node and group rectangles
+
+| JSON field path | Type | Meaning |
+|---|---|---|
+| `$.nodes[].id` | string | Visible node ID. |
+| `$.nodes[].text` | string | Display text, omitted when it matches the ID. |
+| `$.nodes[].x` | number | Left edge of the node. |
+| `$.nodes[].y` | number | Top edge of the node. |
+| `$.nodes[].width` | number | Node width. |
+| `$.nodes[].height` | number | Node height. |
+| `$.groups[].id` | string | Visible group ID. |
+| `$.groups[].text` | string | Group title, omitted when it matches the ID. |
+| `$.groups[].x` | number | Left edge of the group. |
+| `$.groups[].y` | number | Top edge of the group. |
+| `$.groups[].width` | number | Group width. |
+| `$.groups[].height` | number | Group height. |
+
+### Edge paths
+
+| JSON field path | Type | Meaning |
+|---|---|---|
+| `$.edges[].id` | integer | Index in the response `$.edges` array. |
+| `$.edges[].source` | string | Visible source node ID. |
+| `$.edges[].target` | string | Visible target node ID. |
+| `$.edges[].points` | point[] | Complete path from source to target, including bends. |
+| `$.edges[].label` | object | [Placed label](#placed-labels). Omitted for unlabeled edges. |
+
+Segment `i` runs from `$.edges[].points[i]` to `$.edges[].points[i + 1]`. Labels and jumps use the same segment indices.
+
+### Placed labels
+
+| JSON field path | Type | Meaning |
+|---|---|---|
+| `$.edges[].label.text` | string[] | Lines in display order, even when the request used a single string. |
+| `$.edges[].label.x` | number | Left edge of the label. |
+| `$.edges[].label.y` | number | Top edge of the label. |
+| `$.edges[].label.width` | number | Final width including padding. |
+| `$.edges[].label.height` | number | Final height including padding. |
+| `$.edges[].label.segment` | integer | Index of the [path segment](#edge-paths) that carries the label. |
+| `$.edges[].label.anchor` | point | Attachment point on that segment. |
+| `$.edges[].label.leader` | point[] | Two points from the anchor to the nearest point on the label. Omitted for adjacent labels. |
+
+### Arcs and gaps at crossings
+
+| JSON field path | Type | Meaning |
+|---|---|---|
+| `$.jumps[].edge` | integer | Index of the edge to decorate in the response `$.edges` array. |
+| `$.jumps[].segment` | integer | Index of the [path segment](#edge-paths) to decorate. |
+| `$.jumps[].center` | point | Original crossing of two orthogonal paths. |
+| `$.jumps[].radius` | number | Actual radius or half the gap width. It can be smaller than `$.options.jump_radius`. |
+| `$.jumps[].style` | enum | `"arc"` for a semicircle or `"gap"` for a break. An arc can become a gap when space is limited. |
+| `$.jumps[].side` | enum | The arc curves toward the `"left"`, `"right"`, `"top"` or `"bottom"` of the canvas. Ignore for gaps. |
+
+Jumps follow edge order, segment order and distance from the start of each segment. Straight routing returns `[]` when jumps are enabled. Endpoints, branches and shared segments produce no jumps.
+
+To draw a [crossing](../examples/input-json/15-crossings.json), measure one radius on each side of the center along the segment. Replace that interval with a semicircle or leave a gap. For a clear arc, first trace it with a wider stroke in the background color.
+
+### Regions and bundles
+
+| JSON field path | Type | Meaning |
+|---|---|---|
+| `$.view.regions` | object[] | One region per requested membership set. |
+| `$.view.regions[].id` | string | Set ID from `$.view.memberships[].id`. |
+| `$.view.regions[].members` | string[] | Visible member node IDs. |
+| `$.view.regions[].anchor` | string or null | ID of a generated 96 × 40 marker node, or `null` for a region drawn with rectangles. |
+| `$.view.regions[].areas` | object[] | Rectangles that cover the members. Empty when the set uses a marker. |
+| `$.view.regions[].areas[].x` | number | Left edge of the rectangle. |
+| `$.view.regions[].areas[].y` | number | Top edge of the rectangle. |
+| `$.view.regions[].areas[].width` | number | Rectangle width. |
+| `$.view.regions[].areas[].height` | number | Rectangle height. |
+| `$.view.regions[].z` | integer | Drawing layer for the region, `20`. |
+| `$.view.bundles` | object[] | Shared straight segments. Empty with `$.options.bundling` set to `off` or `$.options.routing` set to `straight`. |
+| `$.view.bundles[].start` | point | Start of the shared segment. |
+| `$.view.bundles[].end` | point | End of the shared segment. |
+| `$.view.bundles[].edges` | integer[] | Indices of visible edges that share this segment. Each edge retains its complete path. |
+
+### Drawing order
+
+Draw lower layers first. The application chooses colors and opacity.
+
+| JSON field path | Type | Value | Meaning |
+|---|---|---|---|
+| `$.view.layers` | object | — | Suggested drawing order. |
+| `$.view.layers.groups` | integer | `10` | Group backgrounds. |
+| `$.view.layers.regions` | integer | `20` | Membership regions. |
+| `$.view.layers.links` | integer | `30` | Membership guides. |
+| `$.view.layers.flows` | integer | `40` | Communication paths. |
+| `$.view.layers.nodes` | integer | `50` | Node rectangles. |
+| `$.view.layers.labels` | integer | `60` | Labels. |
+
+### Original ID lookup
+
+Use the request index to find a visible item or the response index to find its original items.
+Each entry in `$.view.origins.edge_map` or `$.view.origins.group_map` has exactly one key.
+
+| JSON field path | Type | Indexed by | Value |
+|---|---|---|---|
+| `$.view.origins` | object | — | Mappings between request and response arrays. |
+| `$.view.origins.node_map` | integer[] | Request node | Response node index. |
+| `$.view.origins.edge_map` | object[] | Request edge | A visible edge or its containing node. |
+| `$.view.origins.edge_map[].edge` | integer | Request edge | Response edge index for a visible edge. |
+| `$.view.origins.edge_map[].node` | integer | Request edge | Response node index for a hidden internal edge. |
+| `$.view.origins.group_map` | object[] | Request group | A visible group or its replacement node. |
+| `$.view.origins.group_map[].group` | integer | Request group | Response group index for a visible group. |
+| `$.view.origins.group_map[].node` | integer | Request group | Response node index for a collapsed group. |
+| `$.view.origins.nodes` | integer[][] | Response node | Request node indices. |
+| `$.view.origins.collapsed_groups` | integer[][] | Response node | Request group indices represented by this node. |
+| `$.view.origins.internal_edges` | integer[][] | Response node | Request edge indices hidden inside this node. |
+| `$.view.origins.edges` | integer[][] | Response edge | Request edge indices. |
+| `$.view.origins.groups` | integer[] | Response group | Request group index. |
+
+Generated markers and membership edges have empty reverse mappings.
+
+In the [aggregation example](../examples/input-json/19-aggregate.json), `$.view.origins.edges[6]` is `[6, 7]` for the merged data edges. `$.view.origins.edge_map[11]` is `{"node": 0}` for the edge inside `right_worker`.

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="424" viewBox="0 0 160 424" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Chain</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(32 24)">
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M48,40 L48,112" marker-end="url(#arrow)"><title>A → B</title></path>
+<path d="M48,152 L48,224" marker-end="url(#arrow)"><title>B → C</title></path>
+<path d="M48,264 L48,336" marker-end="url(#arrow)"><title>C → D</title></path>
+</g>
+<g transform="translate(0 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">A</text>
+</g>
+<g transform="translate(0 112)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">B</text>
+</g>
+<g transform="translate(0 224)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">C</text>
+</g>
+<g transform="translate(0 336)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">D</text>
+</g>
+</g>
+</svg>

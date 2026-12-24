@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="312" viewBox="0 0 176 312" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Self-loops</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(24 24)">
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M96,13.333333333333332 L105.33333333333333,13.333333333333332 A6.666666666666668 6.666666666666668 0 0 1 112,20 L112,20 A6.666666666666668 6.666666666666668 0 0 1 105.33333333333333,26.666666666666668 L96,26.666666666666668" marker-end="url(#arrow)"><title>A → A</title></path>
+<path d="M96,6.666666666666666 L120,6.666666666666666 A8 8 0 0 1 128,14.666666666666666 L128,25.333333333333336 A8 8 0 0 1 120,33.333333333333336 L96,33.333333333333336" marker-end="url(#arrow)"><title>A → A</title></path>
+<path d="M48,40 L48,112" marker-end="url(#arrow)"><title>A → B</title></path>
+<path d="M96,122 L104,122 A8 8 0 0 1 112,130 L112,134 A8 8 0 0 1 104,142 L96,142" marker-end="url(#arrow)"><title>B → B</title></path>
+<path d="M48,152 L48,224" marker-end="url(#arrow)"><title>B → C</title></path>
+<path d="M96,234 L104,234 A8 8 0 0 1 112,242 L112,246 A8 8 0 0 1 104,254 L96,254" marker-end="url(#arrow)"><title>C → C</title></path>
+</g>
+<g transform="translate(0 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">A</text>
+</g>
+<g transform="translate(0 112)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">B</text>
+</g>
+<g transform="translate(0 224)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">C</text>
+</g>
+</g>
+</svg>

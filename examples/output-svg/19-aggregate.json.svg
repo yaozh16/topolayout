@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="528" viewBox="0 0 900 528" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Aggregation</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(24 24)">
+<g fill="#007e73">
+  <rect x="0" y="0" width="404" height="480" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
+  <text x="8" y="12" font-size="11" font-weight="bold">original</text>
+</g>
+<g fill="#3866b1">
+  <rect x="448" y="0" width="404" height="480" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
+  <text x="456" y="12" font-size="11" font-weight="bold">with aggregate and collapsed_groups</text>
+</g>
+<g fill="#8053a3">
+  <rect x="28" y="300" width="348" height="152" rx="10" fill-opacity=".05" stroke="#8053a3" stroke-opacity=".55"/>
+  <text x="36" y="312" font-size="11" font-weight="bold">worker</text>
+</g>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M162.66666666666669,68 L162.66666666666669,94 A8 8 0 0 1 154.66666666666669,102 L132,102 A8 8 0 0 0 124,110 L124,164" marker-end="url(#arrow)"><title>input → a</title></path>
+<path d="M194.66666666666669,68 L194.66666666666669,94 A8 8 0 0 0 202.66666666666669,102 L264,102 A8 8 0 0 1 272,110 L272,164" marker-end="url(#arrow)"><title>input → b</title></path>
+<path d="M178.66666666666669,68 L178.66666666666669,122 A8 8 0 0 1 170.66666666666669,130 L148,130 A8 8 0 0 0 140,138 L140,164" marker-end="url(#arrow)"><title>input → a</title></path>
+<path d="M132,204 L132,356" marker-end="url(#arrow)"><title>a → c</title></path>
+<path d="M272,204 L272,356" marker-end="url(#arrow)"><title>b → d</title></path>
+<path d="M180,376 L224,376" marker-end="url(#arrow)"><title>c → d</title></path>
+<path d="M642,68 L642,164" marker-end="url(#arrow)"><title>input → pair</title></path>
+<path d="M658,68 L658,164" marker-end="url(#arrow)"><title>input → pair</title></path>
+<path d="M650,204 L650,300" marker-end="url(#arrow)"><title>pair → worker</title></path>
+</g>
+<g transform="translate(602 300)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">worker</text>
+</g>
+<g transform="translate(130.66666666666669 28)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">input</text>
+</g>
+<g transform="translate(84 164)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">a</text>
+</g>
+<g transform="translate(224 164)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">b</text>
+</g>
+<g transform="translate(84 356)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">c</text>
+</g>
+<g transform="translate(224 356)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">d</text>
+</g>
+<g transform="translate(602 28)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">input</text>
+</g>
+<g transform="translate(594 164)">
+  <rect width="112" height="40" rx="7" fill="white"/>
+  <rect width="112" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="56" y="25.1" text-anchor="middle" font-size="15" font-weight="600">pair</text>
+</g>
+<text x="165.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="165.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="305.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="305.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="683.5" y="248" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="683.5" y="267" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+</g>
+</svg>

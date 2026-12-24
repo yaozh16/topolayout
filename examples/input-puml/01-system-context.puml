@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName "DejaVu Sans"
+
+title Topolayout system context
+
+Person(user, "CLI user", "Describes a graph and exports\nits layout or an image")
+System_Ext(rust_app, "Rust application", "Builds a graph and draws it\nwith its own renderer")
+System_Ext(c_app, "C or C++ application", "Links the static library or\nloads the shared library")
+
+System(topolayout, "Topolayout", "Places nodes and groups, routes\nedges, marks crossings and\npositions edge labels")
+
+Rel(user, topolayout, "Submits JSON or PUML\nGets JSON, SVG or PNG", "topolayout layout")
+Rel(rust_app, topolayout, "Passes graph and options\nGets a LayoutResult", "Graph::layout_with()")
+Rel(c_app, topolayout, "Sends a JSON request\nGets status and buffer", "topolayout_compute()")
+@enduml

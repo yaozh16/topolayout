@@ -1,0 +1,12 @@
+{
+  "groups": [{"id": "outer"}, {"id": "inner", "text": "A & B", "parent": "outer"}],
+  "nodes": [
+    {"id": "a", "text": "<client>", "width": 80, "height": 40, "parent": "inner"},
+    {"id": "b", "width": 80, "height": 40, "parent": "outer"},
+    {"id": "shared", "width": 96, "height": 40}
+  ],
+  "edges": [
+    {"source": "a", "target": "shared", "label": {"text": ["hello", "line2", "第三行 & <data>"]}},
+    {"source": "b", "target": "shared"}
+  ]
+}

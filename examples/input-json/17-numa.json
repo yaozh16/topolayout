@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "options": { "direction": "TB", "routing": "orthogonal", "rank_spacing": 48 },
+  "groups": [
+    { "id": "host" },
+    { "id": "numa0", "parent": "host" },
+    { "id": "numa1", "parent": "host" }
+  ],
+  "nodes": [
+    { "id": "cpu0", "parent": "numa0", "width": 96, "height": 40 },
+    { "id": "cpu1", "parent": "numa1", "width": 96, "height": 40 },
+    { "id": "npu0", "parent": "numa0", "width": 100, "height": 48 },
+    { "id": "npu1", "parent": "numa1", "width": 100, "height": 48 },
+    { "id": "shared_mem", "parent": "host", "width": 240, "height": 40 },
+    { "id": "socket", "width": 96, "height": 48 }
+  ],
+  "edges": [
+    { "source": "socket", "target": "cpu0" },
+    { "source": "cpu0", "target": "npu0" },
+    { "source": "cpu1", "target": "npu1" },
+    { "source": "npu0", "target": "npu1", "from_port": { "side": "right", "offset": 0.35 } },
+    { "source": "npu1", "target": "npu0" },
+    { "source": "npu0", "target": "shared_mem" },
+    { "source": "npu1", "target": "shared_mem" }
+  ],
+  "constraints": [
+    { "type": "order", "axis": "x", "items": ["numa0", "numa1"] },
+    { "type": "align", "axis": "y", "items": ["numa0", "numa1"] }
+  ]
+}

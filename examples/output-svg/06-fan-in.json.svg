@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="200" viewBox="0 0 768 200" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Fan-in</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(24 24)">
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M48,40 L48,68 A8 8 0 0 0 56,76 L352,76 A8 8 0 0 1 360,84 L360,112" marker-end="url(#arrow)"><title>A → F</title></path>
+<path d="M204,40 L204,68 A8 8 0 0 0 212,76 L352,76 A8 8 0 0 1 360,84 L360,112" marker-end="url(#arrow)"><title>B → F</title></path>
+<path d="M360,40 L360,112" marker-end="url(#arrow)"><title>C → F</title></path>
+<path d="M516,40 L516,68 A8 8 0 0 1 508,76 L368,76 A8 8 0 0 0 360,84 L360,112" marker-end="url(#arrow)"><title>D → F</title></path>
+<path d="M672,40 L672,68 A8 8 0 0 1 664,76 L368,76 A8 8 0 0 0 360,84 L360,112" marker-end="url(#arrow)"><title>E → F</title></path>
+</g>
+<g transform="translate(0 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">A</text>
+</g>
+<g transform="translate(156 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">B</text>
+</g>
+<g transform="translate(312 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">C</text>
+</g>
+<g transform="translate(468 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">D</text>
+</g>
+<g transform="translate(624 0)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">E</text>
+</g>
+<g transform="translate(312 112)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">F</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    {"id": "A", "width": 64, "height": 30},
+    {"id": "B", "width": 87, "height": 52},
+    {"id": "C", "width": 110, "height": 74},
+    {"id": "D", "width": 133, "height": 30},
+    {"id": "E", "width": 156, "height": 52}
+  ],
+  "edges": [
+    {"source": "A", "target": "B"},
+    {"source": "A", "target": "C"},
+    {"source": "A", "target": "D"},
+    {"source": "B", "target": "E"},
+    {"source": "C", "target": "E"},
+    {"source": "D", "target": "E"}
+  ],
+  "options": {"line_jump": "arc"}
+}

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1225" height="404" viewBox="0 0 1225 404" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
+<title>Graph layout</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#f4f7fc"/>
+<g transform="translate(24 24.398600997757427)">
+<defs><marker id="arrow-506b90" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#506b90"/></marker></defs>
+<defs><marker id="arrow-007d68" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#007d68"/></marker></defs>
+<defs><marker id="arrow-ce481e" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ce481e"/></marker></defs>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M124,221.9346673912854 L144,221.9346673912854 A8 8 0 0 0 152,213.9346673912854 L152,179.53409565216307 A8 8 0 0 1 160,171.53409565216307 L180,171.53409565216307" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Commit → Build</title></path>
+<path d="M124,237.9346673912854 L144,237.9346673912854 A8 8 0 0 1 152,245.9346673912854 L152,280.3352391304077 A8 8 0 0 0 160,288.3352391304077 L180,288.3352391304077" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Commit → Lint</title></path>
+<path d="M284,166.53409565216307 L324,166.53409565216307 A8 8 0 0 0 332,158.53409565216307 L332,123 A8 8 0 0 1 340,115 L356,115" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Build → API</title></path>
+<path d="M284,176.53409565216307 L324,176.53409565216307 A8 8 0 0 1 332,184.53409565216307 L332,197 A8 8 0 0 0 340,205 L356,205" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Build → Web</title></path>
+<path d="M284,156.53409565216307 L300,156.53409565216307 A8 8 0 0 0 308,148.53409565216307 L308,33 A8 8 0 0 1 316,25 L356,25" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Build → Unit</title></path>
+<path d="M460,107 L488.5,107 A8 8 0 0 0 496.5,99 L496.5,94.40559600897029 A8 8 0 0 1 504.5,86.40559600897029 L581,86.40559600897029" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>API → E2E</title></path>
+<path d="M460,123 L536.5,123 A8 8 0 0 1 544.5,131 L544.5,194.4055960089703 A8 8 0 0 0 552.5,202.4055960089703 L581,202.4055960089703" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>API → Scan</title></path>
+<path d="M460,197 L512.5,197 A8 8 0 0 0 520.5,189 L520.5,131 A8 8 0 0 1 520.5,115 L520.5,110.40559600897029 A8 8 0 0 1 528.5,102.40559600897029 L581,102.40559600897029" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Web → E2E</title></path>
+<path d="M460,213 L493.79720199551485,213 A2.702798004485146 2.702798004485146 0 0 1 496.5,215.70279800448515 L496.5,215.70279800448515 A2.702798004485146 2.702798004485146 0 0 0 499.20279800448515,218.4055960089703 L581,218.4055960089703" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Web → Scan</title></path>
+<path d="M460,25 L705,25 A8 8 0 0 1 713,33 L713,171.25103094754246 A8 8 0 0 0 721,179.25103094754246 L741,179.25103094754246" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Unit → Staging</title></path>
+<path d="M284,288.3352391304077 L300,288.3352391304077 A8 8 0 0 1 308,296.3352391304077 L308,347.20279800448515 A8 8 0 0 0 316,355.20279800448515 L705,355.20279800448515 A8 8 0 0 0 713,347.20279800448515 L713,288.91958799160375 A8 8 0 0 1 713,272.91958799160375 L713,187.25103094754246 A8 8 0 0 1 721,179.25103094754246 L741,179.25103094754246" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Lint → Staging</title></path>
+<path d="M685,184.25103094754246 L710.5,184.25103094754246 A2.5 2.5 0 0 0 713,181.75103094754246 L713,181.75103094754246 A2.5 2.5 0 0 1 715.5,179.25103094754246 L741,179.25103094754246" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Scan → Staging</title></path>
+<path d="M685,94.40559600897029 L705,94.40559600897029 A8 8 0 0 1 713,102.40559600897029 L713,171.25103094754246 A8 8 0 0 0 721,179.25103094754246 L741,179.25103094754246" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>E2E → Staging</title></path>
+<path d="M845,179.25103094754246 L865,179.25103094754246 A8 8 0 0 1 873,187.25103094754246 L873,203.5233963296719 A8 8 0 0 0 881,211.5233963296719 L901,211.5233963296719" stroke="#506b90" stroke-width="2.7" marker-end="url(#arrow-506b90)"><title>Staging → Canary</title></path>
+<path d="M1017,219.0869461112412 L1073,219.0869461112412" stroke="#007d68" stroke-width="2.7" marker-end="url(#arrow-007d68)"><title>Canary → Live</title></path>
+<path d="M901,227.5233963296719 L881,227.5233963296719 A8 8 0 0 0 873,235.5233963296719 L873,272.91958799160375 A8 8 0 0 1 865,280.91958799160375 L316,280.91958799160375 A8 8 0 0 1 308,272.91958799160375 L308,194.53409565216307 A8 8 0 0 0 300,186.53409565216307 L284,186.53409565216307" stroke="#ce481e" stroke-width="2.7" marker-end="url(#arrow-ce481e)"><title>Canary → Build</title></path><path d="M520.5,131 A8 8 0 0 1 520.5,115" stroke="#f4f7fc" stroke-width="6.7"/><path d="M520.5,131 A8 8 0 0 1 520.5,115" stroke="#506b90" stroke-width="2.7"/>
+<path d="M713,288.91958799160375 A8 8 0 0 1 713,272.91958799160375" stroke="#f4f7fc" stroke-width="6.7"/><path d="M713,288.91958799160375 A8 8 0 0 1 713,272.91958799160375" stroke="#506b90" stroke-width="2.7"/>
+
+</g>
+<g transform="translate(0 204.9346673912854)">
+<rect width="124" height="50" rx="7" fill="white"/>
+<rect width="124" height="50" rx="7" fill="#182f54" fill-opacity="1" stroke="#a6daff" stroke-width="1.6"/>
+<path data-icon="commit" transform="translate(11.406000000000006 15) scale(1)" d="M1 10h4m10 0h4M15 10a5 5 0 1 1-10 0 5 5 0 1 1 10 0" stroke="#a6daff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="76" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Commit</text>
+</g>
+<g transform="translate(180 146.53409565216307)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#fff1e6" fill-opacity="1" stroke="#ce481e" stroke-width="1.6"/>
+<path data-icon="build" transform="translate(14.744000000000003 15) scale(1)" d="M2 6l8-4 8 4v9l-8 4-8-4zM2 6l8 4 8-4M10 10v9" stroke="#ce481e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="66" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#973d14">Build</text>
+</g>
+<g transform="translate(180 263.3352391304077)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#ffffff" fill-opacity="1" stroke="#7995b9" stroke-width="1.6"/>
+<text x="52" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#203d63">Lint</text>
+</g>
+<g transform="translate(356 0)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#ffffff" fill-opacity="1" stroke="#7995b9" stroke-width="1.6"/>
+<text x="52" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#203d63">Unit</text>
+</g>
+<g transform="translate(356 90)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#ffffff" fill-opacity="1" stroke="#7995b9" stroke-width="1.6"/>
+<text x="52" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#203d63">API</text>
+</g>
+<g transform="translate(356 180)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#ffffff" fill-opacity="1" stroke="#7995b9" stroke-width="1.6"/>
+<text x="52" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#203d63">Web</text>
+</g>
+<g transform="translate(581 56.40559600897029)">
+<rect width="104" height="76" rx="7" fill="white"/>
+<rect width="104" height="76" rx="7" fill="#ffffff" fill-opacity="1" stroke="#395e96" stroke-width="1.6"/>
+<path data-icon="e2e" transform="translate(42 16.5) scale(1)" d="M1 2h18v16H1zM1 7h18M4 4.5h.1m3 0h.1M6 12l3 3 5-5" stroke="#395e96" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="52" y="57.1" text-anchor="middle" font-size="15" font-weight="600" fill="#203d63">E2E</text>
+</g>
+<g transform="translate(581 172.4055960089703)">
+<rect width="104" height="76" rx="7" fill="white"/>
+<rect width="104" height="76" rx="7" fill="#ffffff" fill-opacity="1" stroke="#395e96" stroke-width="1.6"/>
+<path data-icon="scan" transform="translate(42 16.5) scale(1)" d="M10 1l8 3v5q0 7-8 10Q2 16 2 9V4zM6 10l3 3 5-6" stroke="#395e96" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="52" y="57.1" text-anchor="middle" font-size="15" font-weight="600" fill="#203d63">Scan</text>
+</g>
+<g transform="translate(741 154.25103094754246)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#e5e7ff" fill-opacity="1" stroke="#7564c7" stroke-width="1.6"/>
+<text x="52" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#49399c">Staging</text>
+</g>
+<g transform="translate(901 194.5233963296719)">
+<rect width="116" height="50" rx="7" fill="white"/>
+<rect width="116" height="50" rx="7" fill="#fff1e6" fill-opacity="1" stroke="#ce481e" stroke-width="1.6"/>
+<path data-icon="canary" transform="translate(10.997 15) scale(1)" d="M3 14l3-5 4 4 4-7 3 3M2 18h16" stroke="#ce481e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="72" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#973d14">Canary</text>
+</g>
+<g transform="translate(1073 194.0869461112412)">
+<rect width="104" height="50" rx="7" fill="white"/>
+<rect width="104" height="50" rx="7" fill="#007965" fill-opacity="1" stroke="#98f4d6" stroke-width="1.6"/>
+<path data-icon="live" transform="translate(17.821999999999996 15) scale(1)" d="M2 10l5 5L18 4" stroke="#98f4d6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="66" y="30.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Live</text>
+</g>
+<rect x="519.4" y="286.91958799160375" width="97" height="27" rx="6" fill="#ffe3d5"/>
+<text x="567.9" y="305.91958799160375" text-anchor="middle" font-size="14" fill="#a0350d" xml:space="preserve">retry build</text>
+</g>
+</svg>

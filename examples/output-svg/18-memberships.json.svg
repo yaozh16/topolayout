@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="280" viewBox="0 0 584 280" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Overlapping memberships</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(24 24)">
+<g fill="#007e73">
+  <rect x="0" y="0" width="536" height="232" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
+  <text x="8" y="12" font-size="11" font-weight="bold">host</text>
+</g>
+<g fill="#3866b1">
+  <rect x="16" y="16" width="300" height="88" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
+  <text x="24" y="28" font-size="11" font-weight="bold">west</text>
+</g>
+<g fill="#8053a3">
+  <rect x="376" y="16" width="144" height="88" rx="10" fill-opacity=".05" stroke="#8053a3" stroke-opacity=".55"/>
+  <text x="384" y="28" font-size="11" font-weight="bold">east</text>
+</g>
+<rect x="32" y="32" width="268" height="56" rx="8" fill="#8053a3" fill-opacity=".14" stroke="#8053a3" stroke-dasharray="4 3"><title>team</title></rect>
+<rect x="188" y="32" width="112" height="56" rx="8" fill="#be622e" fill-opacity=".14" stroke="#be622e" stroke-dasharray="4 3"><title>cache</title></rect>
+<rect x="392" y="32" width="112" height="56" rx="8" fill="#be622e" fill-opacity=".14" stroke="#be622e" stroke-dasharray="4 3"><title>cache</title></rect>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M88,80 L88,86 A6 6 0 0 0 94,92 L158,92 A8 8 0 0 1 166,100 L166,132 A8 8 0 0 0 174,140 L299,140 A8 8 0 0 1 307,148 L307,176" marker-end="url(#arrow)"><title>A → memory</title></path>
+<path d="M244,80 L244,86 A6 6 0 0 1 238,92 L174,92 A8 8 0 0 0 166,100 L166,132 A8 8 0 0 0 174,140 L299,140 A8 8 0 0 1 307,148 L307,176" marker-end="url(#arrow)"><title>B → memory</title></path>
+<path d="M448,80 L448,132 A8 8 0 0 1 440,140 L315,140 A8 8 0 0 0 307,148 L307,176" marker-end="url(#arrow)"><title>C → memory</title></path>
+</g>
+<g transform="translate(40 40)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">A</text>
+</g>
+<g transform="translate(196 40)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">B</text>
+</g>
+<g transform="translate(400 40)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">C</text>
+</g>
+<g transform="translate(251 176)">
+  <rect width="112" height="40" rx="7" fill="white"/>
+  <rect width="112" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="56" y="25.1" text-anchor="middle" font-size="15" font-weight="600">memory</text>
+</g>
+</g>
+</svg>

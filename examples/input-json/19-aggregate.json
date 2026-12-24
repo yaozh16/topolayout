@@ -1,0 +1,48 @@
+{
+  "groups": [
+    {"id": "left", "text": "original"},
+    {"id": "right", "text": "with aggregate and collapsed_groups"},
+    {"id": "left_worker", "text": "worker", "parent": "left"},
+    {"id": "right_worker", "text": "worker", "parent": "right"}
+  ],
+  "nodes": [
+    {"id": "left_input", "text": "input", "width": 96, "height": 40, "parent": "left"},
+    {"id": "left_a", "text": "a", "width": 96, "height": 40, "parent": "left"},
+    {"id": "left_b", "text": "b", "width": 96, "height": 40, "parent": "left"},
+    {"id": "left_c", "text": "c", "width": 96, "height": 40, "parent": "left_worker"},
+    {"id": "left_d", "text": "d", "width": 96, "height": 40, "parent": "left_worker"},
+
+    {"id": "right_input", "text": "input", "width": 96, "height": 40, "parent": "right"},
+    {"id": "right_a", "text": "a", "width": 96, "height": 40, "parent": "right"},
+    {"id": "right_b", "text": "b", "width": 96, "height": 40, "parent": "right"},
+    {"id": "right_c", "text": "c", "width": 96, "height": 40, "parent": "right_worker"},
+    {"id": "right_d", "text": "d", "width": 96, "height": 40, "parent": "right_worker"}
+  ],
+  "edges": [
+    {"source": "left_input", "target": "left_a", "class": "data"},
+    {"source": "left_input", "target": "left_b", "class": "data"},
+    {"source": "left_input", "target": "left_a", "class": "control"},
+    {"source": "left_a", "target": "left_c", "label": {"text": ["POST", "/jobs"]}},
+    {"source": "left_b", "target": "left_d", "label": {"text": ["POST", "/jobs"]}},
+    {"source": "left_c", "target": "left_d"},
+
+    {"source": "right_input", "target": "right_a", "class": "data"},
+    {"source": "right_input", "target": "right_b", "class": "data"},
+    {"source": "right_input", "target": "right_a", "class": "control"},
+    {"source": "right_a", "target": "right_c", "label": {"text": ["POST", "/jobs"]}},
+    {"source": "right_b", "target": "right_d", "label": {"text": ["POST", "/jobs"]}},
+    {"source": "right_c", "target": "right_d"}
+  ],
+  "constraints": [
+    {"type": "equal_size", "items": ["left", "right"]},
+    {"type": "order", "axis": "x", "items": ["left", "right"]},
+    {"type": "align", "axis": "y", "items": ["left", "right"]},
+    {"type": "align", "axis": "y", "items": ["left_c", "left_d"]},
+    {"type": "align", "axis": "y", "items": ["right_c", "right_d"]}
+  ],
+  "options": {"rank_spacing": 96, "edge_spacing": 28, "node_spacing": 44},
+  "view": {
+    "aggregates": [{"id": "pair", "members": ["right_a", "right_b"], "width": 112}],
+    "collapsed_groups": ["right_worker"]
+  }
+}

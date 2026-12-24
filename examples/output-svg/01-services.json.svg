@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="236" viewBox="0 0 820 236" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Service dependencies</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(24 24)">
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M136,84.66666666666667 L171,84.66666666666667 A8 8 0 0 0 179,76.66666666666667 L179,36 A8 8 0 0 1 187,28 L222,28" marker-end="url(#arrow)"><title>Gateway → API</title></path>
+<path d="M136,103.33333333333333 L171,103.33333333333333 A8 8 0 0 1 179,111.33333333333333 L179,152 A8 8 0 0 0 187,160 L222,160" marker-end="url(#arrow)"><title>Gateway → Worker</title></path>
+<path d="M348,18.666666666666664 L434,18.666666666666664" marker-end="url(#arrow)"><title>API → Cache</title></path>
+<path d="M348,169.33333333333334 L434,169.33333333333334" marker-end="url(#arrow)"><title>Worker → Queue</title></path>
+<path d="M348,37.333333333333336 L373,37.333333333333336 A8 8 0 0 1 381,45.333333333333336 L381,138 A8 8 0 0 0 389,146 L392,146 A9 9 0 0 1 410,146 L434,146" marker-end="url(#arrow)"><title>API → Queue</title></path>
+<path d="M348,150.66666666666666 L399,150.66666666666666 A2 2 0 0 0 401,148.66666666666666 L401,50 A8 8 0 0 1 409,42 L434,42" marker-end="url(#arrow)"><title>Worker → Cache</title></path>
+<path d="M560,28 L595,28 A8 8 0 0 1 603,36 L603,76.66666666666667 A8 8 0 0 0 611,84.66666666666667 L646,84.66666666666667" marker-end="url(#arrow)"><title>Cache → Store</title></path>
+<path d="M560,160 L595,160 A8 8 0 0 0 603,152 L603,111.33333333333333 A8 8 0 0 1 611,103.33333333333333 L646,103.33333333333333" marker-end="url(#arrow)"><title>Queue → Store</title></path>
+<path d="M392,146 A9 9 0 0 1 410,146" stroke="white" stroke-width="6"/>
+<path d="M392,146 A9 9 0 0 1 410,146"/>
+</g>
+<g transform="translate(0 66)">
+  <rect width="136" height="56" rx="7" fill="white"/>
+  <rect width="136" height="56" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="68" y="33.1" text-anchor="middle" font-size="15" font-weight="600">Gateway</text>
+</g>
+<g transform="translate(222 0)">
+  <rect width="126" height="56" rx="7" fill="white"/>
+  <rect width="126" height="56" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="63" y="33.1" text-anchor="middle" font-size="15" font-weight="600">API</text>
+</g>
+<g transform="translate(222 132)">
+  <rect width="126" height="56" rx="7" fill="white"/>
+  <rect width="126" height="56" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="63" y="33.1" text-anchor="middle" font-size="15" font-weight="600">Worker</text>
+</g>
+<g transform="translate(434 0)">
+  <rect width="126" height="56" rx="7" fill="white"/>
+  <rect width="126" height="56" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="63" y="33.1" text-anchor="middle" font-size="15" font-weight="600">Cache</text>
+</g>
+<g transform="translate(434 132)">
+  <rect width="126" height="56" rx="7" fill="white"/>
+  <rect width="126" height="56" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="63" y="33.1" text-anchor="middle" font-size="15" font-weight="600">Queue</text>
+</g>
+<g transform="translate(646 66)">
+  <rect width="126" height="56" rx="7" fill="white"/>
+  <rect width="126" height="56" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="63" y="33.1" text-anchor="middle" font-size="15" font-weight="600">Store</text>
+</g>
+</g>
+</svg>

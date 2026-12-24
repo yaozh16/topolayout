@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+title Example & <Diagram>
+Person(a, "User", "Starts a request")
+System_Boundary(outer, "Outer system") {
+    Container_Boundary(inner, "Inner container") {
+        Component(b, "Handler", "Rust", "First line\nSecond line")
+        Component(c, "Calculator", "Rust", "Calls f(x, y)")
+        ContainerDb(d, "Storage", "SQL", "Stores results")
+    }
+}
+System_Ext(e, "External system")
+Rel(a, b, "Read, write", "HTTP")
+Rel_R(b, c, "Passes \"value\"")
+Rel_D(c, d, "Saves results")
+Rel(d, e, "Reports results")
+Lay_R(b, c)
+note right of e
+  External note
+end note
+legend bottom
+  Diagram legend
+endlegend
+@enduml

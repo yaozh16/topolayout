@@ -1,0 +1,11 @@
+[workspace]
+members = [
+ "crates/topolayout", 
+ "crates/topolayout-json", 
+ "crates/topolayout-render",
+ "crates/topolayout-cli", 
+ "crates/topolayout-ffi"
+]
+default-members = ["crates/topolayout"]
+exclude = ["benchmarks"]
+resolver = "3"

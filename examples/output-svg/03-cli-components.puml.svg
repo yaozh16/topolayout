@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1448" height="1252" viewBox="0 0 1448 1252" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<title>Topolayout CLI modules and dependencies</title>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="9" refY="4.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="724" y="52" font-size="23" font-weight="bold" fill="#132d4a">Topolayout CLI modules and dependencies</text>
+<g transform="translate(36 92)">
+<rect x="0" y="0" width="1376" height="1128" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
+<text x="12" y="20" text-anchor="start" font-size="14" font-weight="bold" fill="#38516d">Topolayout CLI · Container</text>
+<rect x="97.5" y="36" width="1052" height="738" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
+<text x="109.5" y="56" text-anchor="start" font-size="14" font-weight="bold" fill="#38516d">topolayout-cli · crate</text>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M367,316 L367,330 L367,480 L367,494" marker-end="url(#arrow)"><title>entry → puml</title></path>
+<path d="M494,246 L508,246 L536,246 A8 8 0 0 1 544,254 L544,531.1666666666667 A8 8 0 0 0 552,539.1666666666667 L730.5,539.1666666666667 L744.5,539.1666666666667" marker-end="url(#arrow)"><title>entry → renderer</title></path>
+<path d="M273,316 L273,330 L273,334.71333333333337 A4.713333333333338 4.713333333333338 0 0 1 268.28666666666663,339.4266666666667 L222.16666666666666,339.4266666666667 A8 8 0 0 0 214.16666666666666,347.4266666666667 L214.16666666666666,649.3333333333334 A8 8 0 0 0 222.16666666666666,657.3333333333334 L264.8333333333333,657.3333333333334 A8 8 0 0 1 272.8333333333333,665.3333333333334 L272.8333333333333,871 A8 8 0 0 1 264.8333333333333,879 L116,879 A8 8 0 0 0 108,887 L108,924 L108,938" marker-end="url(#arrow)"><title>entry → json</title></path>
+<path d="M319.16666666666663,634 L319.16666666666663,648 L319.16666666666663,724 A8 8 0 0 0 327.16666666666663,732 L440.16666666666663,732 A8 8 0 0 1 448.16666666666663,740 L448.16666666666663,880 A8 8 0 0 1 440.16666666666663,888 L188,888 A8 8 0 0 0 180,896 L180,924 L180,938" marker-end="url(#arrow)"><title>puml → json</title></path>
+<path d="M744.5,588.8333333333333 L730.5,588.8333333333333 L708.5,588.8333333333333 A8 8 0 0 1 700.5,580.8333333333333 L700.5,572 A8 8 0 0 0 692.5,564 L510.5,564 L496.5,564" marker-end="url(#arrow)"><title>renderer → puml</title></path>
+<path d="M877,624.5 L877,638.5 L877,685 A5 5 0 0 0 877,695 L877,703 A8 8 0 0 1 869,711 L631.5,711 A8 8 0 0 0 623.5,719 L623.5,889 A8 8 0 0 1 615.5,897 L260,897 A8 8 0 0 0 252,905 L252,924 L252,938" marker-end="url(#arrow)"><title>renderer → json</title></path>
+<path d="M925.8333333333333,624.5 L925.8333333333333,638.5 L925.8333333333333,682 A8 8 0 0 1 917.8333333333333,690 L806.8333333333333,690 A8 8 0 0 0 798.8333333333333,698 L798.8333333333333,706 A5 5 0 0 0 798.8333333333333,716 L798.8333333333333,880 A8 8 0 0 0 806.8333333333333,888 L1188,888 A8 8 0 0 1 1196,896 L1196,924 L1196,938" marker-end="url(#arrow)"><title>renderer → core</title></path>
+<path d="M974.6666666666667,624.5 L974.6666666666667,638.5 L974.6666666666667,669 L974.1666666666667,669 L974.1666666666667,883 A5 5 0 0 0 974.1666666666667,893 L974.1666666666667,893.5 A4 4 0 0 1 970.1666666666667,897.5 L696,897.5 A8 8 0 0 0 688,905.5 L688,933.5 L688,947.5" marker-end="url(#arrow)"><title>renderer → svg</title></path>
+<path d="M310,1008 L324,1008 L352,1008 A8 8 0 0 0 360,1000 L360,941.5 A8 8 0 0 1 368,933.5 L824,933.5 A8 8 0 0 1 832,941.5 L832,972 A8 8 0 0 0 840,980 L1052,980 L1066,980" marker-end="url(#arrow)"><title>json → core</title></path>
+<path d="M818,1008 L832,1008 L860,1008 A8 8 0 0 1 868,1016 L868,1028 A8 8 0 0 0 876,1036 L1052,1036 L1066,1036" marker-end="url(#arrow)"><title>svg → core</title></path>
+<path d="M877,685 A5 5 0 0 0 877,695M798.8333333333333,706 A5 5 0 0 0 798.8333333333333,716M974.1666666666667,883 A5 5 0 0 0 974.1666666666667,893" stroke="white" stroke-width="6"/>
+<path d="M877,685 A5 5 0 0 0 877,695M798.8333333333333,706 A5 5 0 0 0 798.8333333333333,716M974.1666666666667,883 A5 5 0 0 0 974.1666666666667,893"/>
+</g>
+<g transform="translate(240 176)" color="#08675e">
+<rect width="254" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="127" y="34" font-size="17" font-weight="bold" fill="currentColor">main.rs</text>
+<text x="127" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · CLI entry point</text>
+<text x="127" y="82" font-size="14" font-weight="normal" fill="#35495e">Parses arguments, reads</text>
+<text x="127" y="101" font-size="14" font-weight="normal" fill="#35495e">files or stdin and writes</text>
+<text x="127" y="120" font-size="14" font-weight="normal" fill="#35495e">JSON, SVG or PNG</text>
+</g>
+<g transform="translate(237.5 494)" color="#08675e">
+<rect width="259" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="129.5" y="34" font-size="17" font-weight="bold" fill="currentColor">puml</text>
+<text x="129.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · C4 input module</text>
+<text x="129.5" y="82" font-size="14" font-weight="normal" fill="#35495e">puml.rs parses C4 elements</text>
+<text x="129.5" y="101" font-size="14" font-weight="normal" fill="#35495e">and their relationships.</text>
+<text x="129.5" y="120" font-size="14" font-weight="normal" fill="#35495e">layout.rs builds the request.</text>
+</g>
+<g transform="translate(744.5 503.5)" color="#08675e">
+<rect width="265" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="132.5" y="34" font-size="17" font-weight="bold" fill="currentColor">renderer</text>
+<text x="132.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Rendering module</text>
+<text x="132.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Applies JSON styles, draws</text>
+<text x="132.5" y="101" font-size="14" font-weight="normal" fill="#35495e">C4 diagrams and exports PNG</text>
+</g>
+<g transform="translate(50 938)" color="#08675e">
+<rect width="260" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="130" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-json</text>
+<text x="130" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Workspace crate</text>
+<text x="130" y="82" font-size="14" font-weight="normal" fill="#35495e">Decodes JSON v1 requests,</text>
+<text x="130" y="101" font-size="14" font-weight="normal" fill="#35495e">calls the layout engine and</text>
+<text x="130" y="120" font-size="14" font-weight="normal" fill="#35495e">encodes the results</text>
+</g>
+<g transform="translate(558 947.5)" color="#08675e">
+<rect width="260" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="130" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-render</text>
+<text x="130" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Workspace crate</text>
+<text x="130" y="82" font-size="14" font-weight="normal" fill="#35495e">Draws graphs with built-in</text>
+<text x="130" y="101" font-size="14" font-weight="normal" fill="#35495e">icons and styled routes</text>
+</g>
+<g transform="translate(1066 938)" color="#08675e">
+<rect width="260" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="130" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout</text>
+<text x="130" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Workspace crate</text>
+<text x="130" y="82" font-size="14" font-weight="normal" fill="#35495e">Places nodes, routes edges</text>
+<text x="130" y="101" font-size="14" font-weight="normal" fill="#35495e">and positions line jumps</text>
+<text x="130" y="120" font-size="14" font-weight="normal" fill="#35495e">and edge labels</text>
+</g>
+<text x="447" y="400.5" font-size="14" font-weight="normal" fill="#243851">Parses C4 source</text>
+<text x="447" y="420.5" font-size="12" font-weight="normal" fill="#526983">Diagram::parse()</text>
+<text x="624.5" y="456.7611111111112" font-size="14" font-weight="normal" fill="#243851">Draws graphs</text>
+<text x="624.5" y="475.7611111111112" font-size="14" font-weight="normal" fill="#243851">and C4 diagrams</text>
+<text x="624.5" y="495.7611111111112" font-size="12" font-weight="normal" fill="#526983">svg() / c4::render()</text>
+<text x="169.33333333333331" y="815.6212121212121" font-size="14" font-weight="normal" fill="#243851">Reads and writes JSON</text>
+<text x="169.33333333333331" y="835.6212121212121" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::parse()</text>
+<text x="169.33333333333331" y="852.6212121212121" font-size="12" font-weight="normal" fill="#526983">Drawing::to_json()</text>
+<text x="419.16666666666663" y="685.5" font-size="14" font-weight="normal" fill="#243851">Submits the graph</text>
+<text x="419.16666666666663" y="705.5" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::parse()</text>
+<text x="605.5" y="589" font-size="14" font-weight="normal" fill="#243851">Passes card sizes</text>
+<text x="605.5" y="608" font-size="14" font-weight="normal" fill="#243851">and edge labels</text>
+<text x="605.5" y="628" font-size="12" font-weight="normal" fill="#526983">Diagram::request()</text>
+<text x="691.75" y="677" font-size="14" font-weight="normal" fill="#243851">Lays out C4 diagrams</text>
+<text x="691.75" y="697" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::layout()</text>
+<text x="1081.030701754386" y="854" font-size="14" font-weight="normal" fill="#243851">Measures text width</text>
+<text x="1081.030701754386" y="874" font-size="12" font-weight="normal" fill="#526983">text_width()</text>
+<text x="926.4722222222223" y="922.5" font-size="14" font-weight="normal" fill="#243851">Draws SVG</text>
+<text x="926.4722222222223" y="942.5" font-size="12" font-weight="normal" fill="#526983">Svg::new()</text>
+<text x="452.3478260869565" y="958.5" font-size="14" font-weight="normal" fill="#243851">Computes the layout</text>
+<text x="452.3478260869565" y="978.5" font-size="12" font-weight="normal" fill="#526983">layout_with()</text>
+<text x="452.3478260869565" y="995.5" font-size="12" font-weight="normal" fill="#526983">layout_view()</text>
+<text x="939.5555555555555" y="1061" font-size="14" font-weight="normal" fill="#243851">Uses layout geometry</text>
+<text x="939.5555555555555" y="1081" font-size="12" font-weight="normal" fill="#526983">LayoutResult</text>
+</g>
+</svg>

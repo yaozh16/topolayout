@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1028" height="504" viewBox="0 0 1028 504" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
+<title>Graph layout</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#f6f8fc"/>
+<g transform="translate(24 24)">
+<g transform="translate(0 0)" fill="#1b3353">
+<rect width="486" height="456" rx="10" fill="#fff" fill-opacity="1" stroke="#ccd9e9" stroke-opacity="1" stroke-width="1"/>
+<text x="8" y="12" font-size="11" font-weight="bold">12 workers</text>
+</g>
+<g transform="translate(494 0)" fill="#1b3353">
+<rect width="486" height="456" rx="10" fill="#fff" fill-opacity="1" stroke="#ccd9e9" stroke-opacity="1" stroke-width="1"/>
+<text x="8" y="12" font-size="11" font-weight="bold">3 pools</text>
+</g>
+<defs><marker id="arrow-5c7190" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5c7190"/></marker></defs>
+<defs><marker id="arrow-0c786c" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0c786c"/></marker></defs>
+<defs><marker id="arrow-375ec3" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#375ec3"/></marker></defs>
+<defs><marker id="arrow-8446b0" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8446b0"/></marker></defs>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M141,228 L167,228 A8 8 0 0 0 175,220 L175,38 A8 8 0 0 1 183,30 L209,30" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W01</title></path>
+<path d="M277,30 L303,30 A8 8 0 0 1 311,38 L311,220 A8 8 0 0 0 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W01 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 0 175,220 L175,74 A8 8 0 0 1 183,66 L209,66" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W02</title></path>
+<path d="M277,66 L303,66 A8 8 0 0 1 311,74 L311,220 A8 8 0 0 0 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W02 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 0 175,220 L175,110 A8 8 0 0 1 183,102 L209,102" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W03</title></path>
+<path d="M277,102 L303,102 A8 8 0 0 1 311,110 L311,220 A8 8 0 0 0 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W03 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 0 175,220 L175,146 A8 8 0 0 1 183,138 L209,138" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W04</title></path>
+<path d="M277,138 L303,138 A8 8 0 0 1 311,146 L311,220 A8 8 0 0 0 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W04 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 0 175,220 L175,182 A8 8 0 0 1 183,174 L209,174" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W05</title></path>
+<path d="M277,174 L303,174 A8 8 0 0 1 311,182 L311,220 A8 8 0 0 0 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W05 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 0 175,220 L175,218 A8 8 0 0 1 183,210 L209,210" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W06</title></path>
+<path d="M277,210 L303,210 A8 8 0 0 1 311,218 L311,220 A8 8 0 0 0 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W06 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 1 175,236 L175,238 A8 8 0 0 0 183,246 L209,246" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W07</title></path>
+<path d="M277,246 L303,246 A8 8 0 0 0 311,238 L311,236 A8 8 0 0 1 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W07 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 1 175,236 L175,274 A8 8 0 0 0 183,282 L209,282" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W08</title></path>
+<path d="M277,282 L303,282 A8 8 0 0 0 311,274 L311,236 A8 8 0 0 1 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W08 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 1 175,236 L175,310 A8 8 0 0 0 183,318 L209,318" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W09</title></path>
+<path d="M277,318 L303,318 A8 8 0 0 0 311,310 L311,236 A8 8 0 0 1 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W09 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 1 175,236 L175,346 A8 8 0 0 0 183,354 L209,354" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W10</title></path>
+<path d="M277,354 L303,354 A8 8 0 0 0 311,346 L311,236 A8 8 0 0 1 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W10 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 1 175,236 L175,382 A8 8 0 0 0 183,390 L209,390" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W11</title></path>
+<path d="M277,390 L303,390 A8 8 0 0 0 311,382 L311,236 A8 8 0 0 1 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W11 → Store</title></path>
+<path d="M141,228 L167,228 A8 8 0 0 1 175,236 L175,418 A8 8 0 0 0 183,426 L209,426" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>Queue → W12</title></path>
+<path d="M277,426 L303,426 A8 8 0 0 0 311,418 L311,236 A8 8 0 0 1 319,228 L345,228" stroke="#5c7190" stroke-width="2.4" marker-end="url(#arrow-5c7190)"><title>W12 → Store</title></path>
+<path d="M603,216 L629,216 A8 8 0 0 0 637,208 L637,92 A8 8 0 0 1 645,84 L671,84" stroke="#0c786c" stroke-width="2.4" marker-end="url(#arrow-0c786c)"><title>Queue → Pool A</title></path>
+<path d="M803,84 L829,84 A8 8 0 0 1 837,92 L837,208 A8 8 0 0 0 845,216 L871,216" stroke="#0c786c" stroke-width="2.4" marker-end="url(#arrow-0c786c)"><title>Pool A → Store</title></path>
+<path d="M603,228 L671,228" stroke="#375ec3" stroke-width="2.4" marker-end="url(#arrow-375ec3)"><title>Queue → Pool B</title></path>
+<path d="M803,228 L871,228" stroke="#375ec3" stroke-width="2.4" marker-end="url(#arrow-375ec3)"><title>Pool B → Store</title></path>
+<path d="M603,240 L629,240 A8 8 0 0 1 637,248 L637,364 A8 8 0 0 0 645,372 L671,372" stroke="#8446b0" stroke-width="2.4" marker-end="url(#arrow-8446b0)"><title>Queue → Pool C</title></path>
+<path d="M803,372 L829,372 A8 8 0 0 0 837,364 L837,248 A8 8 0 0 1 845,240 L871,240" stroke="#8446b0" stroke-width="2.4" marker-end="url(#arrow-8446b0)"><title>Pool C → Store</title></path>
+</g>
+<g transform="translate(48 204)">
+<rect width="93" height="48" rx="7" fill="white"/>
+<rect width="93" height="48" rx="7" fill="#1b3353" fill-opacity="1" stroke="#1b3353" stroke-width="1.6"/>
+<text x="46.5" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Queue</text>
+</g>
+<g transform="translate(345 204)">
+<rect width="93" height="48" rx="7" fill="white"/>
+<rect width="93" height="48" rx="7" fill="#1b3353" fill-opacity="1" stroke="#1b3353" stroke-width="1.6"/>
+<text x="46.5" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Store</text>
+</g>
+<g transform="translate(209 16)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W01</text>
+</g>
+<g transform="translate(209 52)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W02</text>
+</g>
+<g transform="translate(209 88)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W03</text>
+</g>
+<g transform="translate(209 124)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W04</text>
+</g>
+<g transform="translate(209 160)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W05</text>
+</g>
+<g transform="translate(209 196)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W06</text>
+</g>
+<g transform="translate(209 232)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W07</text>
+</g>
+<g transform="translate(209 268)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W08</text>
+</g>
+<g transform="translate(209 304)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W09</text>
+</g>
+<g transform="translate(209 340)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W10</text>
+</g>
+<g transform="translate(209 376)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W11</text>
+</g>
+<g transform="translate(209 412)">
+<rect width="68" height="28" rx="7" fill="white"/>
+<rect width="68" height="28" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="34" y="19.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W12</text>
+</g>
+<g transform="translate(510 204)">
+<rect width="93" height="48" rx="7" fill="white"/>
+<rect width="93" height="48" rx="7" fill="#1b3353" fill-opacity="1" stroke="#1b3353" stroke-width="1.6"/>
+<text x="46.5" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Queue</text>
+</g>
+<g transform="translate(871 204)">
+<rect width="93" height="48" rx="7" fill="white"/>
+<rect width="93" height="48" rx="7" fill="#1b3353" fill-opacity="1" stroke="#1b3353" stroke-width="1.6"/>
+<text x="46.5" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Store</text>
+</g>
+<g transform="translate(671 16)">
+<rect width="132" height="136" rx="7" fill="white"/>
+<rect width="132" height="136" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="66" y="25.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">Pool A</text>
+<g transform="translate(12 61) scale(1)">
+<g transform="translate(0 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W01</text>
+</g>
+<g transform="translate(56 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W02</text>
+</g>
+<g transform="translate(0 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W03</text>
+</g>
+<g transform="translate(56 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e1f7f0" fill-opacity="1" stroke="#0c786c" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#0c786c">W04</text>
+</g>
+</g>
+</g>
+<g transform="translate(671 160)">
+<rect width="132" height="136" rx="7" fill="white"/>
+<rect width="132" height="136" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="66" y="25.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">Pool B</text>
+<g transform="translate(12 61) scale(1)">
+<g transform="translate(0 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W05</text>
+</g>
+<g transform="translate(56 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W06</text>
+</g>
+<g transform="translate(0 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W07</text>
+</g>
+<g transform="translate(56 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#e6efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#375ec3">W08</text>
+</g>
+</g>
+</g>
+<g transform="translate(671 304)">
+<rect width="132" height="136" rx="7" fill="white"/>
+<rect width="132" height="136" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="66" y="25.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">Pool C</text>
+<g transform="translate(12 61) scale(1)">
+<g transform="translate(0 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W09</text>
+</g>
+<g transform="translate(56 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W10</text>
+</g>
+<g transform="translate(0 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W11</text>
+</g>
+<g transform="translate(56 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#f4eaff" fill-opacity="1" stroke="#8446b0" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#8446b0">W12</text>
+</g>
+</g>
+</g>
+</g>
+</svg>

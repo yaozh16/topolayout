@@ -1,0 +1,28 @@
+{
+  "groups": [
+    {"id": "NUMA 0"},
+    {"id": "NUMA 1"}
+  ],
+  "nodes": [
+    {"id": "CPU 0", "width": 96, "height": 40, "parent": "NUMA 0"},
+    {"id": "CPU 1", "width": 96, "height": 40, "parent": "NUMA 1"},
+    {"id": "NPU 0", "width": 96, "height": 40, "parent": "NUMA 0"},
+    {"id": "NPU 1", "width": 96, "height": 40, "parent": "NUMA 1"},
+    {"id": "MEM", "width": 96, "height": 40},
+    {"id": "Sock 0", "width": 96, "height": 40, "parent": "NUMA 0"},
+    {"id": "Sock 1", "width": 96, "height": 40, "parent": "NUMA 1"},
+    {"id": "Sink", "width": 96, "height": 40}
+  ],
+  "edges": [
+    {"source": "CPU 0", "target": "NPU 0"},
+    {"source": "CPU 1", "target": "NPU 1"},
+    {"source": "NPU 0", "target": "MEM"},
+    {"source": "NPU 1", "target": "MEM"},
+    {"source": "NPU 0", "target": "NPU 1"},
+    {"source": "NPU 1", "target": "NPU 0"},
+    {"source": "CPU 0", "target": "Sock 0"},
+    {"source": "CPU 1", "target": "Sock 1"},
+    {"source": "Sock 0", "target": "Sink"},
+    {"source": "Sock 1", "target": "Sink"}
+  ]
+}

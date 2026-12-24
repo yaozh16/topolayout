@@ -1,0 +1,48 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName "DejaVu Sans"
+
+title Layered layout and orthogonal routing in Topolayout
+
+Boundary(sdk, "topolayout", "Rust SDK") {
+    Component(entry, "Layout entry point", "Graph", "layout_with() checks options\nand picks a solver for flat\nor grouped graphs.")
+    Component(groups, "Group hierarchy", "compound.rs", "Maps each edge to its nodes'\nlowest common ancestor.\nSizes groups inside out.")
+
+    Boundary(solver, "One layout scope", "layout::solve_with()") {
+        Component(layers, "Layer assignment", "graph.rs", "Finds weakly connected\ncomponents, ranks nodes by\nlongest path and inserts\ndummy nodes on long edges")
+        Component(order, "Layer ordering", "sort_rows()", "Sorts by the mean or median\nof neighbor positions and\nswaps adjacent nodes to\nreduce crossings")
+        Component(position, "Node placement", "Layers::place()", "Sets x coordinates from node\nwidths and spacing. Centers\nparents over their children.")
+        Component(route, "Orthogonal routing", "Layers::route()", "Assigns ports and channels,\nreserves space for labels and\nbuilds paths between layers")
+        Component(pack, "Component packing", "packing::compact()", "Fits connected components\nonto a single canvas")
+        Component(rules, "Rules and rerouting", "layout", "Applies pin, alignment and\norder constraints. Reroutes\nedges through fixed ports.")
+    }
+
+    Component(merge, "Group expansion", "compound.rs", "Converts local coordinates to\ncanvas coordinates and extends\npaths to their endpoints")
+    Component(jumps, "Crossing detection", "routing/jumps.rs", "Marks crossings with arcs.\nUses smaller arcs or gaps\nwhen space is tight.")
+    Component(labels, "Edge label placement", "routing/labels.rs", "Avoids nodes, paths, jumps and\nother labels, then expands the\ncanvas to fit the labels")
+}
+
+Rel_R(entry, groups, "Grouped graph", "compound::solve()")
+Rel(entry, layers, "Flat graph", "layout::solve()")
+Rel(groups, layers, "Subgraph for each group", "Tree::place()")
+Rel(layers, order, "Nodes in each layer", "Layers::build()")
+Rel_R(order, position, "Order within each layer")
+Rel(layers, route, "Aligned main path", "place_spine()")
+Rel_R(position, route, "Node x coordinates")
+Rel(route, pack, "Nodes and paths\nper component")
+Rel_R(pack, rules, "Rules or ports", "constraints::apply()")
+Rel(pack, merge, "Local paths")
+Rel(rules, merge, "Rerouted local paths", "path::reroute()")
+Rel(pack, jumps, "Flat graph paths")
+Rel(rules, jumps, "Rerouted flat paths")
+Rel(merge, jumps, "Cross-group paths", "Tree::extend()")
+Rel_R(jumps, labels, "Paths and line jumps", "with_labels()")
+
+Lay_R(merge, jumps)
+
+legend bottom
+  Arrows show data flow. Crossing detection runs after all group layouts are combined.
+  Each edge can carry a label. The result includes label positions and the final canvas size.
+endlegend
+@enduml

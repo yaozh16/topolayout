@@ -1,0 +1,36 @@
+case,engine,node_overlaps,through_nodes,crossings,overlap_length,bends,length,area
+T01_empty,Topolayout,0,0,0,0,0,0,0
+T01_empty,Pele 1.13,0,0,0,0,0,0,0
+T02_single,Topolayout,0,0,0,0,0,0,3840
+T02_single,Pele 1.13,0,0,0,0,0,0,3840
+T03_chain,Topolayout,0,0,0,0,0,216,36096
+T03_chain,Pele 1.13,0,0,0,0,0,216,36096
+T04_diamond,Topolayout,0,0,0,0,8,568,66528
+T04_diamond,Pele 1.13,0,0,0,0,8,568,66528
+T05_fan_out,Topolayout,0,0,0,672,8,1296,109440
+T05_fan_out,Pele 1.13,0,0,0,0,8,1200,109440
+T06_fan_in,Topolayout,0,0,0,672,8,1296,109440
+T06_fan_in,Pele 1.13,0,0,0,0,8,1200,109440
+T07_tree,Topolayout,0,0,0,108,12,1056,148896
+T07_tree,Pele 1.13,0,0,0,0,12,1008,148896
+T08_dag,Topolayout,0,0,0,0,20,1388,153408
+T08_dag,Pele 1.13,0,0,0,0,20,1396,153408
+T09_long,Topolayout,0,0,0,0,12,1592,70272
+T09_long,Pele 1.13,0,0,1,0,12,1674,111101.33
+T10_cycle,Topolayout,0,0,0,0,8,1184,62464
+T10_cycle,Pele 1.13,0,0,0,0,12,1315,86376
+T11_loops,Topolayout,0,0,0,0,8,384,33792
+T12_parallel,Topolayout,0,0,0,0,0,360,25344
+T12_parallel,Pele 1.13,0,0,0,0,0,360,25344
+T13_bidirectional,Topolayout,0,0,0,0,0,432,36096
+T13_bidirectional,Pele 1.13,0,0,0,0,0,432,36096
+T14_disconnected,Topolayout,0,0,0,36,8,724,154336
+T14_disconnected,Pele 1.13,0,0,0,0,12,752,201432
+T15_mixed,Topolayout,0,0,0,0,8,1114,135000
+T15_mixed,Pele 1.13,0,0,0,0,8,1094,135000
+T16_dense,Topolayout,0,0,18,0,24,3632,114240
+T16_dense,Pele 1.13,0,0,12,168,24,3536,107712
+T17_hardware,Topolayout,0,0,0,72,12,1872,246176
+T17_hardware,Pele 1.13,0,0,0,0,14,2416,264000
+T18_channels,Topolayout,0,0,0,550572,264,290951.73,6205248
+T18_channels,Pele 1.13,0,0,882,80938,300,380247.96,7464960

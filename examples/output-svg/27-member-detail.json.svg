@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="642" height="228" viewBox="0 0 642 228" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
+<title>Graph layout</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g transform="translate(24 24)">
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M112,98.66666666666667 L136,98.66666666666667 A8 8 0 0 0 144,90.66666666666667 L144,64 A8 8 0 0 1 152,56 L176,56" marker-end="url(#arrow)"><title>Queue → Pool A</title></path>
+<path d="M112,113.33333333333333 L136,113.33333333333333 A8 8 0 0 1 144,121.33333333333333 L144,148 A8 8 0 0 0 152,156 L176,156" marker-end="url(#arrow)"><title>Queue → Pool B</title></path>
+<path d="M320,56 L344,56 A8 8 0 0 1 352,64 L352,90 A8 8 0 0 0 360,98 L384,98" marker-end="url(#arrow)"><title>Pool A → Storage</title></path>
+<path d="M320,156 L344,156 A8 8 0 0 0 352,148 L352,122 A8 8 0 0 1 360,114 L384,114" marker-end="url(#arrow)"><title>Pool B → Storage</title></path>
+</g>
+<g transform="translate(384 58)">
+<rect width="210" height="96" rx="7" fill="white"/>
+<rect width="210" height="96" rx="7" fill="#f5ebff" fill-opacity="1" stroke="#8552ac" stroke-width="1.6"/>
+<text x="105" y="22.380000000000003" text-anchor="middle" font-size="15" font-weight="600" fill="#713e95">Storage</text>
+<g transform="translate(15 47.28) scale(1)">
+<g transform="translate(0 0)">
+<rect width="86" height="36" rx="7" fill="white"/>
+<rect width="86" height="36" rx="7" fill="#fff" fill-opacity="1" stroke="#8552ac" stroke-width="1.6"/>
+<path data-icon="database" transform="translate(6.599000000000004 8) scale(1)" d="M3 5a7 3 0 1 0 14 0 7 3 0 1 0-14 0v10a7 3 0 0 0 14 0V5M3 10a7 3 0 0 0 14 0" stroke="#8552ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="57" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#14334b">East</text>
+</g>
+<g transform="translate(90 0)">
+<rect width="90" height="36" rx="7" fill="white"/>
+<rect width="90" height="36" rx="7" fill="#fff" fill-opacity="1" stroke="#8552ac" stroke-width="1.6"/>
+<path data-icon="database" transform="translate(6.888999999999999 8) scale(1)" d="M3 5a7 3 0 1 0 14 0 7 3 0 1 0-14 0v10a7 3 0 0 0 14 0V5M3 10a7 3 0 0 0 14 0" stroke="#8552ac" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="59" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#14334b">West</text>
+</g>
+</g>
+</g>
+<g transform="translate(0 84)">
+<rect width="112" height="44" rx="7" fill="white"/>
+<rect width="112" height="44" rx="7" fill="#152f4f" fill-opacity="1" stroke="#8bcaff" stroke-width="1.6"/>
+<path data-icon="queue" transform="translate(14.298000000000002 12) scale(1)" d="M2 4h16M2 10h16M2 16h16" stroke="#8bcaff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="70" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">Queue</text>
+</g>
+<g transform="translate(176 0)">
+<rect width="144" height="112" rx="7" fill="white"/>
+<rect width="144" height="112" rx="7" fill="#dff7f0" fill-opacity="1" stroke="#00796d" stroke-width="1.6"/>
+<text x="72" y="25.1" text-anchor="middle" font-size="15" font-weight="600" fill="#075f56">Pool A</text>
+<g transform="translate(18 49) scale(1)">
+<g transform="translate(0 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#007e73" fill-opacity=".08" stroke="#00796d" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#075f56">W01</text>
+</g>
+<g transform="translate(56 0)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#007e73" fill-opacity=".08" stroke="#00796d" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#075f56">W02</text>
+</g>
+<g transform="translate(0 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#007e73" fill-opacity=".08" stroke="#00796d" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#075f56">W03</text>
+</g>
+<g transform="translate(56 30)">
+<rect width="52" height="24" rx="7" fill="white"/>
+<rect width="52" height="24" rx="7" fill="#007e73" fill-opacity=".08" stroke="#00796d" stroke-width="1.6"/>
+<text x="26" y="17.1" text-anchor="middle" font-size="15" font-weight="600" fill="#075f56">W04</text>
+</g>
+</g>
+</g>
+<g transform="translate(176 132)">
+<rect width="144" height="48" rx="7" fill="white"/>
+<rect width="144" height="48" rx="7" fill="#e7efff" fill-opacity="1" stroke="#375ec3" stroke-width="1.6"/>
+<text x="72" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#14334b">Pool B</text>
+</g>
+</g>
+</svg>

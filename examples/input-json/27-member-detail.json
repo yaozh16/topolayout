@@ -1,0 +1,47 @@
+{
+  "nodes": [
+    {"id": "Queue", "width": 112, "height": 44},
+    {"id": "W01", "width": 68, "height": 30},
+    {"id": "W02", "width": 68, "height": 30},
+    {"id": "W03", "width": 68, "height": 30},
+    {"id": "W04", "width": 68, "height": 30},
+    {"id": "W05", "width": 68, "height": 30},
+    {"id": "W06", "width": 68, "height": 30},
+    {"id": "db1", "text": "East", "width": 80, "height": 40, "parent": "db"},
+    {"id": "db2", "text": "West", "width": 80, "height": 40, "parent": "db"}
+  ],
+  "groups": [{"id": "db", "text": "Storage"}],
+  "edges": [
+    {"source": "Queue", "target": "W01"},
+    {"source": "Queue", "target": "W02"},
+    {"source": "Queue", "target": "W03"},
+    {"source": "Queue", "target": "W04"},
+    {"source": "Queue", "target": "W05"},
+    {"source": "Queue", "target": "W06"},
+    {"source": "W01", "target": "db1"},
+    {"source": "W02", "target": "db2"},
+    {"source": "W03", "target": "db1"},
+    {"source": "W04", "target": "db2"},
+    {"source": "W05", "target": "db1"},
+    {"source": "W06", "target": "db2"},
+    {"source": "db1", "target": "db2"}
+  ],
+  "view": {
+    "aggregates": [
+      {"id": "Pool A", "members": ["W01", "W02", "W03", "W04"], "width": 144, "height": 112, "show_members": true},
+      {"id": "Pool B", "members": ["W05", "W06"], "width": 144, "height": 48}
+    ],
+    "collapsed_groups": [
+      {"id": "db", "width": 210, "height": 96, "show_members": true}
+    ]
+  },
+  "options": {"direction": "LR", "rank_spacing": 64, "node_spacing": 20},
+  "style": [
+    {"nodes": ["Queue"], "icon": "queue", "fill": "#152f4f", "stroke": "#8bcaff", "color": "#fff"},
+    {"nodes": ["Pool A", "W01", "W02", "W03", "W04"], "stroke": "#00796d", "color": "#075f56"},
+    {"nodes": ["Pool A"], "fill": "#dff7f0"},
+    {"nodes": ["Pool B"], "fill": "#e7efff", "stroke": "#375ec3"},
+    {"nodes": ["db"], "fill": "#f5ebff", "stroke": "#8552ac", "color": "#713e95"},
+    {"nodes": ["db1", "db2"], "icon": "database", "fill": "#fff", "stroke": "#8552ac"}
+  ]
+}

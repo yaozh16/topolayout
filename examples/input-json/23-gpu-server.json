@@ -1,0 +1,67 @@
+{
+  "nodes": [
+    {"id": "CPU 0", "width": 132, "height": 48, "parent": "NUMA 0"},
+    {"id": "PCIe 0", "width": 122, "height": 42, "parent": "NUMA 0"},
+    {"id": "PCIe 1", "width": 122, "height": 42, "parent": "NUMA 0"},
+    {"id": "GPU 0", "width": 100, "height": 44, "parent": "NUMA 0"},
+    {"id": "GPU 1", "width": 100, "height": 44, "parent": "NUMA 0"},
+    {"id": "GPU 2", "width": 100, "height": 44, "parent": "NUMA 0"},
+    {"id": "NIC 0", "width": 100, "height": 44, "parent": "NUMA 0"},
+    {"id": "CPU 1", "width": 132, "height": 48, "parent": "NUMA 1"},
+    {"id": "PCIe 2", "width": 122, "height": 42, "parent": "NUMA 1"},
+    {"id": "PCIe 3", "width": 122, "height": 42, "parent": "NUMA 1"},
+    {"id": "GPU 3", "width": 100, "height": 44, "parent": "NUMA 1"},
+    {"id": "GPU 4", "width": 100, "height": 44, "parent": "NUMA 1"},
+    {"id": "GPU 5", "width": 100, "height": 44, "parent": "NUMA 1"},
+    {"id": "NIC 1", "width": 100, "height": 44, "parent": "NUMA 1"},
+    {"id": "Scheduler", "width": 158, "height": 46},
+    {"id": "Fabric", "width": 156, "height": 46}
+  ],
+  "groups": [
+    {"id": "NUMA 0"},
+    {"id": "NUMA 1"}
+  ],
+  "edges": [
+    {"source": "CPU 0", "target": "PCIe 0"},
+    {"source": "CPU 0", "target": "PCIe 1"},
+    {"source": "PCIe 0", "target": "GPU 0"},
+    {"source": "PCIe 0", "target": "GPU 1"},
+    {"source": "PCIe 1", "target": "GPU 2"},
+    {"source": "PCIe 1", "target": "NIC 0"},
+    {"source": "CPU 1", "target": "PCIe 2"},
+    {"source": "CPU 1", "target": "PCIe 3"},
+    {"source": "PCIe 2", "target": "GPU 3"},
+    {"source": "PCIe 2", "target": "GPU 4"},
+    {"source": "PCIe 3", "target": "GPU 5"},
+    {"source": "PCIe 3", "target": "NIC 1"},
+    {"source": "Scheduler", "target": "CPU 0"},
+    {"source": "NIC 0", "target": "Fabric"},
+    {"source": "Scheduler", "target": "CPU 1"},
+    {"source": "NIC 1", "target": "Fabric"},
+    {"source": "NIC 0", "target": "NIC 1"},
+    {"source": "NIC 1", "target": "NIC 0"}
+  ],
+  "style": [
+    {"background": "#0c192c"},
+    {"nodes": ["Scheduler"], "icon": "scheduler"},
+    {"nodes": ["CPU 0", "CPU 1"], "icon": "cpu"},
+    {"nodes": ["PCIe 0", "PCIe 1", "PCIe 2", "PCIe 3"], "icon": "pcie"},
+    {"nodes": ["GPU 0", "GPU 1", "GPU 2", "GPU 3", "GPU 4", "GPU 5"], "icon": "gpu"},
+    {"nodes": ["NIC 0", "NIC 1"], "icon": "nic"},
+    {"nodes": ["Fabric"], "icon": "fabric"},
+    {"groups": ["NUMA 0"], "fill": "#102e39", "stroke": "#5be5d0"},
+    {"nodes": ["CPU 0", "PCIe 0", "PCIe 1", "GPU 0", "GPU 1", "GPU 2"], "fill": "#153f4b", "stroke": "#5be5d0", "color": "#f4fbff"},
+    {"edges": [0, 1, 2, 3, 4, 5, 12], "stroke": "#5be5d0", "stroke_width": 2.4},
+    {"groups": ["NUMA 1"], "fill": "#242644", "stroke": "#b4a2ff"},
+    {"nodes": ["CPU 1", "PCIe 2", "PCIe 3", "GPU 3", "GPU 4", "GPU 5"], "fill": "#34335e", "stroke": "#b4a2ff", "color": "#f4fbff"},
+    {"edges": [6, 7, 8, 9, 10, 11, 14], "stroke": "#b4a2ff", "stroke_width": 2.4},
+    {"nodes": ["NIC 0", "NIC 1", "Fabric"], "fill": "#3a2e28", "stroke": "#ffc77a", "color": "#f4fbff"},
+    {"edges": [13, 15, 16, 17], "stroke": "#ffc77a", "stroke_width": 2.4},
+    {"nodes": ["Scheduler"], "fill": "#1b3956", "stroke": "#a6daff", "color": "#f4fbff"}
+  ],
+  "options": {
+    "rank_spacing": 46,
+    "node_spacing": 24,
+    "edge_spacing": 22
+  }
+}

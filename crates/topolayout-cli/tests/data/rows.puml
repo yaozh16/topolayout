@@ -1,0 +1,13 @@
+@startuml
+System(a, "Item")
+System(b, "Item")
+System(c, "Item")
+System(d, "Item")
+Rel(a, b, "calls")
+Rel(b, c, "calls")
+Rel(c, d, "calls")
+Rel(c, b, "calls")
+Rel(c, a, "calls")
+Rel(b, c, "calls")
+Lay_R(d, c)
+@enduml

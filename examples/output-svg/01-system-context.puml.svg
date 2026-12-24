@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="625" viewBox="0 0 1360 625" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<title>Topolayout system context</title>
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="9" refY="4.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<text x="680" y="52" font-size="23" font-weight="bold" fill="#132d4a">Topolayout system context</text>
+<g transform="translate(36 92)">
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M150,169 L150,183 L150,250 A8 8 0 0 0 158,258 L615,258 A8 8 0 0 1 623,266 L623,333 L623,347" marker-end="url(#arrow)"><title>user → topolayout</title></path>
+<path d="M651,152 L651,166 L651,333 L651,347" marker-end="url(#arrow)"><title>rust_app → topolayout</title></path>
+<path d="M1152,152 L1152,166 L1152,250 A8 8 0 0 1 1144,258 L687,258 A8 8 0 0 0 679,266 L679,333 L679,347" marker-end="url(#arrow)"><title>c_app → topolayout</title></path>
+</g>
+<g transform="translate(14 14)" color="#563597">
+<rect width="272" height="155" rx="11" fill="#f5f1ff" stroke="#9675cc" stroke-width="1.6"/>
+<g transform="translate(136 21)" fill="#563597"><circle r="7"/><path d="M-14 21 Q-14 9 0 9 Q14 9 14 21 Z"/></g>
+<text x="136" y="68" font-size="17" font-weight="bold" fill="currentColor">CLI user</text>
+<text x="136" y="89" font-size="13" font-weight="normal" fill="currentColor">Person</text>
+<text x="136" y="116" font-size="14" font-weight="normal" fill="#35495e">Describes a graph and exports</text>
+<text x="136" y="135" font-size="14" font-weight="normal" fill="#35495e">its layout or an image</text>
+</g>
+<g transform="translate(534 31)" color="#45556b">
+<rect width="248" height="121" rx="11" fill="#f1f4f8" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="124" y="34" font-size="17" font-weight="bold" fill="currentColor">Rust application</text>
+<text x="124" y="55" font-size="13" font-weight="normal" fill="currentColor">External System</text>
+<text x="124" y="82" font-size="14" font-weight="normal" fill="#35495e">Builds a graph and draws it</text>
+<text x="124" y="101" font-size="14" font-weight="normal" fill="#35495e">with its own renderer</text>
+</g>
+<g transform="translate(1030 31)" color="#45556b">
+<rect width="244" height="121" rx="11" fill="#f1f4f8" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="122" y="34" font-size="17" font-weight="bold" fill="currentColor">C or C++ application</text>
+<text x="122" y="55" font-size="13" font-weight="normal" fill="currentColor">External System</text>
+<text x="122" y="82" font-size="14" font-weight="normal" fill="#35495e">Links the static library or</text>
+<text x="122" y="101" font-size="14" font-weight="normal" fill="#35495e">loads the shared library</text>
+</g>
+<g transform="translate(508 347)" color="#174d96">
+<rect width="286" height="140" rx="11" fill="#edf5ff" stroke="#6399d9" stroke-width="1.6"/>
+<text x="143" y="34" font-size="17" font-weight="bold" fill="currentColor">Topolayout</text>
+<text x="143" y="55" font-size="13" font-weight="normal" fill="currentColor">Software System</text>
+<text x="143" y="82" font-size="14" font-weight="normal" fill="#35495e">Places nodes and groups, routes</text>
+<text x="143" y="101" font-size="14" font-weight="normal" fill="#35495e">edges, marks crossings and</text>
+<text x="143" y="120" font-size="14" font-weight="normal" fill="#35495e">positions edge labels</text>
+</g>
+<text x="386.5" y="205" font-size="14" font-weight="normal" fill="#243851">Submits JSON or PUML</text>
+<text x="386.5" y="224" font-size="14" font-weight="normal" fill="#243851">Gets JSON, SVG or PNG</text>
+<text x="386.5" y="244" font-size="12" font-weight="normal" fill="#526983">topolayout layout</text>
+<text x="761" y="198.38888888888889" font-size="14" font-weight="normal" fill="#243851">Passes graph and options</text>
+<text x="761" y="217.38888888888889" font-size="14" font-weight="normal" fill="#243851">Gets a LayoutResult</text>
+<text x="761" y="237.38888888888889" font-size="12" font-weight="normal" fill="#526983">Graph::layout_with()</text>
+<text x="915.5" y="283" font-size="14" font-weight="normal" fill="#243851">Sends a JSON request</text>
+<text x="915.5" y="302" font-size="14" font-weight="normal" fill="#243851">Gets status and buffer</text>
+<text x="915.5" y="322" font-size="12" font-weight="normal" fill="#526983">topolayout_compute()</text>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+# Rust workspace and benchmark build output
+target/
+debug/
+*.rs.bk
+*.pdb
+mutants.out*/
+rustc-ice-*.txt
+
+# Local evaluation inputs and temporary files
+/local/
+/tmp/
+__pycache__/

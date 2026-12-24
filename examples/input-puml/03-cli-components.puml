@@ -1,0 +1,36 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_TOP_DOWN()
+skinparam defaultFontName "DejaVu Sans"
+
+title Topolayout CLI modules and dependencies
+
+Container_Boundary(process, "Topolayout CLI") {
+    Boundary(app, "topolayout-cli", "crate") {
+        Component(entry, "main.rs", "CLI entry point", "Parses arguments, reads\nfiles or stdin and writes\nJSON, SVG or PNG")
+        Component(puml, "puml", "C4 input module", "puml.rs parses C4 elements\nand their relationships.\nlayout.rs builds the request.")
+        Component(renderer, "renderer", "Rendering module", "Applies JSON styles, draws\nC4 diagrams and exports PNG")
+    }
+
+    Component(json, "topolayout-json", "Workspace crate", "Decodes JSON v1 requests,\ncalls the layout engine and\nencodes the results")
+    Component(svg, "topolayout-render", "Workspace crate", "Draws graphs with built-in\nicons and styled routes")
+    Component(core, "topolayout", "Workspace crate", "Places nodes, routes edges\nand positions line jumps\nand edge labels")
+}
+
+Rel(entry, puml, "Parses C4 source", "Diagram::parse()")
+Rel(entry, renderer, "Draws graphs\nand C4 diagrams", "svg() / c4::render()")
+Rel(entry, json, "Reads and writes JSON", "PreparedRequest::parse()\nDrawing::to_json()")
+
+Rel(puml, json, "Submits the graph", "PreparedRequest::parse()")
+
+Rel(renderer, puml, "Passes card sizes\nand edge labels", "Diagram::request()")
+Rel(renderer, json, "Lays out C4 diagrams", "PreparedRequest::layout()")
+Rel(renderer, core, "Measures text width", "text_width()")
+Rel(renderer, svg, "Draws SVG", "Svg::new()")
+
+Rel(json, core, "Computes the layout", "layout_with()\nlayout_view()")
+Rel(svg, core, "Uses layout geometry", "LayoutResult")
+
+Lay_R(puml, renderer)
+Lay_R(json, core)
+@enduml

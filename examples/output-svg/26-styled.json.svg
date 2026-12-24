@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="244" viewBox="0 0 358 244" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
+<title>Graph layout</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g transform="translate(24 24)">
+<g transform="translate(0 0)" fill="#314f71">
+<rect width="310" height="196" rx="10" fill="#f4f8fc" fill-opacity="1" stroke="#88a4bf" stroke-opacity="1" stroke-width="1"/>
+<text x="8" y="12" font-size="11" font-weight="bold">NUMA 0</text>
+</g>
+<defs><marker id="arrow-007e73" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#007e73"/></marker></defs>
+<defs><marker id="arrow-7351b5" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7351b5"/></marker></defs>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M155,64 L155,92 A8 8 0 0 1 147,100 L78.5,100 A8 8 0 0 0 70.5,108 L70.5,136" stroke="#007e73" stroke-width="2" marker-end="url(#arrow-007e73)"><title>CPU 0 → GPU 0</title></path>
+<path d="M155,64 L155,92 A8 8 0 0 0 163,100 L231.5,100 A8 8 0 0 1 239.5,108 L239.5,136" stroke="#7351b5" stroke-width="2" marker-end="url(#arrow-7351b5)"><title>CPU 0 → GPU 1</title></path>
+</g>
+<g transform="translate(89 16)">
+<rect width="132" height="48" rx="7" fill="white"/>
+<rect width="132" height="48" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="cpu" transform="translate(24.127 14) scale(1)" d="M3 3h14v14H3zM7 7h6v6H7zM7 0v3m6-3v3m4 4h3m-3 6h3M7 17v3m6-3v3M0 7h3m-3 6h3" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="80" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff">CPU 0</text>
+</g>
+<g transform="translate(16 136)">
+<rect width="109" height="44" rx="7" fill="white"/>
+<rect width="109" height="44" rx="7" fill="#fff" fill-opacity="1" stroke="#007e73" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(12.626999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#007e73" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="68.5" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#14334b">GPU 0</text>
+</g>
+<g transform="translate(185 136)">
+<rect width="109" height="44" rx="7" fill="white"/>
+<rect width="109" height="44" rx="7" fill="#fff" fill-opacity="1" stroke="#7351b5" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(12.626999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#7351b5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="68.5" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#14334b">GPU 1</text>
+</g>
+</g>
+</svg>

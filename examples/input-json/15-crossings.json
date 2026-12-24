@@ -1,0 +1,34 @@
+{
+  "nodes": [
+    {"id": "A", "width": 96, "height": 40},
+    {"id": "B", "width": 96, "height": 40},
+    {"id": "C", "width": 96, "height": 40},
+    {"id": "D", "width": 96, "height": 40},
+    {"id": "E", "width": 96, "height": 40},
+    {"id": "F", "width": 96, "height": 40},
+    {"id": "G", "width": 96, "height": 40},
+    {"id": "H", "width": 96, "height": 40},
+    {"id": "I", "width": 96, "height": 40}
+  ],
+  "edges": [
+    {"source": "A", "target": "D"},
+    {"source": "A", "target": "E"},
+    {"source": "A", "target": "F"},
+    {"source": "B", "target": "D"},
+    {"source": "B", "target": "E"},
+    {"source": "B", "target": "F"},
+    {"source": "C", "target": "D"},
+    {"source": "C", "target": "E"},
+    {"source": "C", "target": "F"},
+    {"source": "D", "target": "G"},
+    {"source": "D", "target": "H"},
+    {"source": "D", "target": "I"},
+    {"source": "E", "target": "G"},
+    {"source": "E", "target": "H"},
+    {"source": "E", "target": "I"},
+    {"source": "F", "target": "G"},
+    {"source": "F", "target": "H"},
+    {"source": "F", "target": "I"}
+  ],
+  "options": {"line_jump": "arc", "jump_radius": 5}
+}

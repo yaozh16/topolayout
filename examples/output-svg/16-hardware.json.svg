@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="676" height="440" viewBox="0 0 676 440" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<title id="title">Hardware groups</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff" rx="12"/>
+<g transform="translate(24 24)">
+<g fill="#007e73">
+  <rect x="0" y="0" width="284" height="184" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
+  <text x="8" y="12" font-size="11" font-weight="bold">NUMA 0</text>
+</g>
+<g fill="#3866b1">
+  <rect x="344" y="0" width="284" height="184" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
+  <text x="352" y="12" font-size="11" font-weight="bold">NUMA 1</text>
+</g>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M142,56 L142,84 A8 8 0 0 0 150,92 L212,92 A8 8 0 0 1 220,100 L220,128" marker-end="url(#arrow)"><title>CPU 0 → NPU 0</title></path>
+<path d="M486,56 L486,84 A8 8 0 0 1 478,92 L416,92 A8 8 0 0 0 408,100 L408,128" marker-end="url(#arrow)"><title>CPU 1 → NPU 1</title></path>
+<path d="M220,168 L220,252 A8 8 0 0 0 228,260 L266,260" marker-end="url(#arrow)"><title>NPU 0 → MEM</title></path>
+<path d="M408,168 L408,252 A8 8 0 0 1 400,260 L362,260" marker-end="url(#arrow)"><title>NPU 1 → MEM</title></path>
+<path d="M268,141.33333333333334 L360,141.33333333333334" marker-end="url(#arrow)"><title>NPU 0 → NPU 1</title></path>
+<path d="M360,154.66666666666666 L268,154.66666666666666" marker-end="url(#arrow)"><title>NPU 1 → NPU 0</title></path>
+<path d="M142,56 L142,84 A8 8 0 0 1 134,92 L72,92 A8 8 0 0 0 64,100 L64,128" marker-end="url(#arrow)"><title>CPU 0 → Sock 0</title></path>
+<path d="M486,56 L486,84 A8 8 0 0 0 494,92 L556,92 A8 8 0 0 1 564,100 L564,128" marker-end="url(#arrow)"><title>CPU 1 → Sock 1</title></path>
+<path d="M64,168 L64,364 A8 8 0 0 0 72,372 L266,372" marker-end="url(#arrow)"><title>Sock 0 → Sink</title></path>
+<path d="M564,168 L564,364 A8 8 0 0 1 556,372 L362,372" marker-end="url(#arrow)"><title>Sock 1 → Sink</title></path>
+</g>
+<g transform="translate(94 16)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">CPU 0</text>
+</g>
+<g transform="translate(438 16)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">CPU 1</text>
+</g>
+<g transform="translate(172 128)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">NPU 0</text>
+</g>
+<g transform="translate(360 128)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">NPU 1</text>
+</g>
+<g transform="translate(266 240)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">MEM</text>
+</g>
+<g transform="translate(16 128)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">Sock 0</text>
+</g>
+<g transform="translate(516 128)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">Sock 1</text>
+</g>
+<g transform="translate(266 352)">
+  <rect width="96" height="40" rx="7" fill="white"/>
+  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">Sink</text>
+</g>
+</g>
+</svg>

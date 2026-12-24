@@ -1,0 +1,20 @@
+{
+  "groups": [{"id": "NUMA 0"}],
+  "nodes": [
+    {"id": "CPU 0", "width": 132, "height": 48, "parent": "NUMA 0"},
+    {"id": "GPU 0", "width": 109, "height": 44, "parent": "NUMA 0"},
+    {"id": "GPU 1", "width": 109, "height": 44, "parent": "NUMA 0"}
+  ],
+  "edges": [
+    {"source": "CPU 0", "target": "GPU 0"},
+    {"source": "CPU 0", "target": "GPU 1"}
+  ],
+  "style": [
+    {"groups": ["NUMA 0"], "fill": "#f4f8fc", "stroke": "#88a4bf", "color": "#314f71"},
+    {"nodes": ["CPU 0"], "icon": "cpu", "fill": "#153f4b", "stroke": "#5be5d0", "color": "#ffffff"},
+    {"nodes": ["GPU 0", "GPU 1"], "icon": "gpu", "fill": "#fff"},
+    {"edges": [0, 1], "stroke_width": 2},
+    {"nodes": ["GPU 0"], "edges": [0], "stroke": "#007e73"},
+    {"nodes": ["GPU 1"], "edges": [1], "stroke": "#7351b5"}
+  ]
+}

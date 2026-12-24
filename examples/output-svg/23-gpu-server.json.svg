@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1136" height="458" viewBox="0 0 1136 458" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
+<title>Graph layout</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
+<rect width="100%" height="100%" fill="#0c192c"/>
+<g transform="translate(24 24)">
+<g transform="translate(0 70)" fill="#5be5d0">
+<rect width="516" height="270" rx="10" fill="#102e39" fill-opacity="1" stroke="#5be5d0" stroke-opacity="1" stroke-width="1"/>
+<text x="8" y="12" font-size="11" font-weight="bold">NUMA 0</text>
+</g>
+<g transform="translate(572 70)" fill="#b4a2ff">
+<rect width="516" height="270" rx="10" fill="#242644" fill-opacity="1" stroke="#b4a2ff" stroke-opacity="1" stroke-width="1"/>
+<text x="8" y="12" font-size="11" font-weight="bold">NUMA 1</text>
+</g>
+<defs><marker id="arrow-5be5d0" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#5be5d0"/></marker></defs>
+<defs><marker id="arrow-b4a2ff" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#b4a2ff"/></marker></defs>
+<defs><marker id="arrow-ffc77a" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ffc77a"/></marker></defs>
+<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
+<path d="M258,140 L258,155 A8 8 0 0 1 250,163 L142,163 A8 8 0 0 0 134,171 L134,186" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>CPU 0 → PCIe 0</title></path>
+<path d="M258,140 L258,155 A8 8 0 0 0 266,163 L374,163 A8 8 0 0 1 382,171 L382,186" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>CPU 0 → PCIe 1</title></path>
+<path d="M134,228 L134,243 A8 8 0 0 1 126,251 L80,251 A8 8 0 0 0 72,259 L72,274" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>PCIe 0 → GPU 0</title></path>
+<path d="M134,228 L134,243 A8 8 0 0 0 142,251 L188,251 A8 8 0 0 1 196,259 L196,274" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>PCIe 0 → GPU 1</title></path>
+<path d="M382,228 L382,243 A8 8 0 0 1 374,251 L328,251 A8 8 0 0 0 320,259 L320,274" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>PCIe 1 → GPU 2</title></path>
+<path d="M382,228 L382,243 A8 8 0 0 0 390,251 L436,251 A8 8 0 0 1 444,259 L444,274" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>PCIe 1 → NIC 0</title></path>
+<path d="M830,140 L830,155 A8 8 0 0 0 838,163 L946,163 A8 8 0 0 1 954,171 L954,186" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>CPU 1 → PCIe 2</title></path>
+<path d="M830,140 L830,155 A8 8 0 0 1 822,163 L714,163 A8 8 0 0 0 706,171 L706,186" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>CPU 1 → PCIe 3</title></path>
+<path d="M954,228 L954,243 A8 8 0 0 0 962,251 L1008,251 A8 8 0 0 1 1016,259 L1016,274" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>PCIe 2 → GPU 3</title></path>
+<path d="M954,228 L954,243 A8 8 0 0 1 946,251 L900,251 A8 8 0 0 0 892,259 L892,274" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>PCIe 2 → GPU 4</title></path>
+<path d="M706,228 L706,243 A8 8 0 0 0 714,251 L760,251 A8 8 0 0 1 768,259 L768,274" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>PCIe 3 → GPU 5</title></path>
+<path d="M706,228 L706,243 A8 8 0 0 1 698,251 L652,251 A8 8 0 0 0 644,259 L644,274" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>PCIe 3 → NIC 1</title></path>
+<path d="M465,23 L266,23 A8 8 0 0 0 258,31 L258,92" stroke="#5be5d0" stroke-width="2.4" marker-end="url(#arrow-5be5d0)"><title>Scheduler → CPU 0</title></path>
+<path d="M444,318 L444,379 A8 8 0 0 0 452,387 L466,387" stroke="#ffc77a" stroke-width="2.4" marker-end="url(#arrow-ffc77a)"><title>NIC 0 → Fabric</title></path>
+<path d="M623,23 L822,23 A8 8 0 0 1 830,31 L830,92" stroke="#b4a2ff" stroke-width="2.4" marker-end="url(#arrow-b4a2ff)"><title>Scheduler → CPU 1</title></path>
+<path d="M644,318 L644,379 A8 8 0 0 1 636,387 L622,387" stroke="#ffc77a" stroke-width="2.4" marker-end="url(#arrow-ffc77a)"><title>NIC 1 → Fabric</title></path>
+<path d="M494,288.6666666666667 L594,288.6666666666667" stroke="#ffc77a" stroke-width="2.4" marker-end="url(#arrow-ffc77a)"><title>NIC 0 → NIC 1</title></path>
+<path d="M594,303.3333333333333 L494,303.3333333333333" stroke="#ffc77a" stroke-width="2.4" marker-end="url(#arrow-ffc77a)"><title>NIC 1 → NIC 0</title></path>
+</g>
+<g transform="translate(192 92)">
+<rect width="132" height="48" rx="7" fill="white"/>
+<rect width="132" height="48" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="cpu" transform="translate(24.127 14) scale(1)" d="M3 3h14v14H3zM7 7h6v6H7zM7 0v3m6-3v3m4 4h3m-3 6h3M7 17v3m6-3v3M0 7h3m-3 6h3" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="80" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">CPU 0</text>
+</g>
+<g transform="translate(73 186)">
+<rect width="122" height="42" rx="7" fill="white"/>
+<rect width="122" height="42" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="pcie" transform="translate(13.826 11) scale(1)" d="M8 1h4v4H8zM2 15h4v4H2zM14 15h4v4h-4zM10 5v5m-6 5v-5h12v5" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="75" y="26.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">PCIe 0</text>
+</g>
+<g transform="translate(321 186)">
+<rect width="122" height="42" rx="7" fill="white"/>
+<rect width="122" height="42" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="pcie" transform="translate(13.826 11) scale(1)" d="M8 1h4v4H8zM2 15h4v4H2zM14 15h4v4h-4zM10 5v5m-6 5v-5h12v5" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="75" y="26.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">PCIe 1</text>
+</g>
+<g transform="translate(22 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(8.126999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">GPU 0</text>
+</g>
+<g transform="translate(146 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(8.126999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">GPU 1</text>
+</g>
+<g transform="translate(270 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#153f4b" fill-opacity="1" stroke="#5be5d0" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(8.126999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#5be5d0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">GPU 2</text>
+</g>
+<g transform="translate(394 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#3a2e28" fill-opacity="1" stroke="#ffc77a" stroke-width="1.6"/>
+<path data-icon="nic" transform="translate(8.126999999999999 12) scale(1)" d="M2 3h16v11h-4v3H6v-3H2zM6 3v5M10 3v5m4-5v5" stroke="#ffc77a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">NIC 0</text>
+</g>
+<g transform="translate(764 92)">
+<rect width="132" height="48" rx="7" fill="white"/>
+<rect width="132" height="48" rx="7" fill="#34335e" fill-opacity="1" stroke="#b4a2ff" stroke-width="1.6"/>
+<path data-icon="cpu" transform="translate(24.127 14) scale(1)" d="M3 3h14v14H3zM7 7h6v6H7zM7 0v3m6-3v3m4 4h3m-3 6h3M7 17v3m6-3v3M0 7h3m-3 6h3" stroke="#b4a2ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="80" y="29.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">CPU 1</text>
+</g>
+<g transform="translate(893 186)">
+<rect width="122" height="42" rx="7" fill="white"/>
+<rect width="122" height="42" rx="7" fill="#34335e" fill-opacity="1" stroke="#b4a2ff" stroke-width="1.6"/>
+<path data-icon="pcie" transform="translate(13.826 11) scale(1)" d="M8 1h4v4H8zM2 15h4v4H2zM14 15h4v4h-4zM10 5v5m-6 5v-5h12v5" stroke="#b4a2ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="75" y="26.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">PCIe 2</text>
+</g>
+<g transform="translate(645 186)">
+<rect width="122" height="42" rx="7" fill="white"/>
+<rect width="122" height="42" rx="7" fill="#34335e" fill-opacity="1" stroke="#b4a2ff" stroke-width="1.6"/>
+<path data-icon="pcie" transform="translate(13.826 11) scale(1)" d="M8 1h4v4H8zM2 15h4v4H2zM14 15h4v4h-4zM10 5v5m-6 5v-5h12v5" stroke="#b4a2ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="75" y="26.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">PCIe 3</text>
+</g>
+<g transform="translate(966 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#34335e" fill-opacity="1" stroke="#b4a2ff" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(8.126999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#b4a2ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">GPU 3</text>
+</g>
+<g transform="translate(842 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#34335e" fill-opacity="1" stroke="#b4a2ff" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(8.126999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#b4a2ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">GPU 4</text>
+</g>
+<g transform="translate(718 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#34335e" fill-opacity="1" stroke="#b4a2ff" stroke-width="1.6"/>
+<path data-icon="gpu" transform="translate(8.126999999999999 12) scale(1)" d="M1 4h18v11H1zM4 15v2h9v-2M10 9.5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M13 8h3m-3 3h3" stroke="#b4a2ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">GPU 5</text>
+</g>
+<g transform="translate(594 274)">
+<rect width="100" height="44" rx="7" fill="white"/>
+<rect width="100" height="44" rx="7" fill="#3a2e28" fill-opacity="1" stroke="#ffc77a" stroke-width="1.6"/>
+<path data-icon="nic" transform="translate(8.126999999999999 12) scale(1)" d="M2 3h16v11h-4v3H6v-3H2zM6 3v5M10 3v5m4-5v5" stroke="#ffc77a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="27.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">NIC 1</text>
+</g>
+<g transform="translate(465 0)">
+<rect width="158" height="46" rx="7" fill="white"/>
+<rect width="158" height="46" rx="7" fill="#1b3956" fill-opacity="1" stroke="#a6daff" stroke-width="1.6"/>
+<path data-icon="scheduler" transform="translate(18.317 13) scale(1)" d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" stroke="#a6daff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="93" y="28.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">Scheduler</text>
+</g>
+<g transform="translate(466 364)">
+<rect width="156" height="46" rx="7" fill="white"/>
+<rect width="156" height="46" rx="7" fill="#3a2e28" fill-opacity="1" stroke="#ffc77a" stroke-width="1.6"/>
+<path data-icon="fabric" transform="translate(33.22 13) scale(1)" d="M1 6h18v9H1zM5 9v2m3-2v2m3-2v2m3-2v2" stroke="#ffc77a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="92" y="28.1" text-anchor="middle" font-size="15" font-weight="600" fill="#f4fbff">Fabric</text>
+</g>
+</g>
+</svg>

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="320" viewBox="0 0 1260 320"
+     font-family="DejaVu Sans, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">topolayout • Graph layout for Rust</title>
+  <desc id="desc">Gateway splits into API and Worker. Both reach Cache and Queue over an orthogonal crossing, then converge at Store.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".4">
+      <stop stop-color="#0b1729"/>
+      <stop offset=".68" stop-color="#10233c"/>
+      <stop offset="1" stop-color="#1b2245"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.1" fill="#9fcafa" opacity=".23"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="#0b1729"/>
+      <stop offset="1" stop-color="#0b1729" stop-opacity="0"/>
+    </linearGradient>
+    <marker id="mint" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#53e4c5"/>
+    </marker>
+    <marker id="blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#89b9ff"/>
+    </marker>
+    <marker id="lilac" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 10 5 0 10Z" fill="#bcabff"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="320" rx="22" fill="url(#base)"/>
+  <rect width="1260" height="320" rx="22" fill="url(#grid)"/>
+  <rect width="570" height="320" rx="22" fill="url(#fade)"/>
+
+  <g transform="translate(58 75)">
+    <path d="M6 24H19Q26 24 26 17V14Q26 7 33 7H47M19 24Q26 24 26 31V34Q26 41 33 41H47"
+          fill="none" stroke="#55e7c6" stroke-width="5"/>
+    <rect y="16" width="16" height="16" rx="5" fill="#55e7c6"/>
+    <rect x="40" width="14" height="14" rx="4" fill="#55e7c6"/>
+    <rect x="40" y="34" width="14" height="14" rx="4" fill="#abacfe"/>
+    <text x="-2" y="114" font-size="60" font-weight="700" letter-spacing="-3" fill="#f5faff">topolayout</text>
+    <text y="166" font-size="25" fill="#b0c6de">Graph layout for Rust</text>
+  </g>
+
+  <!-- CLI output for examples/input-json/01-services.json, translated into the banner. -->
+  <g transform="translate(438 66)">
+    <g fill="none" stroke-width="3" stroke-linejoin="round">
+      <g stroke="#53e4c5" marker-end="url(#mint)">
+        <path d="M136 84.667H179V28H222"/>
+        <path d="M136 103.333H179V160H222"/>
+      </g>
+      <g stroke="#89b9ff" marker-end="url(#blue)">
+        <path d="M348 18.667H434"/>
+        <path d="M348 169.333H434"/>
+        <path d="M348 150.667H401V42H434"/>
+      </g>
+      <path d="M392 146A9 9 0 0 1 410 146" stroke="#10233c" stroke-width="10"/>
+      <path d="M348 37.333H381V146H392A9 9 0 0 1 410 146H434" stroke="#53e4c5" marker-end="url(#mint)"/>
+      <g stroke="#bcabff" marker-end="url(#lilac)">
+        <path d="M560 28H603V84.667H646"/>
+        <path d="M560 160H603V103.333H646"/>
+      </g>
+    </g>
+    <g stroke-width="2">
+      <rect y="66" width="136" height="56" rx="12" fill="#103637" stroke="#53e4c5"/>
+      <g fill="#152f4b" stroke="#78aaf7">
+        <rect x="222" width="126" height="56" rx="12"/>
+        <rect x="222" y="132" width="126" height="56" rx="12"/>
+        <rect x="434" width="126" height="56" rx="12"/>
+        <rect x="434" y="132" width="126" height="56" rx="12"/>
+      </g>
+      <rect x="646" y="66" width="126" height="56" rx="12" fill="#302e57" stroke="#bcabff"/>
+    </g>
+    <g fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="#9cc9ff">
+      <g stroke="#53e4c5">
+        <circle cx="24" cy="94" r="10"/>
+        <ellipse cx="24" cy="94" rx="4.5" ry="10"/>
+        <path d="M14 94H34"/>
+      </g>
+      <path d="M261 22 255 28 261 34M274 22 280 28 274 34M270 19 265 37"/>
+      <rect x="240" y="152" width="16" height="16" rx="3"/>
+      <path d="M245 149V152M251 149V152M245 168V171M251 168V171M237 157H240M237 163H240M256 157H259M256 163H259"/>
+      <path d="M467 17 453 30H462L460 39 474 26H465Z"/>
+      <path d="M453 153H472M453 160H472M453 167H472"/>
+      <g stroke="#c8baff">
+        <ellipse cx="677" cy="87" rx="10" ry="4"/>
+        <path d="M667 87V101C667 106 687 106 687 101V87M667 94C667 99 687 99 687 94"/>
+      </g>
+    </g>
+    <g font-size="18" fill="#f0f7ff" font-weight="500">
+      <text x="43" y="100">Gateway</text>
+      <text x="288" y="34">API</text>
+      <text x="267" y="166">Worker</text>
+      <text x="482" y="34">Cache</text>
+      <text x="482" y="166">Queue</text>
+      <text x="697" y="100">Store</text>
+    </g>
+  </g>
+</svg>

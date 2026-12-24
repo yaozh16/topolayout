@@ -1,0 +1,56 @@
+{
+  "nodes": [
+    {"id": "Commit", "width": 124, "height": 50},
+    {"id": "Build", "width": 104, "height": 50},
+    {"id": "Lint", "width": 104, "height": 50},
+    {"id": "Unit", "width": 104, "height": 50},
+    {"id": "API", "width": 104, "height": 50},
+    {"id": "Web", "width": 104, "height": 50},
+    {"id": "E2E", "width": 104, "height": 76},
+    {"id": "Scan", "width": 104, "height": 76},
+    {"id": "Staging", "width": 104, "height": 50},
+    {"id": "Canary", "width": 116, "height": 50},
+    {"id": "Live", "width": 104, "height": 50}
+  ],
+  "edges": [
+    {"source": "Commit", "target": "Build"},
+    {"source": "Commit", "target": "Lint"},
+    {"source": "Build", "target": "API"},
+    {"source": "Build", "target": "Web"},
+    {"source": "Build", "target": "Unit"},
+    {"source": "API", "target": "E2E"},
+    {"source": "API", "target": "Scan"},
+    {"source": "Web", "target": "E2E"},
+    {"source": "Web", "target": "Scan"},
+    {"source": "Unit", "target": "Staging"},
+    {"source": "Lint", "target": "Staging"},
+    {"source": "Scan", "target": "Staging"},
+    {"source": "E2E", "target": "Staging"},
+    {"source": "Staging", "target": "Canary"},
+    {"source": "Canary", "target": "Live"},
+    {"source": "Canary", "target": "Build", "label": {"text": "retry build"}}
+  ],
+  "style": [
+    {"background": "#f4f7fc"},
+    {"nodes": ["Commit"], "icon": "commit", "fill": "#182f54", "stroke": "#a6daff", "color": "#fff"},
+    {"nodes": ["Build"], "icon": "build"},
+    {"nodes": ["Canary"], "icon": "canary"},
+    {"nodes": ["Build", "Canary"], "fill": "#fff1e6", "stroke": "#ce481e", "color": "#973d14"},
+    {"nodes": ["Lint", "Unit", "API", "Web", "E2E", "Scan"], "fill": "#ffffff", "stroke": "#7995b9", "color": "#203d63"},
+    {"nodes": ["E2E"], "icon": "e2e"},
+    {"nodes": ["Scan"], "icon": "scan"},
+    {"nodes": ["E2E", "Scan"], "icon_position": "top", "stroke": "#395e96"},
+    {"nodes": ["Staging"], "fill": "#e5e7ff", "stroke": "#7564c7", "color": "#49399c"},
+    {"nodes": ["Live"], "icon": "live", "fill": "#007965", "stroke": "#98f4d6", "color": "#fff"},
+    {"edges": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "stroke": "#506b90", "stroke_width": 2.7},
+    {"edges": [14], "stroke": "#007d68", "stroke_width": 2.7},
+    {"edges": [15], "stroke": "#ce481e", "stroke_width": 2.7, "fill": "#ffe3d5", "color": "#a0350d"}
+  ],
+  "options": {
+    "direction": "LR",
+    "node_spacing": 40,
+    "rank_spacing": 56,
+    "edge_spacing": 24,
+    "jump_radius": 8
+  }
+}
