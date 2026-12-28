@@ -66,7 +66,6 @@ impl LayoutOptions {
 }
 impl Graph {
     fn constrain(&mut self, kind: Constraint, names: &[&str]) -> Result<(), LayoutError> {
-        // Group indices count backwards to stay stable as nodes are appended.
         let items = names
             .iter()
             .map(|s| {
@@ -76,9 +75,7 @@ impl Graph {
                         .map(|i| !i)
                         .ok_or_else(|| LayoutError::UnknownGroup((*s).into()));
                 }
-                self.node_id(s)
-                    .or_else(|| self.group_id(s).map(|i| !i))
-                    .ok_or_else(|| LayoutError::UnknownNode((*s).into()))
+                self.item_id(s)
             })
             .collect::<Result<Vec<_>, _>>()?;
         if !items.is_empty() {

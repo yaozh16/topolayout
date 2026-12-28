@@ -21,11 +21,38 @@ pub struct ViewSpec {
     pub(crate) aggregates: Vec<(String, Vec<NodeId>, Size)>,
     pub(crate) classes: std::collections::BTreeMap<EdgeId, String>,
     pub(crate) sets: Vec<(String, Vec<NodeId>)>,
+    pub(crate) contacts: std::collections::BTreeMap<EdgeId, [Option<MembershipId>; 2]>,
 }
 
 impl ViewSpec {
     pub fn new() -> Self {
         Self::default()
+    }
+    /// Connect nodes, groups or sets in this view. The underlying graph routes
+    /// through a member until the view can measure the set's outer boundary.
+    pub fn add_edge(
+        &mut self,
+        graph: &mut Graph,
+        source: &str,
+        target: &str,
+    ) -> Result<EdgeId, LayoutError> {
+        let resolve = |name: &str| {
+            if let Ok(item) = graph.item_id(name) {
+                return Ok((item, None));
+            }
+            let set = self.sets.iter().position(|(key, _)| key == name);
+            match set.and_then(|i| self.sets[i].1.last()) {
+                Some(&node) if node < graph.sizes.len() => Ok((node, set)),
+                _ => Err(LayoutError::UnknownNode(name.into())),
+            }
+        };
+        let (a, from) = resolve(source)?;
+        let (b, to) = resolve(target)?;
+        let id = graph.push_edge(a, b);
+        if from.is_some() || to.is_some() {
+            self.contacts.insert(id, [from, to]);
+        }
+        Ok(id)
     }
     /// A node may belong to any number of sets without changing its parent.
     pub fn add_membership(
@@ -143,10 +170,7 @@ pub struct BundleLayout {
 
 impl ViewSpec {
     /// Default dimensions for a node representing a group or an aggregate.
-    pub const DEFAULT_PROXY_SIZE: Size = Size {
-        width: 96.,
-        height: 40.,
-    };
+    pub const DEFAULT_PROXY_SIZE: Size = Graph::DEFAULT_NODE_SIZE;
 
     /// Replace sibling nodes with a measured proxy in this view only.
     pub fn aggregate(

@@ -50,7 +50,7 @@ fn file_and_pipe_agree() {
             .any(|line| line.contains("marker-end=") && line.contains(" A8 8 "))
     );
 
-    let png = resvg::tiny_skia::Pixmap::decode_png(&compare_outputs("graph.json", "png")).unwrap();
+    let png = tiny_skia::Pixmap::decode_png(&compare_outputs("graph.json", "png")).unwrap();
     assert!(png.pixels().iter().any(|pixel| pixel != &png.pixels()[0]));
 }
 
@@ -147,8 +147,7 @@ fn c4_files_and_pipes_preserve_aliases_and_render_annotations() {
         assert!(svg.contains(text), "{text}");
     }
     assert_eq!(svg.matches("marker-end=").count(), 4);
-    let png =
-        resvg::tiny_skia::Pixmap::decode_png(&compare_outputs("diagram.puml", "png")).unwrap();
+    let png = tiny_skia::Pixmap::decode_png(&compare_outputs("diagram.puml", "png")).unwrap();
     assert!(svg.contains(&format!("viewBox=\"0 0 {} {}\"", png.width(), png.height())));
 }
 

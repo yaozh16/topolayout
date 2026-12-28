@@ -45,13 +45,35 @@ fn edge_ports_fix_the_contacts_on_both_nodes() {
 }
 
 #[test]
+fn inherited_node_sizes_preserve_bounds_and_routes() {
+    let mut doc = json!({
+        "nodes": [
+            {"id":"a","width":96,"height":40},
+            {"id":"b","width":120,"height":40},
+            {"id":"c","width":96,"height":60}
+        ],
+        "edges": [{"source":"a","target":"b"}, {"source":"a","target":"c"}]
+    });
+    let explicit = layout(&doc);
+    doc["nodes"] = json!([{"id":"a"}, {"id":"b","width":120}, {"id":"c","height":60}]);
+    assert_eq!(layout(&doc), explicit);
+
+    doc["node_defaults"] = json!({"width":120,"height":60});
+    doc["nodes"] = json!([
+        {"id":"a","width":96,"height":40}, {"id":"b","height":40}, {"id":"c","width":96}
+    ]);
+    assert_eq!(layout(&doc), explicit);
+}
+
+#[test]
 fn aggregate_and_collapsed_group_dimensions_default_independently() {
     let mut doc = json!({
         "groups": [{"id":"worker"}],
+        "node_defaults": {"width":80,"height":30},
         "nodes": [
-            {"id":"a","width":80,"height":30},
-            {"id":"b","width":80,"height":30},
-            {"id":"c","width":80,"height":30,"parent":"worker"}
+            {"id":"a"},
+            {"id":"b"},
+            {"id":"c","parent":"worker"}
         ],
         "edges": [{"source":"a","target":"c"}]
     });
@@ -293,4 +315,93 @@ fn line_jumps_encode_visible_edge_ids_and_segment_coordinates() {
             }
         }
     }
+}
+
+#[test]
+fn automatic_text_sizes_inherit_metrics_and_keep_the_source_text() {
+    let mut doc = json!({
+        "node_defaults":{"width":44,"height":"auto","text_layout":{
+            "font_size":10,"padding_x":2,"padding_y":3,"line_height":14
+        }},
+        "nodes":[
+            {"id":"u","text":"中文换行测试\n\nEND"},
+            {"id":"v","width":"auto","text":"输入","text_layout":{"padding_x":5}}
+        ],
+        "edges":[{"source":"u","target":"v","label":{
+            "text":["控制信号","OK"],"width":40,"height":"auto"
+        }}]
+    });
+    let result = layout(&doc);
+    let nodes = &result["nodes"];
+    assert_eq!(nodes[0]["text"], doc["nodes"][0]["text"]);
+    assert_eq!(nodes[0]["lines"], json!(["中文换行", "测试", "", "END"]));
+    assert_eq!(nodes[0]["height"], 62.);
+    assert_eq!(nodes[1]["width"], 30.);
+    assert_eq!(nodes[1]["height"], 20.);
+    assert!(nodes[1].get("lines").is_none());
+    let label = &result["edges"][0]["label"];
+    assert_eq!(label["text"], doc["edges"][0]["label"]["text"]);
+    assert_eq!(label["lines"], json!(["控制", "信号", "OK"]));
+    assert_eq!(label["height"], 59.);
+    doc["style"] = json!([{"nodes":["u"], "icon":"cpu", "color":"#123456"}]);
+    assert_eq!(layout(&doc), result);
+
+    // A width alone has always kept the hard lines.
+    doc["edges"][0]["label"]
+        .as_object_mut()
+        .unwrap()
+        .remove("height");
+    let legacy = layout(&doc);
+    assert_eq!(legacy["edges"][0]["label"]["height"], 40.);
+    assert!(legacy["edges"][0]["label"].get("lines").is_none());
+}
+
+#[test]
+fn projected_labels_use_the_requested_segment_and_end_gaps() {
+    let result = layout(&json!({
+        "nodes":[{"id":"a"},{"id":"b"}],
+        "edges":[{"source":"a","target":"b","label":{"text":"query","width":120}}],
+        "options":{"direction":"LR","edge_label_gap":2,"edge_label_end_gap":18},
+        "view":{}
+    }));
+    let edge = &result["edges"][0];
+    let points = edge["points"].as_array().unwrap();
+    let length = points.last().unwrap()[0].as_f64().unwrap() - points[0][0].as_f64().unwrap();
+    assert_eq!(length, 120. + 2. * 18.);
+    let label = &edge["label"];
+    let bottom = label["y"].as_f64().unwrap() + label["height"].as_f64().unwrap();
+    assert_eq!(label["anchor"][1].as_f64().unwrap() - bottom, 2.);
+    assert!(label.get("leader").is_none());
+}
+
+#[test]
+fn projected_lines_follow_origins_and_skip_hidden_members() {
+    let result = layout(&json!({
+        "node_defaults":{"width":56, "height":"auto"},
+        "nodes":[{"id":"a","text":"内部成员"},{"id":"b"},{"id":"c","text":"可见节点"}],
+        "edges":[
+            {"source":"a","target":"b","label":{"text":"hidden"}},
+            {"source":"b","target":"c","label":{"text":"输出内容","width":40,"height":"auto"}}
+        ],
+        "view":{"aggregates":[{"id":"pool","members":["a","b"]}]}
+    }));
+    let nodes = result["nodes"].as_array().unwrap();
+    let node = |name| nodes.iter().find(|n| n["id"] == name).unwrap();
+    assert!(node("pool").get("lines").is_none());
+    assert_eq!(node("c")["lines"], json!(["可见", "节点"]));
+    assert_eq!(
+        result["edges"][0]["label"]["lines"],
+        json!(["输出", "内容"])
+    );
+}
+
+#[test]
+fn existing_geometry_can_be_encoded_without_solving_again() {
+    let data = br#"{"nodes":[{"id":"a","parent":"g"},{"id":"b"}],"groups":[{"id":"g"}],
+        "edges":[{"source":"a","target":"b"}],"options":{"line_jump":"none"}}"#;
+    let input = PreparedRequest::parse(data).unwrap();
+    assert!(input.view_spec().is_none());
+    let geometry = input.graph().layout_with(input.options()).unwrap();
+    let bytes = topolayout_json::encode(&geometry, input.options(), &["a", "b"], &["g"]).unwrap();
+    assert_eq!(bytes, topolayout_json::compute(data).unwrap());
 }

@@ -19,7 +19,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .stroke("#ccd9e9")
             .color("#1b3353");
     }
-    diagram.order(Axis::X, &panels)?;
     diagram.align(Axis::Y, &panels)?;
     diagram.equal_group_size(&panels)?;
 
@@ -82,6 +81,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let pool = view.layout().origins.node_map[member];
         view.styles.node(pool).fill(fill).stroke(ink).color(ink);
     }
-    view.save_svg("worker-pools.svg")?;
+    view.save_as("worker-pools.svg")?;
     Ok(())
 }

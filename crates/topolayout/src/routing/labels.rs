@@ -1,10 +1,8 @@
 //! Fit captions beside routed paths and include them in the final canvas.
 use crate::{
-    Constraint, EdgeId, EdgeLabelLayout, EdgeLayout, Graph, LayoutError, LayoutResult, Point, Rect,
-    Size,
+    Constraint, EdgeId, EdgeLabelLayout, EdgeLayout, Graph, LayoutError, LayoutOptions,
+    LayoutResult, Point, Rect, Size,
 };
-
-const GAP: f64 = 6.;
 
 impl EdgeLabelLayout {
     /// A leader from the route to the nearest point on a displaced label.
@@ -16,7 +14,7 @@ impl EdgeLabelLayout {
             x: a.x.clamp(b.x, b.right()),
             y: a.y.clamp(b.y, b.bottom()),
         };
-        ((a.x - end.x).hypot(a.y - end.y) > GAP + 1e-6).then_some([a, end])
+        ((a.x - end.x).hypot(a.y - end.y) > self.gap + 1e-6).then_some([a, end])
     }
 }
 
@@ -30,7 +28,10 @@ impl LayoutResult {
         // border. Keep both away from group titles.
         for group in &self.groups {
             let b = group.bounds;
-            space.boxes.push(Rect { height: 28., ..b });
+            space.boxes.push(Rect {
+                height: graph.groups.titles[group.id].height,
+                ..b
+            });
             let a = Point { x: b.x, y: b.y };
             let c = Point {
                 x: b.right(),
@@ -132,6 +133,8 @@ struct Space {
     boxes: Vec<Rect>,
     lines: Vec<(EdgeId, Point, Point)>,
     fixed_origin: bool,
+    options: LayoutOptions,
+    extent: f64,
 }
 
 fn around(p: Point, r: f64) -> Rect {
@@ -157,7 +160,7 @@ impl Space {
                 }
             }
             if let Some(&end) = e.points.last() {
-                boxes.push(around(end, 8.));
+                boxes.push(around(end, layout.options.arrow_size));
             }
             lines.extend(e.points.windows(2).map(|p| (e.id, p[0], p[1])));
         }
@@ -165,7 +168,18 @@ impl Space {
             boxes,
             lines,
             fixed_origin: false,
+            options: layout.options,
+            extent: layout.width.max(layout.height),
         }
+    }
+
+    // Try the preferred gap first, then search successive routing channels
+    // out to the drawing boundary. Always advance past a large custom gap.
+    fn distances(&self) -> impl Iterator<Item = f64> + '_ {
+        std::iter::successors(Some(self.options.edge_label_gap), |&gap| {
+            let next = self.options.edge_spacing.max(2. * gap);
+            (next > gap && next <= self.extent).then_some(next)
+        })
     }
 
     fn place(&mut self, edge: &EdgeLayout, size: Size) -> Result<EdgeLabelLayout, LayoutError> {
@@ -179,18 +193,22 @@ impl Space {
         Ok(label)
     }
 
-    fn clear(&self, b: Rect) -> bool {
+    fn clear(&self, b: Rect, edge: EdgeId, segment: &[Point]) -> bool {
         if self.fixed_origin && (b.x < 0. || b.y < 0.) {
             return false;
         }
-        let padded = Rect {
-            x: b.x - 3.,
-            y: b.y - 3.,
-            width: b.width + 6.,
-            height: b.height + 6.,
-        };
+        let padded = b.expanded(self.options.edge_label_clearance);
         !self.boxes.iter().any(|r| padded.overlaps(*r))
-            && !self.lines.iter().any(|&(_, a, b)| padded.crosses(a, b))
+            && !self.lines.iter().any(|&(id, start, end)| {
+                // Only the attachment segment may enter the clearance zone.
+                // Other legs of the same polyline still need space.
+                let area = if id == edge && segment == [start, end] {
+                    b
+                } else {
+                    padded
+                };
+                area.crosses(start, end)
+            })
     }
 
     fn locate(&self, edge: &EdgeLayout, size: Size) -> Option<EdgeLabelLayout> {
@@ -218,7 +236,7 @@ impl Space {
                 if base >= cost {
                     continue;
                 }
-                let zone = around(anchor, 7.);
+                let zone = around(anchor, self.options.edge_label_anchor_radius);
                 if self
                     .lines
                     .iter()
@@ -233,8 +251,8 @@ impl Space {
                 // there is no clear space alongside it.
                 for sign in [1., -1.] {
                     let (dx, dy) = if vertical { (sign, 0.) } else { (0., -sign) };
-                    for gap in [GAP, 16., 32., 56., 88., 136., 208., 320.] {
-                        let score = base + (gap - GAP) * 1.5;
+                    for gap in self.distances() {
+                        let score = base + (gap - self.options.edge_label_gap) * 1.5;
                         if score >= cost {
                             break;
                         }
@@ -244,9 +262,10 @@ impl Space {
                             width: size.width,
                             height: size.height,
                         };
-                        if self.clear(bounds) {
+                        if self.clear(bounds, edge.id, p) {
                             let label = EdgeLabelLayout {
                                 edge: edge.id,
+                                gap: self.options.edge_label_gap,
                                 text: vec![],
                                 segment,
                                 anchor,
@@ -282,13 +301,18 @@ impl Space {
                 .chain(self.lines.iter().map(|(_, a, b)| a.x.max(b.x)))
                 .fold(anchor.x, f64::max);
             let bounds = Rect {
-                x: right + GAP,
+                x: right
+                    + self
+                        .options
+                        .edge_label_gap
+                        .max(self.options.edge_label_clearance),
                 y: (anchor.y - size.height / 2.).max(0.),
                 width: size.width,
                 height: size.height,
             };
             Some(EdgeLabelLayout {
                 edge: edge.id,
+                gap: self.options.edge_label_gap,
                 text: vec![],
                 segment: 0,
                 anchor,
@@ -298,7 +322,7 @@ impl Space {
     }
 
     fn diagonal(&self, edge: &EdgeLayout, size: Size) -> Option<EdgeLabelLayout> {
-        for radius in [12., 24., 48., 96., 192., 384., 768.] {
+        for radius in self.distances() {
             for (segment, p) in edge.points.windows(2).enumerate() {
                 let anchor = Point {
                     x: (p[0].x + p[1].x) * 0.5,
@@ -316,10 +340,12 @@ impl Space {
                             width: size.width,
                             height: size.height,
                         };
-                        if self.clear(bounds) && !self.boxes.iter().any(|b| b.crosses(anchor, end))
+                        if self.clear(bounds, edge.id, p)
+                            && !self.boxes.iter().any(|b| b.crosses(anchor, end))
                         {
                             return Some(EdgeLabelLayout {
                                 edge: edge.id,
+                                gap: self.options.edge_label_gap,
                                 text: vec![],
                                 segment,
                                 anchor,

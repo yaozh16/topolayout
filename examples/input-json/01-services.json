@@ -1,11 +1,12 @@
 {
+  "node_defaults": {"width": 126, "height": 56},
   "nodes": [
-    {"id": "Gateway", "width": 136, "height": 56},
-    {"id": "API", "width": 126, "height": 56},
-    {"id": "Worker", "width": 126, "height": 56},
-    {"id": "Cache", "width": 126, "height": 56},
-    {"id": "Queue", "width": 126, "height": 56},
-    {"id": "Store", "width": 126, "height": 56}
+    {"id": "Gateway", "width": 136},
+    {"id": "API"},
+    {"id": "Worker"},
+    {"id": "Cache"},
+    {"id": "Queue"},
+    {"id": "Store"}
   ],
   "edges": [
     {"source": "Gateway", "target": "API"},
@@ -19,7 +20,6 @@
   ],
   "options": {
     "direction": "LR",
-    "line_jump": "arc",
     "jump_radius": 9,
     "node_spacing": 76,
     "rank_spacing": 86,

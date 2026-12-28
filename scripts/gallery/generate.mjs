@@ -28,7 +28,7 @@ const captions = new Map([
   ["mixed-sizes.json", ["Nodes and components", "Mixed sizes", "Nodes retain their input widths and heights."]],
   ["crossings.json", ["Routing", "Line jumps", "Arcs distinguish crossings from connections in three dense layers."]],
   ["hardware.json", ["Hardware", "Hardware groups", "Two NUMA domains face each other across a pair of reciprocal NPU links."]],
-  ["numa.json", ["Hardware", "Nested NUMA domains", "Explicit port and alignment constraints place devices inside a host."]],
+  ["numa.json", ["Hardware", "Nested NUMA domains", "The layout aligns both NUMA domains automatically. One fixed port sets where the link leaves npu0."]],
   ["memberships.json", ["Logical views", "Overlapping memberships", "Dashed regions show two logical sets. Both domains use one memory node."]],
   ["aggregate.json", ["Logical views", "Aggregation", "Both sides start with the same graph. Only the right side [combines nodes and collapses the worker group](interface.md#aggregation-and-collapse)."]],
   ["channels.json", ["Applications", "Communication channels", "A sender connects to 44 channels. Each channel has a two-way link to its owner."]],

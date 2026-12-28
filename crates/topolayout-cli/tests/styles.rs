@@ -25,6 +25,99 @@ fn export(request: &Value, format: &str) -> Vec<u8> {
 }
 
 #[test]
+fn group_titles_share_their_measured_space_with_the_renderer() {
+    let mut request = json!({
+        "groups": [{"id":"hidden"}, {"id":"outer","text":"Rust SDK\nworkspace crates"}],
+        "nodes": [{"id":"worker","parent":"outer"},{"id":"end","parent":"outer"}],
+        "edges": [{"source":"worker","target":"end","label":{"text":"calls"}}],
+        "view": {"collapsed_groups":["hidden"]}
+    });
+    let svg = String::from_utf8(export(&request, "svg")).unwrap();
+    for (text, size) in [
+        ("Rust SDK", 18),
+        ("workspace crates", 18),
+        ("worker", 15),
+        ("calls", 14),
+    ] {
+        let line = svg
+            .lines()
+            .find(|s| s.ends_with(&format!(">{text}</text>")))
+            .unwrap();
+        assert!(line.contains(&format!(r#"font-size="{size}""#)));
+    }
+
+    // The remaining group has a different visible index after the collapse.
+    request["group_defaults"] = json!({"text_layout":{"font_size":24,"padding_x":13}});
+    request["groups"][1]["text_layout"] = json!({"padding_y":6,"line_height":30});
+    let result: Value = serde_json::from_slice(&export(&request, "json")).unwrap();
+    let group = &result["groups"][0];
+    let top = group["y"].as_f64().unwrap();
+    let worker = result["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|n| n["id"] == "worker")
+        .unwrap();
+    assert!(worker["y"].as_f64().unwrap() >= top + 2. * 30. + 2. * 6.);
+    let svg = String::from_utf8(export(&request, "svg")).unwrap();
+    let title = svg
+        .lines()
+        .find(|s| s.ends_with(">Rust SDK</text>"))
+        .unwrap();
+    assert!(title.contains(r#"x="13""#));
+    assert!(title.contains(r#"font-size="24""#));
+}
+
+#[test]
+fn dashed_paths_start_at_the_two_shared_crate_frames() {
+    let request = json!({
+        "groups": [{"id":"registry"}, {"id":"artifacts"}],
+        "nodes": [
+            {"id":"render","parent":"registry"},
+            {"id":"cli","parent":"registry"},
+            {"id":"core","parent":"registry"},
+            {"id":"adapter","parent":"registry"},
+            {"id":"ffi","parent":"registry"},
+            {"id":"bin","parent":"artifacts"},
+            {"id":"so","parent":"artifacts"}
+        ],
+        "view": {"memberships": [
+            {"id":"CLI","members":["core","adapter","cli","render"]},
+            {"id":"FFI","members":["core","adapter","ffi"]}
+        ]},
+        "edges": [{"source":"CLI","target":"bin"}, {"source":"FFI","target":"so"}],
+        "style": [{"edges":[0,1],"dashed":true}]
+    });
+    let layout: Value = serde_json::from_slice(&export(&request, "json")).unwrap();
+    let svg = String::from_utf8(export(&request, "svg")).unwrap();
+    let arrows: Vec<_> = svg
+        .lines()
+        .filter(|s| s.contains("marker-end=") && s.contains("stroke-dasharray="))
+        .collect();
+    assert_eq!(arrows.len(), 2);
+    for (set, artifact) in [("CLI", "bin"), ("FFI", "so")] {
+        let regions = layout["view"]["regions"].as_array().unwrap();
+        let region = regions.iter().find(|r| r["id"] == set).unwrap();
+        let areas = region["areas"].as_array().unwrap();
+        assert_eq!(areas.len(), 1);
+        let frame = &areas[0];
+        let edges = layout["edges"].as_array().unwrap();
+        let edge = edges.iter().find(|e| e["source"] == set).unwrap();
+        assert_eq!(edge["target"], artifact);
+        let start = &edge["points"][0];
+        assert_eq!(
+            start[1],
+            frame["y"].as_f64().unwrap() + frame["height"].as_f64().unwrap()
+        );
+        assert!(
+            arrows
+                .iter()
+                .any(|s| s.contains(&format!("<title>{set} → ")))
+        );
+    }
+}
+
+#[test]
 fn only_image_exports_apply_style_rules() {
     let mut request: Value =
         serde_json::from_str(include_str!("../../../examples/input-json/26-styled.json")).unwrap();
@@ -44,7 +137,7 @@ fn only_image_exports_apply_style_rules() {
 }
 
 #[test]
-fn rust_and_json_render_the_same_svg() -> Result<(), topolayout::LayoutError> {
+fn rust_and_json_render_the_same_svg() -> Result<(), topolayout_render::LayoutError> {
     let mut graph = Diagram::new();
     graph.background("#edf5ff");
     graph
@@ -53,11 +146,11 @@ fn rust_and_json_render_the_same_svg() -> Result<(), topolayout::LayoutError> {
         .icon_position(IconPosition::Top);
     graph.node("GPU 0")?.icon(Icon::Gpu).fill("#fff");
     graph.add_edge("cpu", "GPU 0")?.stroke("#187");
-    let width = graph.layout()?.nodes[1].bounds.width;
+    let gpu = graph.layout()?.nodes[1].bounds;
     let request = json!({
         "nodes": [
             {"id": "cpu", "text": "CPU 0", "width": 132, "height": 72},
-            {"id": "gpu", "text": "GPU 0", "width": width, "height": 44}
+            {"id": "gpu", "text": "GPU 0", "width": gpu.width, "height": gpu.height}
         ],
         "edges": [{"source": "cpu", "target": "gpu"}],
         "style": [
@@ -144,6 +237,9 @@ fn member_detail_is_per_proxy_and_only_changes_image_content() {
     assert_eq!(detailed.matches("marker-end=").count(), 4);
     assert!(!detailed.contains("East → West"));
 
+    request["node_defaults"]["text_layout"] = json!({});
+    assert_eq!(detailed.as_bytes(), export(&request, "svg"));
+
     request["view"]["aggregates"][0]["show_members"] = json!(false);
     request["view"]["collapsed_groups"][0]
         .as_object_mut()
@@ -186,4 +282,136 @@ fn hidden_group_detail_does_not_enable_a_parent_or_sibling() {
     assert_eq!(svg.matches(">one</text>").count(), 1);
     assert!(!svg.contains(">child</text>"));
     assert_eq!(geometry, export(&request, "json"));
+}
+
+#[test]
+fn measured_lines_are_shared_by_rust_json_svg_and_png() {
+    use topolayout_render::{Dimension, TextConfig};
+    let request = json!({
+        "nodes":[
+            {"id":"x","text":"输入数据","width":56,"height":"auto"},
+            {"id":"y","text":"结果","width":"auto","height":"auto"}
+        ],
+        "edges":[{"source":"x","target":"y","label":{
+            "text":"实际结果","width":40,"height":"auto","text_layout":{"padding_y":6}
+        }}],
+        "style":[{"nodes":["x"],"icon":"cpu"}]
+    });
+    let mut diagram = Diagram::new();
+    diagram
+        .add_text_node(
+            "x",
+            "输入数据",
+            &TextConfig {
+                width: Dimension::Fixed(56.),
+                ..TextConfig::node()
+            },
+        )
+        .unwrap()
+        .icon(Icon::Cpu);
+    diagram
+        .add_text_node("y", "结果", &TextConfig::node())
+        .unwrap();
+    diagram
+        .add_text_edge(
+            "x",
+            "y",
+            "实际结果",
+            &TextConfig {
+                width: Dimension::Fixed(40.),
+                padding_y: 6.,
+                ..TextConfig::edge_label()
+            },
+        )
+        .unwrap();
+
+    let json = export(&request, "json");
+    let bytes = request.to_string();
+    assert_eq!(
+        json.strip_suffix(b"\n").unwrap(),
+        topolayout_json::compute(bytes.as_bytes()).unwrap()
+    );
+    let drawing: Value = serde_json::from_slice(&json).unwrap();
+    let svg = String::from_utf8(export(&request, "svg")).unwrap();
+    assert_eq!(svg, diagram.svg().unwrap());
+    for item in [&drawing["nodes"][0], &drawing["edges"][0]["label"]] {
+        let lines = item["lines"].as_array().unwrap();
+        assert_eq!(lines.len(), 2);
+        for line in lines {
+            assert!(svg.contains(&format!(">{}</text>", line.as_str().unwrap())));
+        }
+    }
+    assert_eq!(
+        export(&request, "png"),
+        topolayout_render::svg_to_png(svg.as_bytes()).unwrap()
+    );
+}
+
+#[test]
+fn collapsed_member_reuses_its_measured_lines_without_resizing_the_proxy() {
+    let mut doc = json!({
+        "nodes":[{"id":"x","parent":"g","text":"内部成员","width":56,"height":"auto"}],
+        "groups":[{"id":"g","text":"Group"}],
+        "view":{"collapsed_groups":[{"id":"g","width":120,"height":100}]}
+    });
+    let geometry = export(&doc, "json");
+    assert!(
+        !String::from_utf8(export(&doc, "svg"))
+            .unwrap()
+            .contains("内部")
+    );
+    doc["view"]["collapsed_groups"][0]["show_members"] = json!(true);
+    assert_eq!(export(&doc, "json"), geometry);
+    let detailed = String::from_utf8(export(&doc, "svg")).unwrap();
+    for s in ["Group", "内部", "成员"] {
+        assert_eq!(detailed.matches(&format!(">{s}</text>")).count(), 1);
+    }
+}
+
+#[test]
+fn empty_text_settings_preserve_fixed_nodes_and_caption_baselines() {
+    let mut request = json!({
+        "nodes": [{"id":"a","text":"iiiiiiiiii","width":96,"height":40}, {"id":"b"}],
+        "edges": [{"source":"a","target":"b","label":{"text":"calls"}}]
+    });
+    let svg = export(&request, "svg");
+    request["nodes"][0]["text_layout"] = json!({});
+    request["edges"][0]["label"]["text_layout"] = json!({});
+    assert_eq!(svg, export(&request, "svg"));
+    let text = String::from_utf8(svg).unwrap();
+    assert!(
+        text.lines()
+            .any(|s| s.ends_with(">iiiiiiiiii</text>") && s.contains(r#"font-size="15""#))
+    );
+
+    request["edges"][0]["label"]["text_layout"] = json!({"baseline_em":0});
+    let geometry: Value = serde_json::from_slice(&export(&request, "json")).unwrap();
+    let b = &geometry["edges"][0]["label"];
+    let center = b["y"].as_f64().unwrap() + b["height"].as_f64().unwrap() / 2.;
+    let svg = String::from_utf8(export(&request, "svg")).unwrap();
+    assert!(
+        svg.lines()
+            .any(|s| s.ends_with(">calls</text>") && s.contains(&format!(r#"y="{center}""#)))
+    );
+}
+
+#[test]
+fn drawing_overrides_share_route_geometry_and_preserve_other_defaults() {
+    let mut request = json!({
+        "nodes": [{"id":"a"}, {"id":"b"}],
+        "edges": [{"source":"a","target":"b"}],
+        "options": {"arrow_size":12},
+    });
+    let geometry = export(&request, "json");
+    request["style"] = json!([
+        {"render":{"margin":5,"min_width":0,"node_radius":3,"edge_color":"#abc"}},
+        {"render":{"edge_width":2.5,"edge_dash":[7,3]},"edges":[0],"dashed":true}
+    ]);
+    let svg = String::from_utf8(export(&request, "svg")).unwrap();
+    assert_eq!(geometry, export(&request, "json"));
+    assert!(svg.contains(r#"translate(5 5)"#));
+    assert!(svg.contains(r#"rx="3""#));
+    assert!(svg.contains(r#"markerWidth="12" markerHeight="12" refX="12" refY="6""#));
+    assert!(svg.contains(r##"stroke="#abc" stroke-width="2.5""##));
+    assert!(svg.contains(r#"stroke-dasharray="7 3""#));
 }

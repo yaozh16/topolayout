@@ -3,6 +3,40 @@ use topolayout::{Graph, LayoutError};
 use topolayout_render::{Diagram, Icon, Styles, Svg};
 
 #[test]
+fn save_as_writes_the_same_diagram_as_svg_and_png() -> Result<(), Box<dyn std::error::Error>> {
+    use std::fs;
+
+    let mut diagram = Diagram::new();
+    diagram.node("Build")?;
+    diagram.node("Test")?;
+    diagram.add_edge("Build", "Test")?;
+
+    let output = std::env::current_exe()?.with_file_name(format!("diagram-{}", std::process::id()));
+    let svg = output.with_extension("svg");
+    diagram.save_as(&svg)?;
+    let document = fs::read_to_string(&svg)?;
+    fs::remove_file(svg)?;
+    assert_eq!(document, diagram.svg()?);
+
+    let png = output.with_extension("PNG");
+    diagram.save_as(&png)?;
+    let bytes = fs::read(&png)?;
+    fs::remove_file(png)?;
+    let image = resvg::tiny_skia::Pixmap::decode_png(&bytes)?;
+    assert!(image.pixels().iter().any(|p| *p != image.pixels()[0]));
+    assert_eq!(bytes, topolayout_render::svg_to_png(document.as_bytes())?);
+
+    // An unknown format must leave an existing file intact.
+    fs::write(&output, "previous")?;
+    let result = diagram.save_as(&output);
+    let contents = fs::read(&output)?;
+    fs::remove_file(output)?;
+    assert_eq!(result.unwrap_err().kind(), std::io::ErrorKind::InvalidInput);
+    assert_eq!(contents, b"previous");
+    Ok(())
+}
+
+#[test]
 fn styles_follow_their_items_without_changing_layout() -> Result<(), LayoutError> {
     let mut graph = Diagram::new();
     graph.add_group("Host & GPU")?.fill("#123456");
@@ -102,6 +136,69 @@ fn icons_can_move_around_the_label_without_resizing_the_node() -> Result<(), Lay
             Top => x == 40. && y < 30.,
             Bottom => x == 40. && y > 30.,
         });
+    }
+    Ok(())
+}
+
+#[test]
+fn multiline_captions_align_each_line_to_the_vertical_edge() -> Result<(), LayoutError> {
+    let mut diagram = Diagram::new();
+    diagram.node("a")?;
+    diagram.node("b")?;
+    diagram.add_labeled_edge("a", "b", "short\na longer line")?;
+    let layout = diagram.layout()?;
+    let label = layout.edges[0].label.as_ref().unwrap();
+    let x = label.anchor.x + label.gap + topolayout::TextConfig::edge_label().padding_x;
+    let svg = diagram.drawing(&layout).to_string();
+    for text in &label.text {
+        let line = svg
+            .lines()
+            .find(|s| s.ends_with(&format!(">{text}</text>")))
+            .unwrap();
+        assert!(line.contains(&format!(r#"x="{x}""#)));
+        assert!(line.contains(r#"text-anchor="start""#));
+    }
+    Ok(())
+}
+
+#[test]
+fn fixed_text_boxes_shrink_without_adding_lines() -> Result<(), LayoutError> {
+    use topolayout_render::{Dimension, TextConfig};
+    let fixed = TextConfig {
+        width: Dimension::Fixed(52.),
+        height: Dimension::Fixed(24.),
+        ..TextConfig::node()
+    };
+    let mut diagram = Diagram::new();
+    diagram.add_text_node("a", "Keep & fit\nOK", &fixed)?;
+    diagram.node("b")?;
+    diagram.add_text_edge("a", "b", "Keep & fit\nOK", &fixed)?;
+    let layout = diagram.layout()?;
+    for b in [
+        layout.nodes[0].bounds,
+        layout.edges[0].label.as_ref().unwrap().bounds,
+    ] {
+        assert_eq!((b.width, b.height), (52., 24.));
+    }
+    let svg = diagram.drawing(&layout).to_string();
+    for text in ["Keep &amp; fit", "OK"] {
+        let lines: Vec<_> = svg
+            .lines()
+            .filter(|line| line.contains(&format!(">{text}</text>")))
+            .collect();
+        assert_eq!(lines.len(), 2);
+        for line in lines {
+            let size: f64 = line
+                .split("font-size=\"")
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap()
+                .parse()
+                .unwrap();
+            assert!(size > 0. && size < fixed.font_size);
+        }
     }
     Ok(())
 }

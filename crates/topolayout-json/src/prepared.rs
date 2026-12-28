@@ -1,8 +1,9 @@
 //! Prepare a JSON graph once and keep output encoding separate from layout.
 use super::{
-    Collapse, Graph, GroupId, LayoutError, LayoutOptions, LayoutResult, LineJump, NodeId, Request,
-    ViewLayout, ViewSpec,
+    Collapse, EdgeId, EdgeTarget, Graph, GroupId, LayoutError, LayoutOptions, LayoutResult, NodeId,
+    Request, TextLayout, ViewLayout, ViewSpec,
 };
+use serde::Deserialize;
 
 /// A graph, view and options shared by independent layout calls.
 pub struct PreparedRequest {
@@ -19,30 +20,27 @@ pub struct Drawing<'a> {
 }
 
 enum Geometry {
-    Graph(LayoutResult),
+    Graph(Box<LayoutResult>),
     View(Box<ViewLayout>),
 }
 
 impl PreparedRequest {
     /// Build the SDK graph and resolve the names in a JSON v1 request.
     pub fn parse(input: &[u8]) -> Result<Self, String> {
-        let request: Request = serde_json::from_slice(input).map_err(|e| e.to_string())?;
+        Self::prepare(serde_json::from_slice(input).map_err(|e| e.to_string())?)
+    }
+
+    /// Prepare an in-memory JSON request without encoding it as UTF-8 first.
+    pub fn from_value(input: &serde_json::Value) -> Result<Self, String> {
+        Self::prepare(Request::deserialize(input).map_err(|e| e.to_string())?)
+    }
+
+    fn prepare(mut request: Request) -> Result<Self, String> {
         if request.version.unwrap_or(1) != 1 {
             return Err("unsupported schema version".into());
         }
-        let mut graph = request.build().map_err(|e| e.to_string())?;
+        let (graph, view) = request.build().map_err(|e| e.to_string())?;
         let options = request.options.build()?;
-        let view = if let Some(view) = &request.view {
-            let mut spec = view.build(&mut graph).map_err(|e| e.to_string())?;
-            for (i, e) in request.edges.iter().enumerate() {
-                if let Some(class) = &e.class {
-                    spec.set_edge_class(i, class);
-                }
-            }
-            Some(spec)
-        } else {
-            None
-        };
         Ok(Self {
             request,
             graph,
@@ -51,11 +49,24 @@ impl PreparedRequest {
         })
     }
 
+    /// Core inputs for applications that run the layout themselves.
+    pub fn graph(&self) -> &Graph {
+        &self.graph
+    }
+
+    pub fn options(&self) -> &LayoutOptions {
+        &self.options
+    }
+
+    pub fn view_spec(&self) -> Option<&ViewSpec> {
+        self.view.as_ref()
+    }
+
     /// Solve the graph without rebuilding it or serializing intermediate results.
     pub fn layout(&self) -> Result<Drawing<'_>, LayoutError> {
         let result = match &self.view {
             Some(view) => Geometry::View(Box::new(self.graph.layout_view(view, &self.options)?)),
-            None => Geometry::Graph(self.graph.layout_with(&self.options)?),
+            None => Geometry::Graph(Box::new(self.graph.layout_with(&self.options)?)),
         };
         Ok(Drawing {
             prepared: self,
@@ -101,6 +112,44 @@ impl Drawing<'_> {
     pub fn original_node(&self, id: NodeId) -> (&str, &str) {
         let node = &self.prepared.request.nodes[id];
         (&node.id, node.text.as_deref().unwrap_or(&node.id))
+    }
+
+    /// Precomputed lines for an original node, including members of a proxy.
+    pub fn original_node_layout(&self, id: NodeId) -> Option<&TextLayout> {
+        self.prepared.request.nodes[id].layout.as_deref()
+    }
+
+    /// Measured text for a visible node. Proxies have independent labels.
+    pub fn node_layout(&self, id: NodeId) -> Option<&TextLayout> {
+        let original = match self.view() {
+            None => id,
+            Some(view) => self.prepared.graph.node_id(&view.node_names[id])?,
+        };
+        self.original_node_layout(original)
+    }
+
+    /// Resolve an input edge to its visible path, including merged edges.
+    pub fn visible_edge(&self, original: EdgeId) -> Option<EdgeId> {
+        match self.view() {
+            None => self.prepared.request.edges.get(original).map(|_| original),
+            Some(view) => match view.origins.edge_map.get(original)? {
+                EdgeTarget::Visible(id) => Some(*id),
+                EdgeTarget::Internal(_) => None,
+            },
+        }
+    }
+
+    /// Merged paths display the first original edge's caption.
+    pub fn edge_layout(&self, id: EdgeId) -> Option<&TextLayout> {
+        let original = match self.view() {
+            None => id,
+            Some(view) => *view.origins.edges[id].first()?,
+        };
+        self.prepared.request.edges[original]
+            .label
+            .as_ref()?
+            .layout
+            .as_deref()
     }
 
     /// Visible replacement nodes that request member detail in image exports.
@@ -163,16 +212,24 @@ impl Drawing<'_> {
         }
     }
 
+    fn group(&self, id: GroupId) -> &super::Group {
+        let original = self.view().map_or(id, |view| view.origins.groups[id]);
+        &self.prepared.request.groups[original]
+    }
+
+    /// The heading measured before laying out the visible group's contents.
+    pub fn group_layout(&self, id: GroupId) -> Option<&TextLayout> {
+        self.group(id).layout.as_deref()
+    }
+
     /// Display text for a visible group, defaulting to its original ID.
     pub fn group_text(&self, id: GroupId) -> &str {
-        let original = self.view().map_or(id, |view| view.origins.groups[id]);
-        let group = &self.prepared.request.groups[original];
+        let group = self.group(id);
         group.text.as_deref().unwrap_or(&group.id)
     }
 
     /// Include the jumps array whenever the resolved layout options enable it.
     pub fn to_json(&self) -> Result<Vec<u8>, String> {
-        let include_jumps = self.prepared.options.line_jump != LineJump::None;
-        serde_json::to_vec(&self.output(include_jumps)).map_err(|e| e.to_string())
+        super::output::encode_drawing(self, &self.prepared.options)
     }
 }

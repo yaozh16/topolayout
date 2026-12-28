@@ -26,7 +26,9 @@ pub(crate) fn draw(
     for (key, (_, nodes)) in sets.iter().enumerate() {
         for &id in nodes {
             *degree.get_mut(id).ok_or(LayoutError::UnknownNodeId(id))? += 1;
-            graph.affinity[id] = graph.affinity[id].min(key);
+            // Shared members lead into the next set, keeping its exclusive
+            // members beside the overlap in insertion order.
+            graph.affinity[id] = key;
         }
     }
     let mut regions = vec![];
@@ -37,7 +39,7 @@ pub(crate) fn draw(
             while graph.names.contains_key(&label) || graph.groups.names.contains_key(&label) {
                 label.insert(0, '@')
             }
-            let marker = graph.add_node(label, 96., 40.)?;
+            let marker = graph.add_default_node(label)?;
             graph.affinity.push(id);
             graph.place_shared(marker, nodes)?;
             for &node in nodes {
@@ -64,13 +66,19 @@ pub(crate) fn draw(
         .collapsed_groups
         .resize_with(graph.sizes.len(), Vec::new);
     origins.edges.resize_with(graph.edges.len(), Vec::new);
-    let mut geometry = graph.layout_with(options)?;
+    // Resolve set contacts before measuring labels, crossings or shared paths.
+    let geometry = if spec.contacts.is_empty() {
+        let drawing = graph.layout_with(options)?;
+        regions::paint(&mut regions, &drawing, options);
+        drawing
+    } else {
+        regions::connect(&mut graph, &mut regions, spec, &origins, options)?
+    };
     let bundles = if options.bundling == Bundling::Auto && options.routing == Routing::Orthogonal {
         bundles::trunks(&geometry, &graph)
     } else {
         vec![]
     };
-    regions::paint(&mut regions, &mut geometry, options);
     let mut node_names = vec![String::new(); graph.sizes.len()];
     let mut group_names = vec![String::new(); graph.groups.parents.len()];
     for (name, id) in graph.names {

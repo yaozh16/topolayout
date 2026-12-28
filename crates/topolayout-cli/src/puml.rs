@@ -1,4 +1,5 @@
 //! Read the C4-PlantUML statements supported by the CLI without running a preprocessor.
+mod export;
 mod layout;
 
 #[derive(Default)]

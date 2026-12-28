@@ -1,5 +1,5 @@
 //! Text metrics shared by the layout engine and renderers.
-use super::{EdgeId, Graph, LayoutError, Size};
+use super::{EdgeId, Graph, LayoutError, Size, TextConfig};
 
 /// A horizontal edge caption. Override either dimension of the measured box
 /// when the renderer uses a different font or padding.
@@ -10,8 +10,8 @@ pub struct EdgeLabel {
 }
 
 impl EdgeLabel {
-    pub const FONT_SIZE: f64 = 14.;
-    pub const LINE_HEIGHT: f64 = 19.;
+    pub const FONT_SIZE: f64 = TextConfig::edge_label().font_size;
+    pub const LINE_HEIGHT: f64 = TextConfig::edge_label().line_height;
 
     /// Measure the widest line and the full line stack, including padding.
     pub fn new(lines: impl IntoIterator<Item = impl Into<String>>) -> Self {
@@ -27,14 +27,7 @@ impl EdgeLabel {
                 text.push(line);
             }
         }
-        let width = text
-            .iter()
-            .map(|s| text_width(s, Self::FONT_SIZE))
-            .fold(0., f64::max);
-        let size = Size {
-            width: width.ceil() + 12.,
-            height: text.len() as f64 * Self::LINE_HEIGHT + 8.,
-        };
+        let size = TextConfig::edge_label().natural_size(&text);
         Self { text, size }
     }
 }

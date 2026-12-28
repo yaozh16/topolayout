@@ -1,9 +1,10 @@
 {
   "groups": [{"id": "NUMA 0"}],
+  "node_defaults": {"width": 109, "height": 44},
   "nodes": [
     {"id": "CPU 0", "width": 132, "height": 48, "parent": "NUMA 0"},
-    {"id": "GPU 0", "width": 109, "height": 44, "parent": "NUMA 0"},
-    {"id": "GPU 1", "width": 109, "height": 44, "parent": "NUMA 0"}
+    {"id": "GPU 0", "parent": "NUMA 0"},
+    {"id": "GPU 1", "parent": "NUMA 0"}
   ],
   "edges": [
     {"source": "CPU 0", "target": "GPU 0"},

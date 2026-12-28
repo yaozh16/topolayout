@@ -84,6 +84,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .stroke_width(2.7)
         .fill("#ffe3d5")
         .color("#a0350d");
-    diagram.save_svg("pipeline.svg")?;
+    diagram.save_as("pipeline.svg")?;
     Ok(())
 }

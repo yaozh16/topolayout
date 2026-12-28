@@ -63,7 +63,7 @@ fn aligned() -> Result<Graph, LayoutError> {
 }
 
 #[test]
-fn only_aligned_orthogonal_detours_change() -> Result<(), LayoutError> {
+fn orthogonal_routes_use_the_middle_of_the_shared_span() -> Result<(), LayoutError> {
     let mut g = aligned()?;
     let straight = g.layout_with(&LayoutOptions::default().routing(Routing::Straight))?;
     let path = &straight.edges[0].points;
@@ -74,9 +74,49 @@ fn only_aligned_orthogonal_detours_change() -> Result<(), LayoutError> {
     g.resize("target", 78., 40.)?;
     let drawing = g.layout()?;
     let path = &drawing.edges[0].points;
-    assert_eq!(path[0].x, 140.);
-    assert_eq!(path.last().unwrap().x, 139.);
-    assert!(path.len() > 2);
+    assert_eq!(
+        path,
+        &[Point { x: 139., y: 40. }, Point { x: 139., y: 284. }]
+    );
+
+    // A fixed contact outside the shared span still needs a bend.
+    g.set_ports(0, port(Side::Bottom, 1.), None)?;
+    let drawing = g.layout()?;
+    assert_eq!(drawing.edges[0].points[0].x, 180.);
+    assert!(drawing.edges[0].points.len() > 2);
+    Ok(())
+}
+
+#[test]
+fn a_horizontal_shortcut_can_widen_a_crowded_target_gap() -> Result<(), LayoutError> {
+    let mut g = Graph::new();
+    g.add_group("inputs")?;
+    g.add_group("artifacts")?;
+    for name in ["json", "puml", "so", "bin"] {
+        g.add_default_node(name)?;
+    }
+    g.resize("json", 96., 80.)?;
+    g.set_parent("json", "inputs")?;
+    g.set_parent("puml", "inputs")?;
+    g.set_parent("so", "artifacts")?;
+    g.set_parent("bin", "artifacts")?;
+    g.add_edge("json", "so")?;
+    let json = g.add_edge("json", "bin")?;
+    let puml = g.add_edge("puml", "bin")?;
+    let options = LayoutOptions::default()
+        .direction(Direction::LeftToRight)
+        .port_spacing(140.);
+    let layout = g.layout_with(&options)?;
+    let edge = &layout.edges[puml];
+    let a = layout.nodes[edge.source].bounds;
+    let b = layout.nodes[edge.target].bounds;
+    let y = (a.y + b.bottom()) / 2.;
+    assert_eq!(
+        edge.points,
+        [Point { x: a.right(), y }, Point { x: b.x, y }]
+    );
+    assert!(layout.edges[json].points.last().unwrap().y < y);
+    assert!(layout.jumps.is_empty());
     Ok(())
 }
 

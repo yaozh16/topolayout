@@ -1,11 +1,12 @@
 [package]
 name = "topolayout-render"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/yaozh16/topolayout"
-description = "SVG diagrams and built-in icons for topolayout"
+description = "SVG and PNG diagrams and built-in icons for topolayout"
 
 [dependencies]
-topolayout = { path = "../topolayout", version = "0.1.0" }
+resvg = { version = "0.51", default-features = false, features = ["system-fonts"] }
+topolayout.workspace = true

@@ -38,10 +38,14 @@ pub fn run(input: &[u8], repeat: NonZeroUsize) -> Result<(String, Duration)> {
         spec.parent = parent(group);
         graph.groups.push(spec);
     }
+    let defaults = &doc["node_defaults"];
+    let size = ::topolayout::Graph::DEFAULT_NODE_SIZE;
+    let width = defaults["width"].as_f64().unwrap_or(size.width);
+    let height = defaults["height"].as_f64().unwrap_or(size.height);
     for (i, node) in nodes.iter().enumerate() {
         let size = s::Size {
-            width: node["width"].as_f64().unwrap(),
-            height: node["height"].as_f64().unwrap(),
+            width: node["width"].as_f64().unwrap_or(width),
+            height: node["height"].as_f64().unwrap_or(height),
         };
         let mut spec = s::NodeSpec::new(size, i as u32);
         spec.parent = parent(node);

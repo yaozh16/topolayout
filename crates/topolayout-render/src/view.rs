@@ -1,7 +1,9 @@
 //! Draw a projected graph with optional detail inside its aggregate and collapsed nodes.
 use crate::{Diagram, LayoutError, Styles, Svg, ViewSpec};
 use std::{collections::HashMap, fs, io, path::Path};
-use topolayout::{Algorithm, Graph, LayoutOptions, LayoutResult, NodeId, ViewLayout, text_width};
+use topolayout::{
+    Algorithm, Graph, LayoutOptions, LayoutResult, NodeId, TextConfig, TextLayout, ViewLayout,
+};
 
 /// A projection with independent drawing styles keyed by visible IDs.
 pub struct DiagramView<'a> {
@@ -17,7 +19,8 @@ impl Diagram {
     pub fn view(&self, spec: &ViewSpec) -> Result<DiagramView<'_>, LayoutError> {
         let layout = self.graph.layout_view(spec, &self.options)?;
         let mut styles = Styles {
-            background: self.styles.background.clone(),
+            render: self.styles.render.clone(),
+            membership_label: self.styles.membership_label,
             ..Styles::default()
         };
         // Visible indices can differ from insertion indices. Aggregates get
@@ -30,7 +33,10 @@ impl Diagram {
             } else if let Some(id) = self.graph.group_id(name)
                 && let Some(style) = self.styles.groups.get(&id)
             {
-                styles.nodes.insert(i, style.clone());
+                // Collapsed frames use node typography and their own dimensions.
+                let mut proxy = style.clone();
+                proxy.text = None;
+                styles.nodes.insert(i, proxy);
             }
         }
         for (i, id) in layout.origins.groups.iter().enumerate() {
@@ -112,6 +118,12 @@ impl DiagramView<'_> {
         Ok(self.drawing()?.to_string())
     }
 
+    /// Save as SVG or PNG according to the file extension.
+    pub fn save_as(&self, path: impl AsRef<Path>) -> io::Result<()> {
+        crate::export::save_as(path.as_ref(), || self.svg())
+    }
+
+    #[deprecated(note = "Use save_as() with a .svg path. save_svg() will be removed in 0.2.0.")]
     pub fn save_svg(&self, path: impl AsRef<Path>) -> io::Result<()> {
         fs::write(path, self.svg().map_err(io::Error::other)?)
     }
@@ -150,25 +162,42 @@ impl<'a> Svg<'a> {
             return Ok(());
         }
         let mut graph = Graph::new();
-        let mut styles = Styles::default();
+        let cfg = &self.styles.render;
+        let mut styles = Styles {
+            render: cfg.clone(),
+            ..Styles::default()
+        };
         let mut labels = Vec::with_capacity(ids.len());
         let columns = (ids.len() as f64).sqrt().ceil() as usize;
         let options = LayoutOptions::default()
             .algorithm(Algorithm::Grid { columns })
-            .node_spacing(4.)
-            .rank_spacing(6.);
+            .node_spacing(cfg.member_spacing)
+            .rank_spacing(cfg.member_rank_spacing);
         for &id in ids {
             let name = label(id);
-            let original = source.nodes.get(&id);
-            let icon = original.is_some_and(|s| s.icon.is_some());
-            let padding = if icon { 44. } else { 16. };
-            let width = (text_width(name, 16.) + padding).ceil().max(52.);
-            // Display text can repeat even though the original IDs are unique.
-            let local = graph.add_node(id.to_string(), width, if icon { 36. } else { 24. })?;
-            labels.push(name);
-            if let Some(original) = original {
-                styles.nodes.insert(local, original.clone());
+            let mut style = source.nodes.get(&id).cloned().unwrap_or_default();
+            // The grid has its own scale. Use the measured lines without
+            // carrying over the original graph's fixed rectangle.
+            let size = if let Some(text) = style.text.as_deref() {
+                text.config.natural_size(&text.lines)
+            } else {
+                let text = TextLayout::measure(name, &TextConfig::node())?;
+                let size = text.size;
+                style.text_layout(text);
+                size
+            };
+            let (mut width, mut height) = (size.width, size.height);
+            if style.icon.is_some() {
+                let extra = cfg.icon_size + cfg.icon_gap;
+                match style.position {
+                    crate::IconPosition::Left | crate::IconPosition::Right => width += extra,
+                    crate::IconPosition::Top | crate::IconPosition::Bottom => height += extra,
+                }
             }
+            // Display text can repeat even though the original IDs are unique.
+            let local = graph.add_node(id.to_string(), width, height)?;
+            labels.push(name);
+            styles.nodes.insert(local, style);
         }
         let layout = graph.layout_with(&options)?;
         self.members.insert(

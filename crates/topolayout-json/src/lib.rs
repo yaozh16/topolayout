@@ -1,5 +1,7 @@
 //! Shared, versioned JSON boundary. Keep serialization outside the geometry SDK.
+mod text;
 use serde::Deserialize;
+use text::{Length, Metrics};
 use topolayout::*;
 
 #[derive(Deserialize)]
@@ -11,6 +13,10 @@ struct Request {
     #[serde(default)]
     version: Option<u32>,
     view: Option<View>,
+    #[serde(default)]
+    node_defaults: NodeDefaults,
+    #[serde(default)]
+    group_defaults: GroupDefaults,
     nodes: Vec<Node>,
     #[serde(default)]
     edges: Vec<Edge>,
@@ -62,21 +68,39 @@ struct Membership {
     id: String,
     members: Vec<String>,
 }
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GroupDefaults {
+    text_layout: Option<Metrics>,
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Group {
     id: String,
     text: Option<String>,
     parent: Option<String>,
+    text_layout: Option<Box<Metrics>>,
+    #[serde(skip)]
+    layout: Option<Box<TextLayout>>,
+}
+#[derive(Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NodeDefaults {
+    width: Option<Length>,
+    height: Option<Length>,
+    text_layout: Option<Box<Metrics>>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Node {
     id: String,
     text: Option<String>,
-    width: f64,
-    height: f64,
+    width: Option<Length>,
+    height: Option<Length>,
+    text_layout: Option<Box<Metrics>>,
     parent: Option<String>,
+    #[serde(skip)]
+    layout: Option<Box<TextLayout>>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -94,8 +118,11 @@ struct Edge {
 #[serde(deny_unknown_fields)]
 struct Label {
     text: LabelText,
-    width: Option<f64>,
-    height: Option<f64>,
+    width: Option<Length>,
+    height: Option<Length>,
+    text_layout: Option<Box<Metrics>>,
+    #[serde(skip)]
+    layout: Option<Box<TextLayout>>,
 }
 
 #[derive(Deserialize)]
@@ -105,22 +132,6 @@ enum LabelText {
     Line(String),
 }
 
-impl Label {
-    fn build(&self) -> EdgeLabel {
-        let lines = match &self.text {
-            LabelText::Line(line) => std::slice::from_ref(line),
-            LabelText::Lines(lines) => lines.as_slice(),
-        };
-        let mut label = EdgeLabel::new(lines);
-        if let Some(w) = self.width {
-            label.size.width = w;
-        }
-        if let Some(h) = self.height {
-            label.size.height = h;
-        }
-        label
-    }
-}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Contact {
@@ -183,27 +194,41 @@ struct Options {
     rank_spacing: Option<f64>,
     edge_spacing: Option<f64>,
     port_spacing: Option<f64>,
+    edge_label_gap: Option<f64>,
+    edge_label_clearance: Option<f64>,
+    edge_label_end_gap: Option<f64>,
+    arrow_size: Option<f64>,
+    corner_radius: Option<f64>,
+    edge_label_anchor_radius: Option<f64>,
+    group_lane_padding: Option<f64>,
+    group_lane_limit: Option<usize>,
 }
 impl Options {
     fn build(&self) -> Result<LayoutOptions, String> {
         let mut o = LayoutOptions::default();
-        o.direction = match self.direction.as_deref().unwrap_or("TB") {
-            "TB" => Direction::TopToBottom,
-            "BT" => Direction::BottomToTop,
-            "LR" => Direction::LeftToRight,
-            "RL" => Direction::RightToLeft,
-            _ => return Err("direction must be TB, BT, LR or RL".into()),
-        };
-        o.routing = match self.routing.as_deref().unwrap_or("orthogonal") {
-            "orthogonal" => Routing::Orthogonal,
-            "straight" => Routing::Straight,
-            _ => return Err("routing must be orthogonal or straight".into()),
-        };
-        o.bundling = match self.bundling.as_deref().unwrap_or("auto") {
-            "auto" => Bundling::Auto,
-            "off" => Bundling::Off,
-            _ => return Err("bundling must be auto or off".into()),
-        };
+        if let Some(value) = self.direction.as_deref() {
+            o.direction = match value {
+                "TB" => Direction::TopToBottom,
+                "BT" => Direction::BottomToTop,
+                "LR" => Direction::LeftToRight,
+                "RL" => Direction::RightToLeft,
+                _ => return Err("direction must be TB, BT, LR or RL".into()),
+            };
+        }
+        if let Some(value) = self.routing.as_deref() {
+            o.routing = match value {
+                "orthogonal" => Routing::Orthogonal,
+                "straight" => Routing::Straight,
+                _ => return Err("routing must be orthogonal or straight".into()),
+            };
+        }
+        if let Some(value) = self.bundling.as_deref() {
+            o.bundling = match value {
+                "auto" => Bundling::Auto,
+                "off" => Bundling::Off,
+                _ => return Err("bundling must be auto or off".into()),
+            };
+        }
         if let Some(style) = self.line_jump.as_deref() {
             o.line_jump = match style {
                 "none" => LineJump::None,
@@ -220,30 +245,53 @@ impl Options {
         o.rank_spacing = self.rank_spacing.unwrap_or(o.rank_spacing);
         o.edge_spacing = self.edge_spacing.unwrap_or(o.edge_spacing);
         o.port_spacing = self.port_spacing.unwrap_or(o.port_spacing);
+        o.edge_label_gap = self.edge_label_gap.unwrap_or(o.edge_label_gap);
+        o.edge_label_clearance = self.edge_label_clearance.unwrap_or(o.edge_label_clearance);
+        o.edge_label_end_gap = self.edge_label_end_gap.unwrap_or(o.edge_label_end_gap);
+        o.arrow_size = self.arrow_size.unwrap_or(o.arrow_size);
+        o.corner_radius = self.corner_radius.unwrap_or(o.corner_radius);
+        o.edge_label_anchor_radius = self
+            .edge_label_anchor_radius
+            .unwrap_or(o.edge_label_anchor_radius);
+        o.group_lane_padding = self.group_lane_padding.unwrap_or(o.group_lane_padding);
+        o.group_lane_limit = self.group_lane_limit.unwrap_or(o.group_lane_limit);
         Ok(o)
     }
 }
 impl Request {
-    fn build(&self) -> Result<Graph, LayoutError> {
+    fn build(&mut self) -> Result<(Graph, Option<ViewSpec>), LayoutError> {
         let mut g = Graph::new();
-        for a in &self.groups {
-            g.add_group(&a.id)?;
+        for group in &mut self.groups {
+            let title = group.measure(&self.group_defaults)?;
+            g.add_group_with_title(&group.id, &title)?;
+            group.layout = Some(Box::new(title));
         }
         for a in &self.groups {
             if let Some(p) = &a.parent {
                 g.set_parent(&a.id, p)?
             }
         }
-        for a in &self.nodes {
-            g.add_node(&a.id, a.width, a.height)?;
+        // Only original nodes inherit the request's dimensions. Views size their own proxies.
+        for a in &mut self.nodes {
+            let size = a.measure(&self.node_defaults)?;
+            g.add_node(&a.id, size.width, size.height)?;
             if let Some(p) = &a.parent {
                 g.set_parent(&a.id, p)?
             }
         }
-        for e in &self.edges {
-            let id = g.add_edge(&e.source, &e.target)?;
-            if let Some(label) = &e.label {
-                g.set_edge_label(id, label.build())?;
+        let mut view = self.view.as_ref().map(|v| v.build(&mut g)).transpose()?;
+        for e in &mut self.edges {
+            let id = if let Some(spec) = &mut view {
+                let id = spec.add_edge(&mut g, &e.source, &e.target)?;
+                if let Some(class) = &e.class {
+                    spec.set_edge_class(id, class);
+                }
+                id
+            } else {
+                g.add_edge(&e.source, &e.target)?
+            };
+            if let Some(label) = &mut e.label {
+                g.set_edge_label(id, label.build()?)?;
             }
             if e.from_port.is_some() || e.to_port.is_some() {
                 g.set_ports(
@@ -269,7 +317,7 @@ impl Request {
                 }
             }
         }
-        Ok(g)
+        Ok((g, view))
     }
 }
 
@@ -327,6 +375,7 @@ impl View {
 }
 
 mod output;
+pub use output::encode;
 mod prepared;
 pub use prepared::{Drawing, PreparedRequest};
 

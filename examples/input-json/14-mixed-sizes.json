@@ -13,6 +13,5 @@
     {"source": "B", "target": "E"},
     {"source": "C", "target": "E"},
     {"source": "D", "target": "E"}
-  ],
-  "options": {"line_jump": "arc"}
+  ]
 }

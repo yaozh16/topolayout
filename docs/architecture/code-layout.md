@@ -17,7 +17,11 @@ topolayout/ — Graph layout library and its clients
 │   │   │   │   │   └── [x] LayoutError — Describes layout and graph errors
 │   │   │   │   ├── [x] constraints.rs — Specifies placement rules and ports
 │   │   │   │   ├── [x] groups.rs — Defines physical containment
-│   │   │   │   ├── [x] labels.rs — Measures multiline edge labels
+│   │   │   │   ├── [x] labels.rs — Attaches multiline labels to edges
+│   │   │   │   ├── [x] text.rs — Resolves node and caption sizes before layout
+│   │   │   │   │   ├── [x] Dimension — Selects automatic or fixed sizing on one axis
+│   │   │   │   │   ├── [x] TextConfig — Sets text metrics and padding
+│   │   │   │   │   └── [x] TextLayout — Stores measured lines and dimensions
 │   │   │   │   ├── [x] engine.rs — Defines engine extension points
 │   │   │   │   │   ├── [x] LayoutAlgorithm — Supplies custom node placement
 │   │   │   │   │   └── [x] LayoutSession — Reuses component layouts across edits
@@ -47,8 +51,10 @@ topolayout/ — Graph layout library and its clients
 │   │   │   ├── [x] compound.rs — Lays out nested groups
 │   │   │   ├── [x] compound/ — Handles links between groups
 │   │   │   │   ├── [x] boundary.rs — Allocates group boundary contacts
+│   │   │   │   ├── [x] channels.rs — Selects orthogonal paths between sibling groups
 │   │   │   │   ├── [x] direct.rs — Straightens clear routes between aligned nodes across groups
-│   │   │   │   └── [x] peers.rs — Aligns sibling groups with reciprocal links
+│   │   │   │   ├── [x] peers.rs — Aligns sibling groups with reciprocal links
+│   │   │   │   └── [x] terminals.rs — Arranges independent terminals in aligned groups
 │   │   │   └── [x] view/ — Computes visible graph geometry
 │   │   │       ├── [x] mod.rs — Draws a projection of the original graph
 │   │   │       ├── [x] projection.rs — Maps aggregated items to visible nodes and edges
@@ -75,23 +81,33 @@ topolayout/ — Graph layout library and its clients
 │   │   ├── [x] src/ — Implements the JSON boundary
 │   │   │   ├── [x] lib.rs — Converts JSON requests to SDK inputs
 │   │   │   │   └── [x] compute — Processes one UTF-8 document
-│   │   │   ├── [x] output.rs — Serializes geometry and views directly from the drawing
+│   │   │   ├── [x] text.rs — Resolves JSON dimensions and inherited text settings
+│   │   │   ├── [x] output.rs — Encodes existing geometry and projected drawings as JSON
 │   │   │   └── [x] prepared.rs — Supports repeated layout of a JSON graph
 │   │   │       ├── [x] PreparedRequest — Holds the reusable SDK input
 │   │   │       └── [x] Drawing — Encodes one result with its source IDs
 │   │   └── [x] tests/ — Checks the JSON contract
 │   │       └── [x] views.rs — Checks projected geometry and identifiers
-│   ├── [x] topolayout-render/ — Draws SVG diagrams in Rust
-│   │   ├── [x] Cargo.toml — Defines the SVG package
+│   ├── [x] topolayout-render/ — Draws SVG and PNG diagrams in Rust
+│   │   ├── [x] Cargo.toml — Defines the rendering package
 │   │   ├── [x] src/ — Implements drawing with the layout SDK
 │   │   │   ├── [x] lib.rs — Exposes the Rust drawing API
 │   │   │   │   └── [x] Diagram — Associates a graph with its drawing styles
+│   │   │   ├── [x] c4/ — Measures and draws C4 diagrams
+│   │   │   │   ├── [x] mod.rs — Draws cards, boundaries, captions and annotations
+│   │   │   │   ├── [x] content.rs — Defines C4 display data and settings
+│   │   │   │   ├── [x] icons.rs — Draws C4 symbols and frames
+│   │   │   │   └── [x] text.rs — Composes text blocks from measured lines
 │   │   │   ├── [x] canvas.rs — Composes drawings on a shared SVG canvas
+│   │   │   ├── [x] export.rs — Saves SVG files and rasterizes PNG images
 │   │   │   ├── [x] icons.rs — Defines built-in node symbols
 │   │   │   ├── [x] style.rs — Associates drawing properties with visible IDs
+│   │   │   ├── [x] style/ — Defines drawing configuration
+│   │   │   │   └── [x] config.rs — Defines shared rendering defaults
 │   │   │   ├── [x] svg.rs — Draws SVG from layout geometry
 │   │   │   ├── [x] svg/ — Draws individual layout elements
-│   │   │   │   └── [x] nodes.rs — Fits node contents inside layout rectangles
+│   │   │   │   ├── [x] nodes.rs — Fits node contents inside layout rectangles
+│   │   │   │   └── [x] text.rs — Scales measured lines to fit a node or caption
 │   │   │   └── [x] view.rs — Draws projected graphs with optional member detail
 │   │   │       └── [x] DiagramView — Associates projected geometry with visible styles
 │   │   ├── [x] examples/ — Demonstrates drawing in Rust
@@ -107,13 +123,10 @@ topolayout/ — Graph layout library and its clients
 │   │   ├── [x] src/ — Implements the command line
 │   │   │   ├── [x] main.rs — Handles files, pipes and process exit status
 │   │   │   ├── [x] puml.rs — Reads C4 diagrams
-│   │   │   ├── [x] puml/ — Adapts C4 diagrams to the layout engine
-│   │   │   │   └── [x] layout.rs — Maps C4 elements and directions to geometry requests
-│   │   │   ├── [x] renderer.rs — Renders layouts as SVG and PNG images
-│   │   │   └── [x] renderer/ — Draws C4 diagrams
-│   │   │       ├── [x] c4.rs — Draws elements, boundaries and relationships
-│   │   │       ├── [x] icons.rs — Draws C4 symbols and frames
-│   │   │       └── [x] text.rs — Measures and wraps text
+│   │   │   ├── [x] puml/ — Adapts C4 diagrams to JSON layout requests
+│   │   │   │   ├── [x] layout.rs — Converts C4 cards and layout hints to JSON
+│   │   │   │   └── [x] export.rs — Selects a layout and passes it to the output adapter
+│   │   │   └── [x] renderer.rs — Maps JSON styles and measured lines to visible IDs
 │   │   └── [x] tests/ — Checks CLI behavior
 │   │       ├── [x] data/ — Supplies CLI test inputs
 │   │       │   ├── [x] diagram.puml — Defines a C4 diagram with nested boundaries

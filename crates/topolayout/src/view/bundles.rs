@@ -39,7 +39,8 @@ pub(super) fn trunks(r: &LayoutResult, g: &Graph) -> Vec<BundleLayout> {
             if e.source == e.target || g.ports.contains_key(&e.id) {
                 continue;
             }
-            let mut parent = if backward { e.target } else { e.source };
+            // A branch index can also be a node, group or region index.
+            let mut parent = (false, if backward { e.target } else { e.source });
             for j in 1..e.points.len() {
                 let i = if backward { e.points.len() - j } else { j };
                 let (a, b) = if backward {
@@ -61,7 +62,7 @@ pub(super) fn trunks(r: &LayoutResult, g: &Graph) -> Vec<BundleLayout> {
                 });
                 let len = (a.x - b.x).abs() + (a.y - b.y).abs();
                 branches[index].1.reaches.push((len, b, e.id));
-                parent = r.nodes.len() + index;
+                parent = (true, index);
             }
         }
         for (start, mut branch) in branches {

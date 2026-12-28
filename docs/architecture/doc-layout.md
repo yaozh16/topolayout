@@ -21,7 +21,7 @@ topolayout/ — Public documentation and runnable examples
 │   │   ├── [x] 14-mixed-sizes.json — Different node dimensions
 │   │   ├── [x] 15-crossings.json — Line jumps in a dense graph
 │   │   ├── [x] 16-hardware.json — Shared endpoints across two NUMA domains
-│   │   ├── [x] 17-numa.json — Nested domains with position and port constraints
+│   │   ├── [x] 17-numa.json — Nested domains with one fixed port
 │   │   ├── [x] 18-memberships.json — Overlapping sets and shared memory
 │   │   ├── [x] 19-aggregate.json — Side-by-side views of aggregation and group collapse
 │   │   ├── [x] 20-channels.json — Fan-out to 44 communication channels
@@ -55,7 +55,7 @@ topolayout/ — Public documentation and runnable examples
 │       ├── [x] 14-mixed-sizes.json.svg — Different node dimensions
 │       ├── [x] 15-crossings.json.svg — Line jumps in a dense graph
 │       ├── [x] 16-hardware.json.svg — Shared endpoints across two NUMA domains
-│       ├── [x] 17-numa.json.svg — Nested domains with position and port constraints
+│       ├── [x] 17-numa.json.svg — Nested domains with one fixed port
 │       ├── [x] 18-memberships.json.svg — Overlapping sets and shared memory
 │       ├── [x] 19-aggregate.json.svg — Side-by-side views of aggregation and group collapse
 │       ├── [x] 20-channels.json.svg — Fan-out to 44 communication channels

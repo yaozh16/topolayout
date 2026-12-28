@@ -1,8 +1,8 @@
 # topolayout user guide
 
-[Home](../README.md) · [Rust SDK](#rust-sdk) · [SVG and icons](#draw-an-svg-in-rust) · [Routing](#alignment-and-line-jumps) · [Groups](#nested-groups) · [Views and IDs](#aggregation-and-original-ids) · [CLI](#command-line) · [C API](#c-api-and-dynamic-loading)
+[Home](../README.md) · [Rust SDK](#rust-sdk) · [SVG, PNG and icons](#draw-an-svg-or-png-in-rust) · [Routing](#alignment-and-line-jumps) · [Groups](#nested-groups) · [Views and IDs](#aggregation-and-original-ids) · [CLI](#command-line) · [C API](#c-api-and-dynamic-loading)
 
-The Rust SDK uses only the standard library and requires Rust 1.90 or later. Run the commands in this guide from the repository root.
+The `topolayout` crate uses only the standard library and requires Rust 1.90 or later. Run the commands in this guide from the repository root.
 
 ## Rust SDK
 
@@ -21,8 +21,8 @@ use topolayout::{Direction, Graph, LayoutError, LayoutOptions};
 fn main() -> Result<(), LayoutError> {
     let mut graph = Graph::new();
     let gateway = graph.add_node("gateway", 120.0, 50.0)?;
-    graph.add_node("auth", 96.0, 40.0)?;
-    graph.add_node("cache", 96.0, 40.0)?;
+    graph.add_default_node("auth")?;
+    graph.add_default_node("cache")?;
     let request = graph.add_edge("gateway", "auth")?;
     graph.add_edge("gateway", "cache")?;
 
@@ -40,13 +40,17 @@ fn main() -> Result<(), LayoutError> {
 }
 ```
 
-Supply the dimensions of each node. Use the same drawing unit for all dimensions and spacing. These values must be finite and positive.
+`Graph::add_default_node` uses a fixed 96 × 40 rectangle. Use `Graph::add_node` for measured dimensions. Use the same drawing unit for dimensions and spacing. These values must be finite and positive.
 
 Give each node a unique name. Add both endpoints before you add an edge. If you already have the node IDs, call `graph.add_edge_by_id(a, b)?` to skip name lookup. Node and edge IDs are insertion indices into their respective result arrays. Use two edges in opposite directions for a bidirectional connection. Each parallel edge gets its own path.
 
-## Draw an SVG in Rust
+Use `topolayout::TextLayout::measure(text, &config)?` to get the rectangle and display lines for a node or caption. Pass `size.width` and `size.height` to `Graph::add_node`. The engine estimates character widths without loading system fonts.
 
-For geometry alone, use `topolayout::Graph`. To draw a diagram, add `topolayout-render` to your application. Its only dependency is `topolayout`.
+For JSON input, `topolayout_json::PreparedRequest::parse(bytes)?` exposes the core inputs through `graph()`, `options()` and `view_spec()`. Call `layout()?` once. Use `drawing.geometry()` for rendering and `drawing.to_json()?` for JSON with the original IDs, text and view mappings. For a graph you build directly, `topolayout_json::encode(&layout, &options, &node_ids, &group_ids)?` takes a computed `LayoutResult` and ID slices in insertion order.
+
+## Draw an SVG or PNG in Rust
+
+For geometry alone, use `topolayout::Graph`. To draw a diagram, add `topolayout-render` to your application. It uses `topolayout` for geometry and `resvg` for PNG output.
 
 ```toml
 [dependencies]
@@ -61,10 +65,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     graph.add_node("CPU 0", 132., 48.)?.icon(Icon::Cpu);
     graph.node("GPU 0")?.icon(Icon::Gpu).fill("#5be5d0");
     graph.add_edge("CPU 0", "GPU 0")?.stroke("#3866b1");
-    graph.save_svg("hardware.svg")?;
+    graph.save_as("hardware.svg")?;
     Ok(())
 }
 ```
+
+`save_as` uses the file extension to select SVG or PNG. Use `graph.save_as("hardware.png")?` for PNG. A missing or unsupported extension returns `InvalidInput`.
 
 `add_node` keeps the supplied dimensions. `node` estimates a width from the label and reserves room for an icon. Use `graph.svg()?` to get a string or `graph.layout()?` to get the geometry. If you already have a layout, pass it to `Svg::new` with `Styles` and your node and group labels.
 
@@ -79,6 +85,29 @@ cargo run --release -p topolayout-render --example styled
 cargo run --release -p topolayout-cli -- layout examples/input-json/26-styled.json -o devices.svg
 cargo run --release -p topolayout-cli -- layout examples/input-json/26-styled.json -o devices.png
 ```
+
+### Fit nodes and captions to text
+
+Use `add_text_node` and `add_text_edge` to measure text and reuse the same lines for SVG and PNG. This example fixes the node width and lets the height grow. The edge label uses its natural size.
+
+```rust
+use topolayout_render::{Diagram, Dimension, TextConfig};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut diagram = Diagram::new();
+    let config = TextConfig {
+        width: Dimension::Fixed(120.),
+        ..TextConfig::node()
+    };
+    diagram.add_text_node("read", "Read input files", &config)?;
+    diagram.add_text_node("write", "Write results", &config)?;
+    diagram.add_text_edge("read", "write", "Send results", &TextConfig::edge_label())?;
+    diagram.save_as("files.svg")?;
+    Ok(())
+}
+```
+
+Set `height` to `Dimension::Fixed(h)` to keep manual breaks and shrink the text to fit. Icons share the available space with the text. See the [four sizing modes](interface.md#text-layout) for the corresponding JSON fields and defaults.
 
 ### Built-in icons
 
@@ -124,15 +153,15 @@ cargo run --release -p topolayout-cli -- layout examples/input-json/27-member-de
 
 ### Compare two groups in one diagram
 
-The [Rust example](../crates/topolayout-render/examples/draw_worker_pools.rs) and [JSON input](../examples/input-json/25-worker-pools.json) place two copies of the queue side by side. The left group shows every worker. Only the right group's workers appear in the three aggregates. One call to `view.save_svg("worker-pools.svg")?` draws the [whole comparison](gallery.md#worker-pools).
+The [Rust example](../crates/topolayout-render/examples/draw_worker_pools.rs) and [JSON input](../examples/input-json/25-worker-pools.json) place two copies of the queue side by side. The left group shows every worker. Only the right group's workers appear in the three aggregates. One call to `view.save_as("worker-pools.svg")?` draws the [whole comparison](gallery.md#worker-pools).
 
-Use `add_labeled_node("left-W01", 68., 28., "W01")?` to give a node a distinct ID while showing the same label on both sides. In JSON, use `id` and `text`. Apply `order(Axis::X, &panels)`, `align(Axis::Y, &panels)` and `equal_group_size(&panels)` to the two groups to keep their frames aligned.
+Use `add_labeled_node("left-W01", 68., 28., "W01")?` to give a node a distinct ID while showing the same label on both sides. In JSON, use `id` and `text`. The example uses `align(Axis::Y, &panels)` and `equal_group_size(&panels)` to keep the frames aligned.
 
 ### Combine layouts on one canvas
 
 For independently computed layouts, set the `Canvas` background before drawing. Call `diagram.drawing(&layout).draw_into(&mut canvas, x, y)?` for the original layout and `view.drawing()?.draw_into(&mut canvas, x, y)?` for the projection. Each offset places the layout's origin without adding page margins. The canvas shares arrow definitions across drawings.
 
-Use `canvas.save_svg(path)?` to write the result. For custom decorations, `std::fmt::Write` writes raw SVG into the canvas. Wrap user text in `topolayout_render::Label` when inserting it into an SVG text element.
+Use `canvas.save_as(path)?` to write the result. For custom decorations, `std::fmt::Write` writes raw SVG into the canvas. Wrap user text in `topolayout_render::Label` when inserting it into an SVG text element.
 
 ## Geometry
 
@@ -157,8 +186,8 @@ use topolayout::{EdgeLabel, Graph, LayoutError};
 
 fn main() -> Result<(), LayoutError> {
     let mut graph = Graph::new();
-    graph.add_node("cli", 96., 40.)?;
-    graph.add_node("engine", 96., 40.)?;
+    graph.add_default_node("cli")?;
+    graph.add_default_node("engine")?;
     let edge = graph.add_edge("cli", "engine")?;
     graph.set_edge_label(edge, EdgeLabel::new(["hello", "line2", "line3"]))?;
     let layout = graph.layout()?;
@@ -184,7 +213,7 @@ use topolayout::{Graph, LayoutError};
 fn main() -> Result<(), LayoutError> {
     let mut graph = Graph::new();
     for name in ["A", "B", "C", "D", "E", "F"] {
-        graph.add_node(name, 96., 40.)?;
+        graph.add_default_node(name)?;
     }
     for from in ["A", "B", "C"] {
         for to in ["D", "E", "F"] {
@@ -222,9 +251,9 @@ use topolayout::{Graph, LayoutError, LayoutOptions, ViewSpec};
 
 fn main() -> Result<(), LayoutError> {
     let mut g = Graph::new();
-    let a = g.add_node("A", 96., 40.)?;
-    let b = g.add_node("B", 96., 40.)?;
-    let c = g.add_node("C", 96., 40.)?;
+    let a = g.add_default_node("A")?;
+    let b = g.add_default_node("B")?;
+    let c = g.add_default_node("C")?;
     let mut view = ViewSpec::new();
     view.add_membership("left", &[a, b])?;
     view.add_membership("right", &[b, c])?;
@@ -243,9 +272,9 @@ use topolayout::{Graph, LayoutError, LayoutOptions, Size, ViewSpec};
 
 fn main() -> Result<(), LayoutError> {
     let mut g = Graph::new();
-    let source = g.add_node("source", 96., 40.)?;
-    let a = g.add_node("a", 96., 40.)?;
-    let b = g.add_node("b", 96., 40.)?;
+    let source = g.add_default_node("source")?;
+    let a = g.add_default_node("a")?;
+    let b = g.add_default_node("b")?;
     let first = g.add_edge_by_id(source, a)?;
     let second = g.add_edge_by_id(source, b)?;
     let mut spec = ViewSpec::new();
@@ -272,8 +301,8 @@ use topolayout::{Algorithm, Axis, Graph, LayoutError, LayoutOptions, Port, Side}
 
 fn main() -> Result<(), LayoutError> {
     let mut g = Graph::new();
-    g.add_node("left", 96., 40.)?;
-    g.add_node("right", 96., 40.)?;
+    g.add_default_node("left")?;
+    g.add_default_node("right")?;
     g.pin("left", 10., 20.)?;
     g.order(Axis::X, &["left", "right"])?;
     g.align(Axis::Y, &["left", "right"])?;
@@ -294,6 +323,8 @@ The SDK applies constraints after the initial placement. Conflicting constraints
 
 Run `topolayout layout` with one UTF-8 [JSON request](interface.md) or [C4-PlantUML diagram](../examples/input-puml/). The CLI writes JSON by default. Use `-o` or `--output` with a `.svg` or `.png` file name to render the graph.
 
+In JSON, `{"id": "A"}` gives you a 96 × 40 node. Use `{"id": "A", "width": 120, "height": "auto"}` for [automatic wrapping](interface.md#text-layout). Set `node_defaults` once to change the size for the graph. In the [service example](../examples/input-json/01-services.json), the nodes share a height of 56 and only Gateway overrides the width.
+
 ```sh
 cargo build -p topolayout-cli --release
 target/release/topolayout layout examples/input-json/01-services.json
@@ -304,7 +335,7 @@ target/release/topolayout layout --format svg < examples/input-json/19-aggregate
 
 Omit a file name or use `-` for standard input or output. Use `-f` or `--format` with `json`, `svg` or `png` to select the format for a pipe or override the file extension. On failure, the CLI writes a diagnostic to stderr and returns a nonzero exit status.
 
-SVG and PNG show the same nodes, groups, membership regions and [line jumps](interface.md#arcs-and-gaps-at-crossings). PNG uses system fonts for labels. Install a font that covers the characters in your graph. The CLI scales PNG images down proportionally if either side exceeds 8192 pixels. SVG keeps the full layout size.
+SVG and PNG show the same nodes, groups, membership regions and [line jumps](interface.md#arcs-and-gaps-at-crossings). PNG uses system fonts for labels. Install a font that covers the characters in your graph. The renderer scales PNG images down proportionally if either side exceeds 8192 pixels. SVG keeps the full layout size.
 
 ### C4-PlantUML
 
@@ -315,6 +346,8 @@ target/release/topolayout layout < examples/input-puml/03-cli-components.puml
 ```
 
 The CLI recognizes `.puml` files and input that starts with `@startuml`. JSON v1 uses aliases as IDs. C4 diagrams use independent routes with the default line jumps. SVG and PNG include names, descriptions, technologies and relationship labels.
+
+The CLI builds a `topolayout::Graph` directly from the C4 elements and directions. `topolayout_render::c4::Artwork` supplies card sizes and edge labels. JSON, SVG and PNG use the same selected layout.
 
 Use one statement per line. The CLI recognizes the built-in C4 context, container and component includes locally. It does not run Java, execute a preprocessor or load other includes.
 
@@ -356,8 +389,8 @@ use topolayout::{Graph, LayoutOptions, LayoutSession, LayoutError};
 
 fn main() -> Result<(), LayoutError> {
     let mut graph = Graph::new();
-    graph.add_node("a", 96., 40.)?;
-    graph.add_node("b", 96., 40.)?;
+    graph.add_default_node("a")?;
+    graph.add_default_node("b")?;
     let mut session = LayoutSession::new();
     let options = LayoutOptions::default();
     let _first = session.layout(&graph, &options)?;

@@ -73,11 +73,11 @@ impl Layout {
                 .is_some_and(|line| line.starts_with(b"@startuml"));
         let bytes = if is_puml {
             let diagram = puml::Diagram::parse(std::str::from_utf8(input)?)?;
-            renderer::c4::render(&diagram, format)?
+            diagram.export(format)?
         } else {
             let request = PreparedRequest::parse(&data)?;
             let drawing = request.layout()?;
-            format.encode(&drawing, || renderer::svg(&drawing, &data))?
+            format.encode(|| drawing.to_json(), || renderer::svg(&drawing, &data))?
         };
         if self.output.as_os_str() == "-" {
             io::stdout().write_all(&bytes)?;
@@ -91,17 +91,17 @@ impl Layout {
 impl Format {
     fn encode(
         self,
-        drawing: &topolayout_json::Drawing<'_>,
+        json: impl FnOnce() -> Result<Vec<u8>, String>,
         svg: impl FnOnce() -> Result<Vec<u8>, Box<dyn std::error::Error>>,
     ) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
         match self {
             Self::Json => {
-                let mut json = drawing.to_json()?;
+                let mut json = json()?;
                 json.push(b'\n');
                 Ok(json)
             }
             Self::Svg => svg(),
-            Self::Png => renderer::png(&svg()?),
+            Self::Png => Ok(topolayout_render::svg_to_png(&svg()?)?),
         }
     }
 }

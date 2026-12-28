@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>topolayout</strong> is a zero-dependency Rust library for directed graphs.<br>
-  Get node positions and orthogonal paths, or draw an SVG with the optional Rust renderer.
+  Get node positions and orthogonal paths. Add the Rust renderer to export SVG and PNG images.
 </p>
 
 <p align="center">
@@ -39,7 +39,9 @@ Compare 12 workers on the left with three pools on the right. Aggregation merges
 
 Use Rust 1.90 or later. Choose the crate that produces the output your application needs.
 
-### Draw an SVG with `Diagram`
+[![In Rust, use topolayout for layout geometry, topolayout-render for SVG or PNG, and topolayout-json for JSON requests. C and C++ applications use topolayout-ffi for JSON requests. The topolayout CLI converts JSON or C4-PlantUML to JSON, SVG or PNG.](examples/output-svg/28-usage.json.svg)](examples/input-json/28-usage.json)
+
+### Save an SVG or PNG with `Diagram`
 
 ```toml
 [dependencies]
@@ -54,7 +56,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     diagram.add_node("CPU 0", 132., 48.)?.icon(Icon::Cpu);
     diagram.node("GPU 0")?.icon(Icon::Gpu).fill("#dff7f1");
     diagram.add_edge("CPU 0", "GPU 0")?.stroke("#007e73");
-    diagram.save_svg("hardware.svg")?;
+    diagram.save_as("hardware.svg")?; // Use "hardware.png" for PNG.
     Ok(())
 }
 ```
@@ -76,8 +78,8 @@ use topolayout::{Graph, LayoutError};
 fn main() -> Result<(), LayoutError> {
     let mut graph = Graph::new();
     let gateway = graph.add_node("gateway", 120.0, 48.0)?;
-    graph.add_node("api", 96.0, 40.0)?;
-    graph.add_node("worker", 96.0, 40.0)?;
+    graph.add_default_node("api")?;
+    graph.add_default_node("worker")?;
     let request = graph.add_edge("gateway", "api")?;
     graph.add_edge("gateway", "worker")?;
 

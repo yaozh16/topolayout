@@ -1,5 +1,5 @@
 //! Named containers and a single-parent hierarchy.
-use crate::{Graph, LayoutError, Rect};
+use crate::{Graph, LayoutError, Rect, Size, TextConfig, TextLayout};
 
 pub type GroupId = usize;
 
@@ -13,6 +13,7 @@ pub struct GroupLayout {
 pub(crate) struct Hierarchy {
     pub names: std::collections::HashMap<String, GroupId>,
     pub parents: Vec<Option<GroupId>>,
+    pub titles: Vec<Size>,
     pub members: std::collections::HashMap<usize, GroupId>,
 }
 
@@ -20,12 +21,29 @@ impl Graph {
     /// Add a container. Groups and nodes share a name space.
     pub fn add_group(&mut self, name: impl Into<String>) -> Result<GroupId, LayoutError> {
         let name = name.into();
+        let title = TextLayout::measure(&name, &TextConfig::group())?;
+        self.insert_group(name, title.size)
+    }
+    /// Reserve the measured title independently of the group's identifier.
+    pub fn add_group_with_title(
+        &mut self,
+        name: impl Into<String>,
+        title: &TextLayout,
+    ) -> Result<GroupId, LayoutError> {
+        self.insert_group(name.into(), title.size)
+    }
+    pub(crate) fn insert_group(
+        &mut self,
+        name: String,
+        title: Size,
+    ) -> Result<GroupId, LayoutError> {
         if self.node_id(&name).is_some() || self.group_id(&name).is_some() {
             return Err(LayoutError::DuplicateNode(name));
         }
         let id = self.groups.parents.len();
         self.groups.names.insert(name, id);
         self.groups.parents.push(None);
+        self.groups.titles.push(title);
         Ok(id)
     }
     pub fn group_id(&self, name: &str) -> Option<GroupId> {

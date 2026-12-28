@@ -9,6 +9,7 @@ macro_rules! icons {
         pub enum Icon { $($variant,)+ }
 
         impl Icon {
+            pub(crate) const VIEW_BOX_SIZE: f64 = 20.;
             pub const ALL: &'static [Self] = &[$(Self::$variant,)+];
 
             pub fn name(self) -> &'static str {

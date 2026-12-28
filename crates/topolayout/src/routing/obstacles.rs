@@ -74,9 +74,9 @@ impl<T: Copy> Obstacles<T> {
     pub(crate) fn clear_except(
         &self,
         intersects: impl Fn(Rect) -> bool,
-        ignore: impl Fn(Rect, T) -> bool,
+        mut ignore: impl FnMut(Rect, T) -> bool,
     ) -> bool {
-        self.items.is_empty() || self.visit(0, 0, self.items.len(), &intersects, &ignore)
+        self.items.is_empty() || self.visit(0, 0, self.items.len(), &intersects, &mut ignore)
     }
     fn visit(
         &self,
@@ -84,7 +84,7 @@ impl<T: Copy> Obstacles<T> {
         first: usize,
         n: usize,
         intersects: &impl Fn(Rect) -> bool,
-        ignore: &impl Fn(Rect, T) -> bool,
+        ignore: &mut impl FnMut(Rect, T) -> bool,
     ) -> bool {
         if !intersects(self.bounds[k]) {
             return true;

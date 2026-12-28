@@ -2,8 +2,8 @@
 use crate::Drawing;
 use serde::{Serialize, Serializer};
 use topolayout::{
-    EdgeId, EdgeLabelLayout, EdgeTarget, GroupId, GroupTarget, JumpLayout, LineJump, NodeId, Rect,
-    Side, ViewLayout,
+    EdgeId, EdgeLabelLayout, EdgeTarget, Endpoint, GroupId, GroupTarget, JumpLayout, LayoutOptions,
+    LayoutResult, LineJump, NodeId, Rect, Side, TextLayout, ViewLayout,
 };
 
 // Each iterator borrows a slice. Cloning its cursor lets Serde consume one
@@ -40,6 +40,8 @@ struct Bounds<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     id: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    lines: Option<&'a [String]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     text: Option<&'a str>,
     width: f64,
     x: f64,
@@ -51,6 +53,7 @@ fn bounds<'a>(name: Option<(&'a str, &'a str)>, b: Rect) -> Bounds<'a> {
     Bounds {
         height: b.height,
         id,
+        lines: None,
         text: text.filter(|&s| Some(s) != id),
         width: b.width,
         x: b.x,
@@ -74,6 +77,8 @@ struct Label<'a> {
     height: f64,
     #[serde(skip_serializing_if = "Option::is_none")]
     leader: Option<[[f64; 2]; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lines: Option<&'a [String]>,
     segment: usize,
     text: &'a [String],
     width: f64,
@@ -81,11 +86,16 @@ struct Label<'a> {
     y: f64,
 }
 
-fn label(l: &EdgeLabelLayout) -> Label<'_> {
+fn wrapped(layout: Option<&TextLayout>) -> Option<&[String]> {
+    layout.filter(|l| l.wrapped).map(|l| l.lines.as_slice())
+}
+
+fn label<'a>(l: &'a EdgeLabelLayout, layout: Option<&'a TextLayout>) -> Label<'a> {
     Label {
         anchor: [l.anchor.x, l.anchor.y],
         height: l.bounds.height,
         leader: l.leader().map(|line| line.map(|p| [p.x, p.y])),
+        lines: wrapped(layout),
         segment: l.segment,
         text: &l.text,
         width: l.bounds.width,
@@ -124,34 +134,88 @@ fn jump(j: &JumpLayout) -> Jump {
     }
 }
 
-impl Drawing<'_> {
-    pub(super) fn output(&self, include_jumps: bool) -> impl Serialize + '_ {
-        let r = self.geometry();
-        Document {
-            edges: Seq(r.edges.iter().map(|e| Edge {
-                id: e.id,
-                label: e.label.as_deref().map(label),
-                points: Seq(e.points.iter().map(|p| [p.x, p.y])),
-                source: self.node_name(e.source),
-                target: self.node_name(e.target),
-            })),
-            groups: Seq(r.groups.iter().map(|g| {
-                bounds(
-                    Some((self.group_name(g.id), self.group_text(g.id))),
-                    g.bounds,
-                )
-            })),
-            height: r.height,
-            jumps: include_jumps.then(|| Seq(r.jumps.iter().map(jump))),
-            nodes: Seq(r
-                .nodes
-                .iter()
-                .map(|n| bounds(Some((self.node_name(n.id), self.node_text(n.id))), n.bounds))),
-            version: 1,
-            view: self.view().map(view),
-            width: r.width,
-        }
+/// Encode an existing non-projected layout. Supply IDs in graph insertion order.
+/// For a prepared JSON request, [Drawing::to_json] also preserves its display data and view.
+pub fn encode(
+    layout: &LayoutResult,
+    options: &LayoutOptions,
+    node_ids: &[&str],
+    group_ids: &[&str],
+) -> Result<Vec<u8>, String> {
+    if node_ids.len() != layout.nodes.len()
+        || group_ids.len() != layout.groups.len()
+        || layout
+            .edges
+            .iter()
+            .any(|e| e.source.max(e.target) >= node_ids.len() + group_ids.len())
+    {
+        return Err("expected node and group IDs for a non-projected layout".into());
     }
+    serialize(
+        layout,
+        options,
+        |i| (node_ids[i], node_ids[i], None),
+        |i| (group_ids[i], group_ids[i]),
+        |_| None,
+        None,
+    )
+}
+
+pub(super) fn encode_drawing(
+    drawing: &Drawing<'_>,
+    options: &LayoutOptions,
+) -> Result<Vec<u8>, String> {
+    serialize(
+        drawing.geometry(),
+        options,
+        |i| {
+            (
+                drawing.node_name(i),
+                drawing.node_text(i),
+                drawing.node_layout(i),
+            )
+        },
+        |i| (drawing.group_name(i), drawing.group_text(i)),
+        |i| drawing.edge_layout(i),
+        drawing.view(),
+    )
+}
+
+fn serialize<'a>(
+    r: &'a LayoutResult,
+    options: &LayoutOptions,
+    node: impl Fn(NodeId) -> (&'a str, &'a str, Option<&'a TextLayout>) + Copy,
+    group: impl Fn(GroupId) -> (&'a str, &'a str) + Copy,
+    caption: impl Fn(EdgeId) -> Option<&'a TextLayout> + Copy,
+    projection: Option<&'a ViewLayout>,
+) -> Result<Vec<u8>, String> {
+    let endpoint = |id| match r.endpoint(id) {
+        Endpoint::Node(i) => node(i).0,
+        Endpoint::Group(i) => group(i).0,
+        Endpoint::Region(set) => &projection.unwrap().regions[set].name,
+    };
+    let doc = Document {
+        edges: Seq(r.edges.iter().map(|e| Edge {
+            id: e.id,
+            label: e.label.as_deref().map(|l| label(l, caption(e.id))),
+            points: Seq(e.points.iter().map(|p| [p.x, p.y])),
+            source: endpoint(e.source),
+            target: endpoint(e.target),
+        })),
+        groups: Seq(r.groups.iter().map(|g| bounds(Some(group(g.id)), g.bounds))),
+        height: r.height,
+        jumps: (options.line_jump != LineJump::None).then(|| Seq(r.jumps.iter().map(jump))),
+        nodes: Seq(r.nodes.iter().map(|n| {
+            let (id, text, layout) = node(n.id);
+            let mut b = bounds(Some((id, text)), n.bounds);
+            b.lines = wrapped(layout);
+            b
+        })),
+        version: 1,
+        view: projection.map(view),
+        width: r.width,
+    };
+    serde_json::to_vec(&doc).map_err(|e| e.to_string())
 }
 
 #[derive(Serialize)]

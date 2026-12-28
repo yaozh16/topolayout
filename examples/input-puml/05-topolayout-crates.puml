@@ -1,22 +1,20 @@
 @startuml
 !include <C4/C4_Component>
-LAYOUT_TOP_DOWN()
 skinparam defaultFontName "DejaVu Sans"
 
 title Topolayout crate dependencies
 
 Boundary(workspace, "Topolayout", "Cargo workspace") {
-    Component(cli, "topolayout-cli", "Command line", "topolayout layout reads\nJSON or C4-PlantUML and\nwrites JSON, SVG or PNG")
+    Component(cli, "topolayout-cli", "Command line", "topolayout layout reads JSON or C4-PlantUML and writes JSON, SVG or PNG")
     Component(ffi, "topolayout-ffi", "C ABI", "Static and shared libraries\ntopolayout_compute()\ntopolayout_free()")
-    Component(json, "topolayout-json", "JSON v1", "Decodes graphs and layout\noptions from JSON and\nencodes the results")
-    Component(render, "topolayout-render", "SVG renderer", "Draws styled diagrams and\nbuilt-in icons in Rust")
-    Component(core, "topolayout", "Rust SDK", "Places nodes and groups, routes\nedges, marks crossings and\npositions edge labels")
+    Component(json, "topolayout-json", "JSON v1", "Converts JSON into SDK inputs and encodes layout results")
+    Component(render, "topolayout-render", "SVG and PNG", "Draws a LayoutResult with styles or C4 cards and captions")
+    Component(core, "topolayout", "Rust SDK", "Measures text, places nodes and groups, routes edges and positions labels")
 }
 
-Rel(cli, json, "Requests geometry", "PreparedRequest::layout()")
-Rel(cli, render, "Draws SVG", "Svg::new()")
+Rel(cli, json, "Lays out JSON and converted C4 input", "PreparedRequest::layout()\nDrawing::to_json()")
+Rel(cli, render, "Exports images", "Svg::new() / Artwork::svg()\nsvg_to_png()")
 Rel(ffi, json, "Submits JSON", "compute()")
 Rel(json, core, "Lays out a graph or view", "Graph::layout_with()\nGraph::layout_view()")
-Rel(cli, core, "Measures text", "text_width()")
-Rel(render, core, "Lays out a diagram", "Graph::layout_with()")
+Rel(render, core, "Measures text and lays out Rust diagrams", "TextLayout::measure()\nGraph::layout_with()")
 @enduml

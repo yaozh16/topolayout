@@ -28,7 +28,7 @@ impl Cache {
         self.options = Some(*opt);
         let mut next = BTreeMap::new();
         let mut map = vec![0; g.sizes.len()];
-        let mut out = super::empty(g);
+        let mut out = super::empty(g, opt);
         let sideways = matches!(
             opt.direction,
             Direction::LeftToRight | Direction::RightToLeft

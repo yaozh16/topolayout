@@ -264,3 +264,71 @@ fn outer_lane_stays_in_bounds_when_track_spacing_exceeds_node_spacing() {
         .line_jump(LineJump::Arc);
     check(&g.layout_with(&opts).unwrap());
 }
+
+#[test]
+fn text_layout_resolves_each_axis_and_keeps_hard_breaks() -> Result<(), LayoutError> {
+    use Dimension::{Auto, Fixed};
+    let measure = |width, height| {
+        TextLayout::measure(
+            "中文字符\r\n\nAA\n",
+            &TextConfig {
+                width,
+                height,
+                font_size: 10.,
+                line_height: 12.,
+                padding_x: 2.,
+                padding_y: 3.,
+                ..TextConfig::node()
+            },
+        )
+    };
+    let natural = measure(Auto, Auto)?;
+    assert_eq!(natural.lines, ["中文字符", "", "AA", ""]);
+    assert_eq!(
+        natural.size,
+        Size {
+            width: 44.,
+            height: 54.
+        }
+    );
+    let wrapped = measure(Fixed(24.), Auto)?;
+    assert!(wrapped.wrapped);
+    assert_eq!(wrapped.lines, ["中文", "字符", "", "AA", ""]);
+    assert_eq!(
+        wrapped.size,
+        Size {
+            width: 24.,
+            height: 66.
+        }
+    );
+    for (width, expected) in [(Auto, 44.), (Fixed(24.), 24.)] {
+        let fixed = measure(width, Fixed(18.))?;
+        assert_eq!(
+            fixed.size,
+            Size {
+                width: expected,
+                height: 18.
+            }
+        );
+        assert_eq!(fixed.lines, natural.lines);
+        assert!(!fixed.wrapped);
+    }
+    Ok(())
+}
+
+#[test]
+fn text_breaks_at_words_and_always_advances_on_narrow_lines() -> Result<(), LayoutError> {
+    let mut config = TextConfig {
+        width: Dimension::Fixed(70.),
+        ..TextConfig::node()
+    };
+    assert_eq!(
+        TextLayout::measure("one two", &config)?.lines,
+        ["one", "two"]
+    );
+    config.width = Dimension::Fixed(1.);
+    let narrow = TextLayout::measure("abc图", &config)?;
+    assert_eq!(narrow.lines, ["a", "b", "c", "图"]);
+    assert_eq!(narrow.size.width, 1.);
+    Ok(())
+}

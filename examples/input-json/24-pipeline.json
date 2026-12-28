@@ -1,16 +1,17 @@
 {
+  "node_defaults": {"width": 104, "height": 50},
   "nodes": [
-    {"id": "Commit", "width": 124, "height": 50},
-    {"id": "Build", "width": 104, "height": 50},
-    {"id": "Lint", "width": 104, "height": 50},
-    {"id": "Unit", "width": 104, "height": 50},
-    {"id": "API", "width": 104, "height": 50},
-    {"id": "Web", "width": 104, "height": 50},
-    {"id": "E2E", "width": 104, "height": 76},
-    {"id": "Scan", "width": 104, "height": 76},
-    {"id": "Staging", "width": 104, "height": 50},
-    {"id": "Canary", "width": 116, "height": 50},
-    {"id": "Live", "width": 104, "height": 50}
+    {"id": "Commit", "width": 124},
+    {"id": "Build"},
+    {"id": "Lint"},
+    {"id": "Unit"},
+    {"id": "API"},
+    {"id": "Web"},
+    {"id": "E2E", "height": 76},
+    {"id": "Scan", "height": 76},
+    {"id": "Staging"},
+    {"id": "Canary", "width": 116},
+    {"id": "Live"}
   ],
   "edges": [
     {"source": "Commit", "target": "Build"},

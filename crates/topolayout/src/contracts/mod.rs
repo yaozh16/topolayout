@@ -5,11 +5,13 @@ mod engine;
 pub use engine::*;
 mod groups;
 mod labels;
+mod text;
 mod view;
 use crate::{Point, Rect, Size, layout};
 pub use groups::*;
 pub use labels::*;
 use std::{collections::HashMap, fmt};
+pub use text::*;
 pub use view::*;
 
 /// Index into the output node array.
@@ -17,17 +19,19 @@ pub type NodeId = usize;
 /// Index into the output edge array, including loops and parallel links.
 pub type EdgeId = usize;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 /// Main flow axis. Node dimensions are always in final drawing coordinates.
 pub enum Direction {
+    #[default]
     TopToBottom,
     BottomToTop,
     LeftToRight,
     RightToLeft,
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 /// Orthogonal reserves channels. Straight may pass through other nodes.
 pub enum Routing {
+    #[default]
     Orthogonal,
     Straight,
 }
@@ -85,6 +89,8 @@ pub struct EdgeLabelLayout {
     pub segment: usize,
     /// Attachment point on that segment.
     pub anchor: Point,
+    /// Preferred distance to the segment. Displaced labels can be farther away.
+    pub gap: f64,
     pub bounds: Rect,
 }
 
@@ -102,20 +108,44 @@ pub struct LayoutOptions {
     pub rank_spacing: f64,
     pub edge_spacing: f64,
     pub port_spacing: f64,
+    /// Preferred distance between a label box and its own line segment.
+    pub edge_label_gap: f64,
+    /// Clearance around a label for other segments, nodes and labels.
+    pub edge_label_clearance: f64,
+    /// Space reserved at each end of a labeled span for edge contacts.
+    pub edge_label_end_gap: f64,
+    /// Arrowhead length and width, also reserved at route ends.
+    pub arrow_size: f64,
+    /// Preferred radius of orthogonal bends. Zero keeps square corners.
+    pub corner_radius: f64,
+    /// Prefer attachment points this far from other routes.
+    pub edge_label_anchor_radius: f64,
+    /// Additional group padding per turning lane, in multiples of edge spacing.
+    pub group_lane_padding: f64,
+    /// Maximum number of turning lanes that increase group padding.
+    pub group_lane_limit: usize,
 }
 impl Default for LayoutOptions {
     fn default() -> Self {
         Self {
-            direction: Direction::TopToBottom,
-            algorithm: Algorithm::Layered,
-            routing: Routing::Orthogonal,
-            bundling: Bundling::Auto,
+            direction: Direction::default(),
+            algorithm: Algorithm::default(),
+            routing: Routing::default(),
+            bundling: Bundling::default(),
             line_jump: LineJump::default(),
             jump_radius: 5.,
             node_spacing: 60.,
             rank_spacing: 72.,
             edge_spacing: 16.,
             port_spacing: 16.,
+            edge_label_gap: 1.,
+            edge_label_clearance: 3.,
+            edge_label_end_gap: 12.,
+            arrow_size: 8.,
+            corner_radius: 8.,
+            edge_label_anchor_radius: 7.,
+            group_lane_padding: 0.5,
+            group_lane_limit: 8,
         }
     }
 }
@@ -156,6 +186,42 @@ impl LayoutOptions {
         self.port_spacing = v;
         self
     }
+    pub fn edge_label_gap(mut self, v: f64) -> Self {
+        self.edge_label_gap = v;
+        self
+    }
+    pub fn edge_label_clearance(mut self, v: f64) -> Self {
+        self.edge_label_clearance = v;
+        self
+    }
+    pub fn edge_label_end_gap(mut self, v: f64) -> Self {
+        self.edge_label_end_gap = v;
+        self
+    }
+    pub fn arrow_size(mut self, value: f64) -> Self {
+        self.arrow_size = value;
+        self
+    }
+    pub fn corner_radius(mut self, value: f64) -> Self {
+        self.corner_radius = value;
+        self
+    }
+    pub fn edge_label_anchor_radius(mut self, value: f64) -> Self {
+        self.edge_label_anchor_radius = value;
+        self
+    }
+    pub fn group_lane_padding(mut self, value: f64) -> Self {
+        self.group_lane_padding = value;
+        self
+    }
+    pub fn group_lane_limit(mut self, value: usize) -> Self {
+        self.group_lane_limit = value;
+        self
+    }
+    pub(crate) fn label_span(&self, size: Size, horizontal: bool) -> f64 {
+        let span = if horizontal { size.width } else { size.height };
+        span + 2. * self.edge_label_end_gap
+    }
 }
 
 #[derive(Debug, PartialEq, Clone)]
@@ -168,8 +234,10 @@ pub struct NodeLayout {
 /// An original connection with its complete route.
 pub struct EdgeLayout {
     pub id: EdgeId,
-    pub source: NodeId,
-    pub target: NodeId,
+    /// Resolve with [LayoutResult::endpoint]. Node indices are unchanged.
+    pub source: usize,
+    /// Resolve with [LayoutResult::endpoint]. Node indices are unchanged.
+    pub target: usize,
     /// Boundary contacts and bends in original edge order.
     pub points: Vec<Point>,
     /// Text and final placement, present only on labeled edges.
@@ -178,6 +246,8 @@ pub struct EdgeLayout {
 #[derive(Debug, PartialEq, Clone, Default)]
 /// Complete geometry in top-left coordinates, in insertion order.
 pub struct LayoutResult {
+    /// Settings used for this geometry, including later label and corner placement.
+    pub options: LayoutOptions,
     pub groups: Vec<GroupLayout>,
     pub width: f64,
     pub height: f64,
@@ -185,6 +255,27 @@ pub struct LayoutResult {
     pub edges: Vec<EdgeLayout>,
     /// Optional decorations sorted by edge, segment and distance from its start.
     pub jumps: Vec<JumpLayout>,
+}
+
+/// The rectangle or visible region touched by an edge.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Endpoint {
+    Node(NodeId),
+    Group(GroupId),
+    Region(MembershipId),
+}
+
+impl LayoutResult {
+    /// Resolve a source or target index in this drawing.
+    pub fn endpoint(&self, id: usize) -> Endpoint {
+        if id < self.nodes.len() {
+            Endpoint::Node(id)
+        } else if id < self.nodes.len() + self.groups.len() {
+            Endpoint::Group(id - self.nodes.len())
+        } else {
+            Endpoint::Region(id - self.nodes.len() - self.groups.len())
+        }
+    }
 }
 
 #[derive(Debug, PartialEq, Eq, Clone)]
@@ -247,6 +338,12 @@ pub struct Graph {
     pub(crate) edges: Vec<(NodeId, NodeId)>,
 }
 impl Graph {
+    /// Dimensions for nodes without a measured size.
+    pub const DEFAULT_NODE_SIZE: Size = Size {
+        width: 96.,
+        height: 40.,
+    };
+
     /// Start an empty graph.
     pub fn new() -> Self {
         Self::default()
@@ -254,6 +351,11 @@ impl Graph {
     /// Look up an insertion index without cloning the key.
     pub fn node_id(&self, name: &str) -> Option<NodeId> {
         self.names.get(name).copied()
+    }
+    /// Add a node with the fixed [default size](Self::DEFAULT_NODE_SIZE).
+    pub fn add_default_node(&mut self, name: impl Into<String>) -> Result<NodeId, LayoutError> {
+        let size = Self::DEFAULT_NODE_SIZE;
+        self.add_node(name, size.width, size.height)
     }
     /// Add a uniquely named rectangle with positive finite dimensions.
     pub fn add_node(
@@ -274,13 +376,15 @@ impl Graph {
         self.sizes.push(Size { width, height });
         Ok(id)
     }
-    /// Connect existing nodes. Duplicates, reverse links and self-loops are distinct.
+    // Count groups backwards so adding nodes cannot change existing references.
+    fn item_id(&self, name: &str) -> Result<usize, LayoutError> {
+        self.node_id(name)
+            .or_else(|| self.group_id(name).map(|i| !i))
+            .ok_or_else(|| LayoutError::UnknownNode(name.into()))
+    }
+    /// Connect nodes or groups by name. A group contact lies on its frame.
     pub fn add_edge(&mut self, source: &str, target: &str) -> Result<EdgeId, LayoutError> {
-        let find = |s: &str| {
-            self.node_id(s)
-                .ok_or_else(|| LayoutError::UnknownNode(s.into()))
-        };
-        self.add_edge_by_id(find(source)?, find(target)?)
+        Ok(self.push_edge(self.item_id(source)?, self.item_id(target)?))
     }
     /// Use the indices returned by add_node to avoid name lookup on each connection.
     pub fn add_edge_by_id(
@@ -293,10 +397,12 @@ impl Graph {
                 return Err(LayoutError::UnknownNodeId(id));
             }
         }
-        let pair = (source, target);
+        Ok(self.push_edge(source, target))
+    }
+    pub(crate) fn push_edge(&mut self, source: usize, target: usize) -> EdgeId {
         let id = self.edges.len();
-        self.edges.push(pair);
-        Ok(id)
+        self.edges.push((source, target));
+        id
     }
     /// Compute a top-down orthogonal layout with default spacing and arc jumps.
     pub fn layout(&self) -> Result<LayoutResult, LayoutError> {
@@ -312,10 +418,21 @@ impl Graph {
             options.rank_spacing,
             options.edge_spacing,
             options.port_spacing,
+            options.edge_label_gap,
+            options.edge_label_clearance,
+            options.edge_label_end_gap,
             options.jump_radius,
+            options.arrow_size,
         ]
         .iter()
         .all(|x| x.is_finite() && *x > 0.)
+            || ![
+                options.corner_radius,
+                options.edge_label_anchor_radius,
+                options.group_lane_padding,
+            ]
+            .iter()
+            .all(|x| x.is_finite() && *x >= 0.)
         {
             return Err(LayoutError::InvalidSpacing);
         }
@@ -329,14 +446,20 @@ impl Graph {
         options: &LayoutOptions,
         custom: Option<&dyn LayoutAlgorithm>,
     ) -> Result<LayoutResult, LayoutError> {
+        self.place(options, custom)?
+            .with_jumps(options)
+            .with_labels(self, custom.is_some())
+    }
+    pub(crate) fn place(
+        &self,
+        options: &LayoutOptions,
+        custom: Option<&dyn LayoutAlgorithm>,
+    ) -> Result<LayoutResult, LayoutError> {
         self.validate_options(options)?;
-        let result = if self.groups.parents.is_empty() {
+        if self.groups.parents.is_empty() {
             layout::solve(self, options, custom)
         } else {
             crate::compound::solve(self, options, custom)
-        }?;
-        result
-            .with_jumps(options)
-            .with_labels(self, custom.is_some())
+        }
     }
 }

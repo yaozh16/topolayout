@@ -302,6 +302,34 @@ fn layout_reserves_space_for_multiline_labels_and_updates_cached_components() {
 }
 
 #[test]
+fn labels_can_sit_inside_the_clearance_of_their_own_segment() -> Result<(), LayoutError> {
+    let mut g = Graph::new();
+    g.add_default_node("a")?;
+    g.add_default_node("b")?;
+    let id = g.add_edge("a", "b")?;
+    g.set_edge_label(id, EdgeLabel::new(["request", "response"]))?;
+    let mut session = LayoutSession::new();
+    for direction in DIRECTIONS {
+        for gap in [1., 9.] {
+            let options = LayoutOptions::default()
+                .direction(direction)
+                .edge_label_gap(gap)
+                .edge_label_clearance(4.);
+            let drawing = g.layout_with(&options)?;
+            assert_eq!(drawing, session.layout(&g, &options)?);
+            let caption = drawing.edges[id].label.as_ref().unwrap();
+            let b = caption.bounds;
+            let a = caption.anchor;
+            let dx = a.x - a.x.clamp(b.x, b.right());
+            let dy = a.y - a.y.clamp(b.y, b.bottom());
+            assert_eq!(dx.hypot(dy), gap);
+            assert!(caption.leader().is_none());
+        }
+    }
+    Ok(())
+}
+
+#[test]
 fn automatic_labels_keep_pins_and_clear_dense_routing() {
     let mut pinned = Graph::new();
     pinned.add_node("a", 40., 20.).unwrap();

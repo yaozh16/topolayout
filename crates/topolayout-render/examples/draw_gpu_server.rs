@@ -82,6 +82,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         diagram.add_edge(a, b)?.stroke(network).stroke_width(2.4);
     }
 
-    diagram.save_svg("gpu-server.svg")?;
+    diagram.save_as("gpu-server.svg")?;
     Ok(())
 }

@@ -1,22 +1,20 @@
 //! Draw the visible rectangles, complete paths, line jumps and labels of a layout.
 mod nodes;
+mod text;
 
-use crate::{Canvas, Style, Styles, view::MemberGrid};
+use crate::{Canvas, RenderConfig, Style, Styles, view::MemberGrid};
 use nodes::nodes;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::{self, Write};
 use topolayout::{
-    EdgeLabel, EdgeLabelLayout, JumpLayout, LayoutResult, LineJump, Point, Rect, RegionLayout,
-    Side, text_width,
+    EdgeLabelLayout, Endpoint, JumpLayout, LayoutResult, LineJump, Point, Rect, RegionLayout, Side,
+    TextConfig, TextLayout,
 };
-
-// Use the same group and node colors as the example gallery.
-const COLORS: [&str; 4] = ["#007e73", "#3866b1", "#8053a3", "#be622e"];
 
 /// Render existing geometry using application-owned labels and visible IDs.
 pub struct Svg<'a> {
     layout: &'a LayoutResult,
-    styles: &'a Styles,
+    pub(crate) styles: &'a Styles,
     nodes: Vec<&'a str>,
     groups: Vec<&'a str>,
     pub regions: &'a [RegionLayout],
@@ -46,14 +44,20 @@ impl<'a> Svg<'a> {
         let out = &mut canvas.body;
         writeln!(out, r#"<g transform="translate({x} {y})">"#)?;
         if self.layout.nodes.is_empty() && self.layout.groups.is_empty() {
-            out.push_str("<text text-anchor=\"middle\" y=\"5\">Empty graph</text>\n");
+            let cfg = TextConfig::node();
+            let y = cfg.font_size * cfg.baseline_em;
+            writeln!(
+                out,
+                r#"<text text-anchor="middle" font-size="{}" y="{y}">Empty graph</text>"#,
+                cfg.font_size
+            )?;
         } else {
             backgrounds(out, self)?;
-            let background = canvas.background.as_deref().unwrap_or("white");
+            let background = &canvas.config.background;
             routes(out, self, |b| b, background, &mut canvas.markers)?;
             nodes(out, self)?;
-            labels(out, self.layout, |out, label| {
-                caption(out, label, self.styles.edges.get(&label.edge))
+            labels_with_config(out, self.layout, &self.styles.render, |out, label| {
+                caption(out, label, self.styles)
             })?;
         }
         writeln!(out, "</g>")
@@ -61,7 +65,7 @@ impl<'a> Svg<'a> {
 
     /// Draw just the edges for applications with custom node shapes.
     pub fn routes(&self, out: &mut String, visible: impl Fn(Rect) -> Rect) -> fmt::Result {
-        let background = self.styles.background.as_deref().unwrap_or("white");
+        let background = &self.styles.render.background;
         routes(out, self, visible, background, &mut BTreeSet::new())
     }
 }
@@ -69,10 +73,11 @@ impl<'a> Svg<'a> {
 impl fmt::Display for Svg<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let layout = self.layout;
-        let w = (layout.width + 48.0).ceil().max(160.0);
-        let h = (layout.height + 48.0).ceil().max(88.0);
+        let cfg = &self.styles.render;
+        let w = (layout.width + 2. * cfg.margin).ceil().max(cfg.min_width);
+        let h = (layout.height + 2. * cfg.margin).ceil().max(cfg.min_height);
         let mut canvas = Canvas::new(w, h);
-        canvas.background.clone_from(&self.styles.background);
+        canvas.config.clone_from(cfg);
         self.draw_into(
             &mut canvas,
             (w - layout.width) / 2.,
@@ -88,12 +93,27 @@ pub fn labels(
     layout: &LayoutResult,
     draw: impl Fn(&mut String, &EdgeLabelLayout) -> fmt::Result,
 ) -> fmt::Result {
+    labels_with_config(out, layout, &RenderConfig::default(), draw)
+}
+
+fn labels_with_config(
+    out: &mut String,
+    layout: &LayoutResult,
+    cfg: &RenderConfig,
+    draw: impl Fn(&mut String, &EdgeLabelLayout) -> fmt::Result,
+) -> fmt::Result {
     for label in layout.edges.iter().filter_map(|e| e.label.as_deref()) {
         if let Some([Point { x, y }, end]) = label.leader() {
             writeln!(
                 out,
-                r##"<path d="M{x} {y} L{} {}" stroke="#70859a" stroke-dasharray="3 2"/><circle cx="{x}" cy="{y}" r="2.5" fill="#325877"/>"##,
-                end.x, end.y
+                r##"<path d="M{x} {y} L{} {}" stroke="{}" stroke-dasharray="{} {}"/><circle cx="{x}" cy="{y}" r="{}" fill="{}"/>"##,
+                end.x,
+                end.y,
+                cfg.leader_color,
+                cfg.leader_dash[0],
+                cfg.leader_dash[1],
+                cfg.leader_radius,
+                cfg.edge_color
             )?;
         }
         draw(out, label)?;
@@ -101,36 +121,55 @@ pub fn labels(
     Ok(())
 }
 
-fn caption(out: &mut String, label: &EdgeLabelLayout, style: Option<&Style>) -> fmt::Result {
+// Keep even the short lines of a multiline caption close to its vertical path.
+pub(crate) fn caption_anchor(
+    label: &EdgeLabelLayout,
+    padding: f64,
+    width: f64,
+) -> (f64, &'static str) {
     let b = label.bounds;
-    let cx = b.x + b.width / 2.;
-    let ink = style.and_then(|s| s.color.as_deref()).unwrap_or("#243851");
+    let inset = padding.min(((b.width - width) / 2.).max(0.));
+    if label.leader().is_none() {
+        if label.anchor.x < b.x {
+            return (b.x + inset, "start");
+        }
+        if label.anchor.x > b.right() {
+            return (b.right() - inset, "end");
+        }
+    }
+    (b.x + b.width / 2., "middle")
+}
+
+fn caption(out: &mut String, label: &EdgeLabelLayout, styles: &Styles) -> fmt::Result {
+    let cfg = &styles.render;
+    let style = styles.edges.get(&label.edge);
+    let b = label.bounds;
+    let ink = style
+        .and_then(|s| s.color.as_deref())
+        .unwrap_or(&cfg.edge_label_color);
     if let Some(fill) = style.and_then(|s| s.fill.as_deref()) {
         writeln!(
             out,
-            r#"<rect x="{}" y="{}" width="{}" height="{}" rx="6" fill="{fill}"/>"#,
-            b.x, b.y, b.width, b.height
+            r#"<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="{fill}"/>"#,
+            b.x, b.y, b.width, b.height, cfg.edge_label_radius
         )?;
     }
-    // Only shrink the type when an explicit box cannot hold the default size.
-    let width = label
-        .text
-        .iter()
-        .map(|s| text_width(s, EdgeLabel::FONT_SIZE))
-        .fold(0., f64::max);
-    let height = label.text.len() as f64 * EdgeLabel::LINE_HEIGHT;
-    let scale = 1_f64.min(b.height / height).min(b.width / width.max(1.));
-    let size = EdgeLabel::FONT_SIZE * scale;
-    let mut y = b.y + (b.height - height * scale) / 2. + size + scale;
-    for line in &label.text {
-        writeln!(
-            out,
-            r##"<text x="{cx}" y="{y}" text-anchor="middle" font-size="{size}" fill="{ink}" xml:space="preserve">{}</text>"##,
-            Label(line)
-        )?;
-        y += EdgeLabel::LINE_HEIGHT * scale;
-    }
-    Ok(())
+    let measured;
+    let layout = if let Some(layout) = style.and_then(|s| s.text.as_deref()) {
+        layout
+    } else {
+        measured = TextLayout::measure(&label.text.join("\n"), &TextConfig::edge_label())
+            .map_err(|_| fmt::Error)?;
+        &measured
+    };
+    let fit = text::Fitted::new(layout, b.width, b.height);
+    fit.draw_at(
+        out,
+        caption_anchor(label, layout.config.padding_x, fit.width),
+        b.y + b.height / 2.,
+        ink,
+        cfg.edge_label_font_weight,
+    )
 }
 
 // Identifiers are user text. Keep them out of XML markup and attributes.
@@ -153,6 +192,8 @@ impl fmt::Display for Label<'_> {
 }
 
 fn backgrounds(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
+    let cfg = &drawing.styles.render;
+    let colors = &cfg.palette;
     // Draw larger groups first so their fills stay behind nested groups.
     let mut groups: Vec<_> = drawing.layout.groups.iter().collect();
     let area = |b: Rect| b.width * b.height;
@@ -166,36 +207,78 @@ fn backgrounds(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
         } = group.bounds;
         let default = Style::default();
         let style = drawing.styles.groups.get(&group.id).unwrap_or(&default);
-        let color = style.stroke.as_deref().unwrap_or(COLORS[i % COLORS.len()]);
+        let color = style.stroke.as_deref().unwrap_or(&colors[i % colors.len()]);
         let ink = style.color.as_deref().unwrap_or(color);
         let fill = style.fill.as_deref().unwrap_or(color);
-        let opacity = if style.fill.is_some() { "1" } else { ".05" };
-        let outline = if style.stroke.is_some() { "1" } else { ".55" };
-        let weight = style.stroke_width.unwrap_or(1.);
-        let text = drawing.groups[group.id];
-        let label = Label(text);
-        let size = 11_f64.min((width - 16.).max(1.) / text_width(text, 1.1).max(1.));
+        let opacity = if style.fill.is_some() {
+            1.
+        } else {
+            cfg.group_fill_opacity
+        };
+        let outline = if style.stroke.is_some() {
+            1.
+        } else {
+            cfg.group_stroke_opacity
+        };
+        let weight = style.stroke_width.unwrap_or(cfg.group_stroke_width);
+        let radius = cfg.group_radius;
         writeln!(
             out,
             r#"<g transform="translate({x} {y})" fill="{ink}">
-<rect width="{width}" height="{height}" rx="10" fill="{fill}" fill-opacity="{opacity}" stroke="{color}" stroke-opacity="{outline}" stroke-width="{weight}"/>
-<text x="8" y="12" font-size="{size}" font-weight="bold">{label}</text>
-</g>"#
+<rect width="{width}" height="{height}" rx="{radius}" fill="{fill}" fill-opacity="{opacity}" stroke="{color}" stroke-opacity="{outline}" stroke-width="{weight}"/>"#
         )?;
+        // Svg::new can also supply a caption for geometry built outside Diagram.
+        let measured;
+        let title = if let Some(layout) = style.text.as_deref() {
+            layout
+        } else {
+            measured = TextLayout::measure(drawing.groups[group.id], &TextConfig::group())
+                .map_err(|_| fmt::Error)?;
+            &measured
+        };
+        let h = title.size.height.min(height);
+        let fit = text::Fitted::new(title, width.min(title.size.width), h);
+        let inset = title.config.padding_x.min((width - fit.width) / 2.);
+        fit.draw_at(out, (inset, "start"), h / 2., ink, cfg.group_font_weight)?;
+        writeln!(out, "</g>")?;
     }
     for (i, region) in drawing.regions.iter().enumerate() {
-        let color = COLORS[(i + 2) % COLORS.len()];
+        let color = &colors[(i + 2) % colors.len()];
         let label = Label(&region.name);
-        for &Rect {
-            x,
-            y,
-            width,
-            height,
-        } in &region.areas
-        {
+        let config = drawing.styles.membership_label;
+        for &frame in &region.areas {
+            let Rect {
+                x,
+                y,
+                width,
+                height,
+            } = frame;
+            // Keep the membership name visible above the frame when there
+            // is space between it and the preceding cards or routes.
+            let (baseline, caption) = config.placement(&region.name, frame);
+            if caption.y >= 0.
+                && caption.width + 2. * config.margin_x <= width
+                && drawing
+                    .layout
+                    .nodes
+                    .iter()
+                    .all(|n| !n.bounds.overlaps(caption))
+                && drawing
+                    .layout
+                    .edges
+                    .iter()
+                    .all(|e| e.points.windows(2).all(|p| !caption.crosses(p[0], p[1])))
+            {
+                writeln!(
+                    out,
+                    r#"<text x="{}" y="{}" fill="{color}" font-size="{}" font-weight="{}">{label}</text>"#,
+                    baseline.x, baseline.y, config.font_size, cfg.group_font_weight
+                )?;
+            }
             writeln!(
                 out,
-                r#"<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="8" fill="{color}" fill-opacity=".14" stroke="{color}" stroke-dasharray="4 3"><title>{label}</title></rect>"#
+                r#"<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{}" fill="{color}" fill-opacity="{}" stroke="{color}" stroke-dasharray="{} {}"><title>{label}</title></rect>"#,
+                cfg.region_radius, cfg.region_fill_opacity, cfg.region_dash[0], cfg.region_dash[1]
             )?;
         }
     }
@@ -207,45 +290,72 @@ fn routes(
     drawing: &Svg<'_>,
     visible: impl Fn(Rect) -> Rect,
     background: &str,
-    colors: &mut BTreeSet<String>,
+    markers: &mut BTreeSet<String>,
 ) -> fmt::Result {
     let layout = drawing.layout;
     let contact = |id: usize, p: Point| {
-        let b = visible(layout.nodes[id].bounds);
-        Point {
+        let node = match layout.endpoint(id) {
+            Endpoint::Group(group) => return (p, Label(drawing.groups[group])),
+            Endpoint::Region(set) => {
+                let name = drawing.regions.get(set).map_or("", |r| r.name.as_str());
+                return (p, Label(name));
+            }
+            Endpoint::Node(node) => node,
+        };
+        let b = visible(layout.nodes[node].bounds);
+        let point = Point {
             x: p.x.clamp(b.x, b.right()),
             y: p.y.clamp(b.y, b.bottom()),
-        }
+        };
+        (point, Label(drawing.nodes[node]))
     };
     let mut jumps = layout.jumps.iter().peekable();
     let mut corners = layout.rounded_corners_with_bounds(&visible).peekable();
     let mut arcs = String::new();
     let mut overlays = String::new();
+    let cfg = &drawing.styles.render;
+    let size = layout.options.arrow_size;
+    let half = size / 2.;
+    // A canvas can contain layers with different arrow sizes and stroke colors.
+    let marker = |color: &str| {
+        let hex = color.trim_start_matches('#');
+        if size == topolayout::LayoutOptions::default().arrow_size {
+            format!("arrow-{hex}")
+        } else {
+            format!("arrow-{hex}-{size}")
+        }
+    };
     for edge in &layout.edges {
-        if let Some(color) = drawing
+        let color = drawing
             .styles
             .edges
             .get(&edge.id)
             .and_then(|s| s.stroke.as_deref())
-            && !colors.contains(color)
-        {
-            colors.insert(color.to_owned());
+            .unwrap_or(&cfg.edge_color);
+        let id = marker(color);
+        if !markers.contains(&id) {
             writeln!(
                 out,
-                r#"<defs><marker id="arrow-{}" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="{color}"/></marker></defs>"#,
-                &color[1..]
+                r#"<defs><marker id="{id}" markerWidth="{size}" markerHeight="{size}" refX="{size}" refY="{half}" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L{size} {half}L0 {size}Z" fill="{color}"/></marker></defs>"#
             )?;
+            markers.insert(id);
         }
     }
-    out.push_str(
-        r##"<g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">"##,
+    write!(
+        out,
+        r#"<g fill="none" stroke="{}" stroke-width="{}" stroke-linejoin="round">"#,
+        cfg.edge_color, cfg.edge_width
+    )?;
+    let dashed = format!(
+        r#" stroke-dasharray="{} {}""#,
+        cfg.edge_dash[0], cfg.edge_dash[1]
     );
     for edge in &layout.edges {
         let default = Style::default();
         let style = drawing.styles.edges.get(&edge.id).unwrap_or(&default);
         let start = edge.points[0];
         let arc_start = arcs.len();
-        let a = contact(edge.source, start);
+        let (a, source) = contact(edge.source, start);
         write!(out, "\n<path d=\"M{},{}", a.x, a.y)?;
         if a != start {
             write!(out, " L{},{}", start.x, start.y)?;
@@ -272,33 +382,34 @@ fn routes(
             }
         }
         let end = edge.points[edge.points.len() - 1];
-        let b = contact(edge.target, end);
+        let (b, target) = contact(edge.target, end);
         if b != end {
             write!(out, " L{},{}", b.x, b.y)?;
         }
-        let source = Label(drawing.nodes[edge.source]);
-        let target = Label(drawing.nodes[edge.target]);
         out.push('"');
-        let mut marker = "arrow".to_owned();
+        let ink = style.stroke.as_deref().unwrap_or(&cfg.edge_color);
+        let marker = marker(ink);
         if let Some(color) = &style.stroke {
             write!(out, r#" stroke="{color}""#)?;
-            write!(marker, "-{}", &color[1..])?;
         }
         if let Some(width) = style.stroke_width {
             write!(out, r#" stroke-width="{width}""#)?;
         }
+        let dash = if style.dashed { dashed.as_str() } else { "" };
+        out.push_str(dash);
         write!(
             out,
             r#" marker-end="url(#{marker})"><title>{source} → {target}</title></path>"#
         )?;
-        if arcs.len() > arc_start && (style.stroke.is_some() || style.stroke_width.is_some()) {
+        if arcs.len() > arc_start
+            && (style.stroke.is_some() || style.stroke_width.is_some() || style.dashed)
+        {
             let path = &arcs[arc_start..];
-            let ink = style.stroke.as_deref().unwrap_or("#325877");
-            let width = style.stroke_width.unwrap_or(1.8);
+            let width = style.stroke_width.unwrap_or(cfg.edge_width);
             writeln!(
                 overlays,
-                r#"<path d="{path}" stroke="{background}" stroke-width="{}"/><path d="{path}" stroke="{ink}" stroke-width="{width}"/>"#,
-                width + 4.
+                r#"<path d="{path}" stroke="{background}" stroke-width="{}"/><path d="{path}" stroke="{ink}" stroke-width="{width}"{dash}/>"#,
+                width + 2. * cfg.jump_halo
             )?;
             arcs.truncate(arc_start);
         }
@@ -308,8 +419,9 @@ fn routes(
         write!(
             out,
             r#"
-<path d="{arcs}" stroke="{background}" stroke-width="6"/>
-<path d="{arcs}"/>"#
+<path d="{arcs}" stroke="{background}" stroke-width="{}"/>
+<path d="{arcs}"/>"#,
+            cfg.edge_width + 2. * cfg.jump_halo
         )?;
     }
     out.push_str(&overlays);

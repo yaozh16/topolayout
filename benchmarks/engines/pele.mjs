@@ -33,9 +33,13 @@ function run(flat, compound, input, repeat) {
     tracks: true,
   };
   const ids = new Map([...nodes, ...groups].map((v, i) => [v.id, i]));
-  const items = nodes.map(({width, height, parent}, seq) => nested
-    ? {...compound.cnode(width, height, ids.get(parent)), seq, span: width - 24}
-    : {...flat.lnode(width, height), span: width - 24});
+  const items = nodes.map((node, seq) => {
+    const width = node.width ?? input.node_defaults?.width ?? 96;
+    const height = node.height ?? input.node_defaults?.height ?? 40;
+    return nested
+      ? {...compound.cnode(width, height, ids.get(node.parent)), seq, span: width - 24}
+      : {...flat.lnode(width, height), span: width - 24};
+  });
   for (const group of groups) {
     const pad = spacing.edgeSep;
     items.push({...compound.cnode(0, 0, ids.get(group.parent)), isGroup: true,

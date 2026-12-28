@@ -9,7 +9,7 @@ pub(super) struct Boundary {
     lanes: BTreeMap<EdgeId, usize>,
     // Independent orthogonal routes need space for separate contacts and bends.
     pub(super) port_spacing: Option<f64>,
-    traffic: Vec<(NodeId, bool)>,
+    pub(super) traffic: Vec<(NodeId, bool)>,
 }
 
 impl Boundary {
@@ -19,9 +19,9 @@ impl Boundary {
         self.lanes.entry(id).or_insert(next);
     }
     // Direct exits need no turning space along the border.
-    pub(super) fn padding(&self, spacing: f64, direct: usize) -> f64 {
+    pub(super) fn padding(&self, opt: &LayoutOptions, direct: usize) -> f64 {
         let turns = self.lanes.len() - direct;
-        spacing * (1. + turns.min(8) as f64 * 0.5)
+        opt.edge_spacing * (1. + turns.min(opt.group_lane_limit) as f64 * opt.group_lane_padding)
     }
     // Straight peer routes use their own contacts and need no boundary slots.
     pub(super) fn remove_direct(&mut self, routes: &BTreeMap<EdgeId, peers::Route>) {
@@ -135,19 +135,14 @@ impl Boundary {
         {
             return Some(vec![entry, a, b, exit]);
         }
-        // Independent detours need distinct tracks around the same obstacle.
-        // Preserve a perpendicular approach to the card at the end of the path.
-        if let Some(spacing) = self.port_spacing {
-            let d = (pad * 0.75).min(2. * spacing) * port.offset;
-            let padded: Vec<_> = boxes
-                .iter()
-                .map(|b| Rect {
-                    x: b.x - d,
-                    y: b.y - d,
-                    width: b.width + 2. * d,
-                    height: b.height + 2. * d,
-                })
-                .collect();
+        // Leave room around obstacles even for shared runs. A narrow gap
+        // between adjacent children can require a smaller clearance.
+        let room = self
+            .port_spacing
+            .map_or(pad * 0.5, |spacing| (pad * 0.75).min(2. * spacing));
+        let gap = room * port.offset;
+        for d in [gap, gap.min(pad * 0.25) / 2.] {
+            let padded: Vec<_> = boxes.iter().map(|b| b.expanded(d)).collect();
             // Start inside the frame so a turn cannot follow its border.
             let start = lead(entry, port.side, -(pad - d) * 0.5);
             // Leave the end just outside the inflated box, even after rounding.
@@ -185,7 +180,7 @@ impl Trunks {
     }
     pub(super) fn assign(&mut self, g: &Graph, id: usize, a: usize, b: usize) -> usize {
         let (src, dst) = g.edges[id];
-        if (a, b) == (src, dst)
+        if (a, b) == g.endpoints(id)
             || self.counts.get(&(src, dst)) != Some(&1)
             || g.ports.contains_key(&id)
         {

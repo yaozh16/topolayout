@@ -1,7 +1,8 @@
 //! Deterministic layered layouts for directed multigraphs.
 //!
-//! Give each node its measured width and height. Use the returned insertion
-//! indices to associate application data with the geometry.
+//! Use [Graph::add_default_node] for a 96 × 40 rectangle or [Graph::add_node]
+//! for measured dimensions. Use the returned insertion indices to associate
+//! application data with the geometry.
 //!
 //! ```
 //! use topolayout::{Graph, LayoutError};

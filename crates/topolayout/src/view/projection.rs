@@ -59,7 +59,7 @@ fn groups(
     for (id, &root) in roots.iter().enumerate() {
         map.group_map.push(match root {
             Some(k) => GroupTarget::Collapsed(proxies[k]),
-            None => GroupTarget::Visible(g.add_group(labels[id])?),
+            None => GroupTarget::Visible(g.insert_group(labels[id].into(), src.groups.titles[id])?),
         });
     }
     for (id, parent) in src.groups.parents.iter().enumerate() {
@@ -148,9 +148,20 @@ fn edges(
         return Err(LayoutError::UnknownEdge(id));
     }
     let mut merged = HashMap::new();
+    let endpoint = |id: usize| {
+        if let Some(&node) = map.node_map.get(id) {
+            return node;
+        }
+        match map.group_map[!id] {
+            GroupTarget::Visible(group) => !group,
+            GroupTarget::Collapsed(node) => node,
+        }
+    };
     for (i, &(s, t)) in src.edges.iter().enumerate() {
-        let (a, b) = (map.node_map[s], map.node_map[t]);
-        let folded = |v: NodeId| map.nodes[v].len() > 1 || !map.collapsed_groups[v].is_empty();
+        let (a, b) = (endpoint(s), endpoint(t));
+        let folded = |v: usize| {
+            v < map.nodes.len() && (map.nodes[v].len() > 1 || !map.collapsed_groups[v].is_empty())
+        };
         if a == b && folded(a) {
             map.edge_map.push(EdgeTarget::Internal(a));
             map.internal_edges[a].push(i);
@@ -161,6 +172,7 @@ fn edges(
         let key = (
             a,
             b,
+            spec.contacts.get(&i),
             spec.classes.get(&i),
             label.map(|l| (&l.text, l.size.width.to_bits(), l.size.height.to_bits())),
             ports.map(|p| p.map(|c| (c.side as usize, c.offset.to_bits()))),
@@ -172,7 +184,7 @@ fn edges(
             g.edges.len()
         };
         if id == g.edges.len() {
-            g.add_edge_by_id(a, b)?;
+            g.push_edge(a, b);
             if let Some(label) = label {
                 g.set_edge_label(id, label.clone())?;
             }

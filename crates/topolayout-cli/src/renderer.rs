@@ -1,39 +1,10 @@
-//! Render visible graph geometry as standalone SVG or rasterize the same SVG to PNG.
-pub(super) mod c4;
-mod icons;
-mod text;
-use resvg::{tiny_skia, usvg};
+//! Apply CLI presentation rules to a layout and draw its SVG.
 use serde::Deserialize;
 use std::collections::HashMap;
-use topolayout::{EdgeTarget, NodeId, Rect};
 use topolayout_json::Drawing;
-use topolayout_render::{Icon, IconPosition, Label, Style, Styles, Svg, labels};
-
-const MAX_PNG_SIDE: f32 = 8192.0;
-
-pub(super) fn png(svg: &[u8]) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
-    let fonts = usvg::FontdbResolver::system();
-    let resolvers = usvg::Resolvers {
-        font: &fonts,
-        ..Default::default()
-    };
-    let tree = usvg::Tree::from_data(svg, &usvg::Options::default(), &resolvers)?;
-
-    // Fit large diagrams into a bounded raster without changing their aspect ratio.
-    let size = tree.size();
-    let scale = (MAX_PNG_SIDE / size.width().max(size.height())).min(1.0);
-    let mut pixmap = tiny_skia::Pixmap::new(
-        (size.width() * scale).ceil() as u32,
-        (size.height() * scale).ceil() as u32,
-    )
-    .ok_or("cannot allocate the PNG canvas")?;
-    resvg::render(
-        &tree,
-        tiny_skia::Transform::from_scale(scale, scale),
-        &mut pixmap.as_mut(),
-    );
-    Ok(pixmap.encode_png()?)
-}
+use topolayout_render::{
+    Icon, IconPosition, MembershipLabelConfig, RenderConfig, Style, Styles, Svg, paint,
+};
 
 // The geometry adapter ignores style. Decode just this field for image exports.
 #[derive(Deserialize)]
@@ -53,6 +24,104 @@ where
         .map_err(serde::de::Error::custom)
 }
 
+// Keep partial overrides separate from the renderer's defaults. Multiple
+// style rules can configure different parts of the same diagram.
+macro_rules! render_rule {
+    (fields { $($field:ident: $ty:ty,)* } colors { $($color:ident),* }) => {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct RenderRule {
+            $($field: Option<$ty>,)*
+            $($color: Option<String>,)*
+            palette: Option<[String; 4]>,
+        }
+
+        impl RenderRule {
+            fn apply(&self, config: &mut RenderConfig) {
+                $(if let Some(value) = &self.$field {
+                    config.$field.clone_from(value);
+                })*
+                $(if let Some(color) = self.$color.as_deref().and_then(paint) {
+                    config.$color = color;
+                })*
+                if let Some(colors) = &self.palette {
+                    for (target, value) in config.palette.iter_mut().zip(colors) {
+                        if let Some(color) = paint(value) {
+                            *target = color;
+                        }
+                    }
+                }
+            }
+        }
+    };
+}
+
+render_rule! {
+    fields {
+        margin: f64,
+        min_width: f64,
+        min_height: f64,
+        font_family: String,
+        node_radius: f64,
+        node_stroke_width: f64,
+        node_fill_opacity: f64,
+        node_font_weight: u16,
+        group_radius: f64,
+        group_stroke_width: f64,
+        group_stroke_opacity: f64,
+        group_fill_opacity: f64,
+        group_font_weight: u16,
+        edge_width: f64,
+        edge_dash: [f64; 2],
+        edge_label_radius: f64,
+        edge_label_font_weight: u16,
+        jump_halo: f64,
+        leader_dash: [f64; 2],
+        leader_radius: f64,
+        icon_size: f64,
+        icon_gap: f64,
+        icon_stroke_width: f64,
+        icon_cross_ratio: f64,
+        icon_width_ratio: f64,
+        icon_height_ratio: f64,
+        member_spacing: f64,
+        member_rank_spacing: f64,
+        member_header_ratio: f64,
+        member_header_max: f64,
+        member_width_ratio: f64,
+        member_height_ratio: f64,
+        region_radius: f64,
+        region_fill_opacity: f64,
+        region_dash: [f64; 2],
+    }
+    colors { node_color, node_background, edge_color, edge_label_color, leader_color }
+}
+
+// Partial rules inherit the renderer defaults and any earlier overrides.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MembershipLabelRule {
+    font_size: Option<f64>,
+    margin_x: Option<f64>,
+    gap: Option<f64>,
+    padding_x: Option<f64>,
+    ascent_em: Option<f64>,
+    descent_em: Option<f64>,
+    width_factor: Option<f64>,
+}
+
+impl MembershipLabelRule {
+    fn apply(&self, config: &mut MembershipLabelConfig) {
+        config.font_size = self.font_size.unwrap_or(config.font_size);
+        config.margin_x = self.margin_x.unwrap_or(config.margin_x);
+        config.gap = self.gap.unwrap_or(config.gap);
+        config.padding_x = self.padding_x.unwrap_or(config.padding_x);
+        config.ascent_em = self.ascent_em.unwrap_or(config.ascent_em);
+        config.descent_em = self.descent_em.unwrap_or(config.descent_em);
+        config.width_factor = self.width_factor.unwrap_or(config.width_factor);
+    }
+}
+
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Rule {
@@ -60,6 +129,8 @@ struct Rule {
     groups: Vec<String>,
     edges: Vec<usize>,
     background: Option<String>,
+    render: Option<Box<RenderRule>>,
+    membership_label: Option<MembershipLabelRule>,
     #[serde(deserialize_with = "parse_name")]
     icon: Option<Icon>,
     #[serde(deserialize_with = "parse_name")]
@@ -67,6 +138,7 @@ struct Rule {
     fill: Option<String>,
     stroke: Option<String>,
     stroke_width: Option<f64>,
+    dashed: Option<bool>,
     color: Option<String>,
 }
 
@@ -88,6 +160,9 @@ impl Rule {
         if let Some(width) = self.stroke_width {
             target.stroke_width(width);
         }
+        if let Some(dashed) = self.dashed {
+            target.dashed(dashed);
+        }
         if let Some(color) = &self.color {
             target.color(color);
         }
@@ -97,14 +172,38 @@ impl Rule {
 fn styles(
     data: &[u8],
     drawing: &Drawing<'_>,
-    proxies: &[NodeId],
+    proxies: &[usize],
 ) -> Result<(Styles, Styles), Box<dyn std::error::Error>> {
     let mut styles = Styles::default();
     let mut members = Styles::default();
+    let geometry = drawing.geometry();
+    for group in &geometry.groups {
+        if let Some(layout) = drawing.group_layout(group.id) {
+            styles.group(group.id).text_layout(layout.clone());
+        }
+    }
+    for node in &geometry.nodes {
+        if let Some(layout) = drawing.node_layout(node.id) {
+            styles.node(node.id).text_layout(layout.clone());
+        }
+    }
+    for edge in &geometry.edges {
+        if let Some(layout) = drawing.edge_layout(edge.id) {
+            styles.edge(edge.id).text_layout(layout.clone());
+        }
+    }
+    if let Some(view) = drawing.view() {
+        for &proxy in proxies {
+            for &id in &view.origins.nodes[proxy] {
+                if let Some(layout) = drawing.original_node_layout(id) {
+                    members.node(id).text_layout(layout.clone());
+                }
+            }
+        }
+    }
     let Some(rules) = serde_json::from_slice::<Presentation>(data)?.style else {
         return Ok((styles, members));
     };
-    let geometry = drawing.geometry();
     let nodes: HashMap<_, _> = geometry
         .nodes
         .iter()
@@ -125,6 +224,12 @@ fn styles(
         }
     }
     for rule in rules {
+        if let Some(render) = &rule.render {
+            render.apply(&mut styles.render);
+        }
+        if let Some(label) = &rule.membership_label {
+            label.apply(&mut styles.membership_label);
+        }
         if let Some(color) = &rule.background {
             styles.background(color);
         }
@@ -142,14 +247,9 @@ fn styles(
         }
         // Project input edge indices onto the visible paths, including merged edges.
         for &id in &rule.edges {
-            let visible = match drawing.view() {
-                None => id,
-                Some(view) => match view.origins.edge_map.get(id) {
-                    Some(EdgeTarget::Visible(id)) => *id,
-                    _ => continue,
-                },
-            };
-            rule.apply(styles.edge(visible));
+            if let Some(visible) = drawing.visible_edge(id) {
+                rule.apply(styles.edge(visible));
+            }
         }
     }
     Ok((styles, members))
@@ -181,13 +281,4 @@ pub(super) fn svg(
         }
     }
     Ok(svg.to_string().into_bytes())
-}
-
-// C4 supplies its own node frames and captions.
-fn routes(
-    out: &mut String,
-    drawing: &Drawing<'_>,
-    visible: impl Fn(Rect) -> Rect,
-) -> std::fmt::Result {
-    scene(drawing, &Styles::default()).routes(out, visible)
 }

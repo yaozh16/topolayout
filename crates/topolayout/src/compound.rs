@@ -1,7 +1,9 @@
 //! Collapse child groups to measured rectangles, then expand in canvas coordinates.
 mod boundary;
+mod channels;
 mod direct;
 mod peers;
+mod terminals;
 use crate::{
     routing::{path::connect, simplify},
     *,
@@ -18,6 +20,35 @@ struct Scope {
     boundary: Boundary,
     direct: std::collections::BTreeMap<EdgeId, peers::Route>,
     padding: f64,
+    title: Size,
+}
+
+impl Scope {
+    // Boundary lanes and the title can share the top inset. Keep the other
+    // three sides at their routing padding even when the title is tall.
+    fn frame(&self, padding: f64) -> Rect {
+        Rect {
+            width: (self.drawing.width + 2. * padding).max(self.title.width),
+            height: self.drawing.height + padding.max(self.title.height) + padding,
+            ..Rect::default()
+        }
+    }
+
+    fn content_offset(&self, width: f64, padding: f64, custom: bool) -> Point {
+        let pinned = self
+            .graph
+            .rules
+            .iter()
+            .any(|r| matches!(r.kind, Constraint::Pin(_)));
+        Point {
+            x: if custom || pinned {
+                padding
+            } else {
+                padding.max((width - self.drawing.width) / 2.)
+            },
+            y: padding.max(self.title.height),
+        }
+    }
 }
 
 struct Tree {
@@ -30,6 +61,19 @@ struct Tree {
     order: Vec<usize>,
     scopes: Vec<Scope>,
 }
+impl Graph {
+    // Once the node count is fixed, groups follow leaves in the tree and output.
+    fn item_index(&self, id: usize) -> usize {
+        let n = self.sizes.len();
+        if id < n { id } else { n + !id }
+    }
+
+    fn endpoints(&self, id: EdgeId) -> (usize, usize) {
+        let (a, b) = self.edges[id];
+        (self.item_index(a), self.item_index(b))
+    }
+}
+
 impl Tree {
     fn new(g: &Graph, opt: &LayoutOptions) -> Result<Self, LayoutError> {
         let n = g.sizes.len();
@@ -86,7 +130,9 @@ impl Tree {
             g,
             opt.bundling == Bundling::Auto && opt.routing == Routing::Orthogonal,
         );
-        for (id, &(mut a, mut b)) in g.edges.iter().enumerate() {
+        for id in 0..g.edges.len() {
+            let (source, target) = g.endpoints(id);
+            let (mut a, mut b) = (source, target);
             while tree.depth[a] > tree.depth[b] {
                 a = tree.parent[a]
             }
@@ -98,7 +144,7 @@ impl Tree {
                 b = tree.parent[b]
             }
             let leader = trunks.assign(g, id, a, b);
-            for (mut v, end, incoming) in [(g.edges[id].0, a, false), (g.edges[id].1, b, true)] {
+            for (mut v, end, incoming) in [(source, a, false), (target, b, true)] {
                 while v != end {
                     let child = tree.local[v];
                     v = tree.parent[v];
@@ -113,10 +159,7 @@ impl Tree {
                 continue;
             }
             if let Some(&[from, to]) = g.ports.get(&id) {
-                let pair = [
-                    from.filter(|_| a == g.edges[id].0),
-                    to.filter(|_| b == g.edges[id].1),
-                ];
+                let pair = [from.filter(|_| a == source), to.filter(|_| b == target)];
                 if pair != [None, None] {
                     s.graph.ports.insert(s.links.len(), pair);
                 }
@@ -128,11 +171,7 @@ impl Tree {
             s.graph.edges.push((tree.local[a], tree.local[b]));
         }
         for r in &g.rules {
-            let ids: Vec<_> = r
-                .items
-                .iter()
-                .map(|&i| if i < n { i } else { n + !i })
-                .collect();
+            let ids: Vec<_> = r.items.iter().map(|&i| g.item_index(i)).collect();
             let p = tree.parent[ids[0]];
             if ids.iter().any(|&i| tree.parent[i] != p) {
                 return Err(LayoutError::ConstraintConflict);
@@ -158,10 +197,11 @@ impl Tree {
         for &p in self.order.iter().rev() {
             let s = &mut self.scopes[p - self.n];
             if p != self.root {
+                s.title = g.groups.titles[p - self.n];
                 if opt.bundling == Bundling::Off && opt.routing == Routing::Orthogonal {
                     s.boundary.port_spacing = Some(opt.port_spacing);
                 }
-                s.padding = s.boundary.padding(opt.edge_spacing, 0);
+                s.padding = s.boundary.padding(opt, 0);
             }
             for &item in &s.items {
                 let b = self.bounds[item];
@@ -173,7 +213,11 @@ impl Tree {
             layout::equalize_groups(&mut s.graph);
             let s = &self.scopes[p - self.n];
             let mut plan = peers::Plan::default();
-            let drawing = layout::solve_with(&s.graph, opt, custom, |component, out| {
+            let mut local = *opt;
+            if auto {
+                local.direction = self.terminal_direction(p, opt.direction);
+            }
+            let drawing = layout::solve_with(&s.graph, &local, custom, |component, out| {
                 auto && plan.place(self, s, g, opt, component, out)
             })
             .map_err(|e| match e {
@@ -202,27 +246,17 @@ impl Tree {
                 && s.graph.ports.is_empty()
                 && s.direct.is_empty()
             {
-                s.orient(opt.direction);
+                if auto && p != self.root {
+                    s.pack_members(&local);
+                }
+                s.orient(local.direction);
             }
-            self.bounds[p].width = s.drawing.width + 2. * s.padding;
-            self.bounds[p].height = s.drawing.height + 2. * s.padding;
+            self.bounds[p] = s.frame(s.padding);
         }
         for &p in &self.order {
             let s = &mut self.scopes[p - self.n];
-            let (mut dx, dy) = (self.bounds[p].x + s.padding, self.bounds[p].y + s.padding);
-            // Center an automatically placed drawing in a widened frame.
-            // Pinned and custom positions are relative to the original content origin.
-            let extra = self.bounds[p].width - (s.drawing.width + 2. * s.padding);
-            if extra > 0.
-                && custom.is_none()
-                && !s
-                    .graph
-                    .rules
-                    .iter()
-                    .any(|r| matches!(r.kind, Constraint::Pin(_)))
-            {
-                dx += extra / 2.;
-            }
+            let origin = s.content_offset(self.bounds[p].width, s.padding, custom.is_some());
+            let (dx, dy) = (self.bounds[p].x + origin.x, self.bounds[p].y + origin.y);
             for (&item, node) in s.items.iter().zip(&s.drawing.nodes) {
                 self.bounds[item] = node.bounds;
                 self.bounds[item].x += dx;
@@ -316,6 +350,7 @@ pub(crate) fn solve(
     let mut t = Tree::new(g, opt)?;
     t.place(g, opt, custom)?;
     let mut out = LayoutResult {
+        options: *opt,
         jumps: vec![],
         nodes: t.bounds[..t.n]
             .iter()
@@ -333,8 +368,8 @@ pub(crate) fn solve(
             .enumerate()
             .map(|(id, &(source, target))| EdgeLayout {
                 id,
-                source,
-                target,
+                source: g.item_index(source),
+                target: g.item_index(target),
                 points: vec![],
                 label: None,
             })
@@ -380,6 +415,7 @@ pub(crate) fn solve(
     }
     if opt.routing == Routing::Orthogonal {
         t.straighten(g, opt, &mut out.edges);
+        t.route_channels(g, opt, &mut out.edges);
     }
     Ok(out)
 }

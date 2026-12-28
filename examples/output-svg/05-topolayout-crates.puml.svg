@@ -1,20 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1227" height="1000" viewBox="0 0 1227 1000" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" width="1063" height="1000" viewBox="0 0 1063 1000" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
 <title>Topolayout crate dependencies</title>
 <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="9" refY="4.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#325877"/></marker></defs>
 <rect width="100%" height="100%" fill="white"/>
-<text x="613.5" y="52" font-size="23" font-weight="bold" fill="#132d4a">Topolayout crate dependencies</text>
-<g transform="translate(36.25 92)">
-<rect x="0" y="0" width="1154.5" height="876" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
+<text x="531.5" y="52" font-size="23" font-weight="bold" fill="#132d4a">Topolayout crate dependencies</text>
+<g transform="translate(36.1875 92)">
+<rect x="0" y="0" width="990.625" height="876" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
 <text x="12" y="20" text-anchor="start" font-size="14" font-weight="bold" fill="#38516d">Topolayout · Cargo workspace</text>
 <g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
-<path d="M516.5,190 L516.5,204 L516.5,253 A8 8 0 0 0 524.5,261 L899.5,261 A8 8 0 0 1 907.5,269 L907.5,354 L907.5,368" marker-end="url(#arrow)"><title>cli → json</title></path>
-<path d="M460.5,190 L460.5,204 L460.5,253 A8 8 0 0 1 452.5,261 L181.5,261 A8 8 0 0 0 173.5,269 L173.5,363.5 L173.5,377.5" marker-end="url(#arrow)"><title>cli → render</title></path>
-<path d="M935.5,190 L935.5,204 L935.5,354 L935.5,368" marker-end="url(#arrow)"><title>ffi → json</title></path>
-<path d="M921.5,508 L921.5,522 L921.5,589 A8 8 0 0 1 913.5,597 L571.3754941752707,597 A8 8 0 0 0 563.3754941752707,605 L563.3754941752707,672 L563.3754941752707,686" marker-end="url(#arrow)"><title>json → core</title></path>
-<path d="M488.5,190 L488.5,204 L488.5,289 A8 8 0 0 0 496.5,297 L527.3754941752707,297 A8 8 0 0 1 535.3754941752707,305 L535.3754941752707,672 L535.3754941752707,686" marker-end="url(#arrow)"><title>cli → core</title></path>
-<path d="M173.5,498.5 L173.5,512.5 L173.5,589 A8 8 0 0 0 181.5,597 L499.37549417527066,597 A8 8 0 0 1 507.37549417527066,605 L507.37549417527066,672 L507.37549417527066,686" marker-end="url(#arrow)"><title>render → core</title></path>
+<path d="M338.625,190 L338.625,204 L338.625,271 A8 8 0 0 0 346.625,279 L675.5,279 A8 8 0 0 1 683.5,287 L683.5,354 L683.5,368" marker-end="url(#arrow)"><title>cli → json</title></path>
+<path d="M310.625,190 L310.625,204 L310.625,271 A8 8 0 0 1 302.625,279 L199,279 A8 8 0 0 0 191,287 L191,363.5 L191,377.5" marker-end="url(#arrow)"><title>cli → render</title></path>
+<path d="M817.125,190 L817.125,204 L817.125,271 A8 8 0 0 1 809.125,279 L719.5,279 A8 8 0 0 0 711.5,287 L711.5,354 L711.5,368" marker-end="url(#arrow)"><title>ffi → json</title></path>
+<path d="M697.5,508 L697.5,522 L697.5,589 A8 8 0 0 1 689.5,597 L466.25,597 A8 8 0 0 0 458.25,605 L458.25,672 L458.25,686" marker-end="url(#arrow)"><title>json → core</title></path>
+<path d="M191,498.5 L191,512.5 L191,589 A8 8 0 0 0 199,597 L422.25,597 A8 8 0 0 1 430.25,605 L430.25,672 L430.25,686" marker-end="url(#arrow)"><title>render → core</title></path>
 </g>
-<g transform="translate(367.5 50)" color="#08675e">
+<g transform="translate(203.625 50)" color="#08675e">
 <rect width="242" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
 <text x="121" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-cli</text>
 <text x="121" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Command line</text>
@@ -22,7 +21,7 @@
 <text x="121" y="101" font-size="14" font-weight="normal" fill="#35495e">JSON or C4-PlantUML and</text>
 <text x="121" y="120" font-size="14" font-weight="normal" fill="#35495e">writes JSON, SVG or PNG</text>
 </g>
-<g transform="translate(857.5 50)" color="#08675e">
+<g transform="translate(693.625 50)" color="#08675e">
 <rect width="247" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
 <text x="123.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-ffi</text>
 <text x="123.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · C ABI</text>
@@ -30,41 +29,44 @@
 <text x="123.5" y="101" font-size="14" font-weight="normal" fill="#35495e">topolayout_compute()</text>
 <text x="123.5" y="120" font-size="14" font-weight="normal" fill="#35495e">topolayout_free()</text>
 </g>
-<g transform="translate(801 368)" color="#08675e">
-<rect width="241" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="120.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-json</text>
-<text x="120.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · JSON v1</text>
-<text x="120.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Decodes graphs and layout</text>
-<text x="120.5" y="101" font-size="14" font-weight="normal" fill="#35495e">options from JSON and</text>
-<text x="120.5" y="120" font-size="14" font-weight="normal" fill="#35495e">encodes the results</text>
+<g transform="translate(580 368)" color="#08675e">
+<rect width="235" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="117.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-json</text>
+<text x="117.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · JSON v1</text>
+<text x="117.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Converts JSON into SDK</text>
+<text x="117.5" y="101" font-size="14" font-weight="normal" fill="#35495e">inputs and encodes layout</text>
+<text x="117.5" y="120" font-size="14" font-weight="normal" fill="#35495e">results</text>
 </g>
 <g transform="translate(50 377.5)" color="#08675e">
-<rect width="247" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="123.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-render</text>
-<text x="123.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · SVG renderer</text>
-<text x="123.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Draws styled diagrams and</text>
-<text x="123.5" y="101" font-size="14" font-weight="normal" fill="#35495e">built-in icons in Rust</text>
+<rect width="282" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="141" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-render</text>
+<text x="141" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · SVG and PNG</text>
+<text x="141" y="82" font-size="14" font-weight="normal" fill="#35495e">Draws a LayoutResult with</text>
+<text x="141" y="101" font-size="14" font-weight="normal" fill="#35495e">styles or C4 cards and captions</text>
 </g>
-<g transform="translate(392.37549417527066 686)" color="#08675e">
-<rect width="286" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="143" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout</text>
-<text x="143" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Rust SDK</text>
-<text x="143" y="82" font-size="14" font-weight="normal" fill="#35495e">Places nodes and groups, routes</text>
-<text x="143" y="101" font-size="14" font-weight="normal" fill="#35495e">edges, marks crossings and</text>
-<text x="143" y="120" font-size="14" font-weight="normal" fill="#35495e">positions edge labels</text>
+<g transform="translate(325.75 686)" color="#08675e">
+<rect width="237" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="118.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout</text>
+<text x="118.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Rust SDK</text>
+<text x="118.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Measures text, places</text>
+<text x="118.5" y="101" font-size="14" font-weight="normal" fill="#35495e">nodes and groups, routes</text>
+<text x="118.5" y="120" font-size="14" font-weight="normal" fill="#35495e">edges and positions labels</text>
 </g>
-<text x="732.578947368421" y="227" font-size="14" font-weight="normal" fill="#243851">Requests geometry</text>
-<text x="732.578947368421" y="247" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::layout()</text>
-<text x="297.8666666666667" y="227" font-size="14" font-weight="normal" fill="#243851">Draws SVG</text>
-<text x="297.8666666666667" y="247" font-size="12" font-weight="normal" fill="#526983">Svg::new()</text>
-<text x="1003.5" y="274.5" font-size="14" font-weight="normal" fill="#243851">Submits JSON</text>
-<text x="1003.5" y="294.5" font-size="12" font-weight="normal" fill="#526983">compute()</text>
-<text x="742.4377470876353" y="546" font-size="14" font-weight="normal" fill="#243851">Lays out a graph or view</text>
-<text x="742.4377470876353" y="566" font-size="12" font-weight="normal" fill="#526983">Graph::layout_with()</text>
-<text x="742.4377470876353" y="583" font-size="12" font-weight="normal" fill="#526983">Graph::layout_view()</text>
-<text x="604.3754941752707" y="401.0526315789474" font-size="14" font-weight="normal" fill="#243851">Measures text</text>
-<text x="604.3754941752707" y="421.0526315789474" font-size="12" font-weight="normal" fill="#526983">text_width()</text>
-<text x="340.43774708763533" y="563" font-size="14" font-weight="normal" fill="#243851">Lays out a diagram</text>
-<text x="340.43774708763533" y="583" font-size="12" font-weight="normal" fill="#526983">Graph::layout_with()</text>
+<text x="450.2022058823529" y="304" font-size="14" font-weight="normal" fill="#243851">Lays out JSON and</text>
+<text x="450.2022058823529" y="323" font-size="14" font-weight="normal" fill="#243851">converted C4 input</text>
+<text x="450.2022058823529" y="343" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::layout()</text>
+<text x="450.2022058823529" y="360" font-size="12" font-weight="normal" fill="#526983">Drawing::to_json()</text>
+<text x="201.625" y="228.5" font-size="14" font-weight="normal" fill="#243851">Exports images</text>
+<text x="201.625" y="248.5" font-size="12" font-weight="normal" fill="#526983">Svg::new() / Artwork::svg()</text>
+<text x="201.625" y="265.5" font-size="12" font-weight="normal" fill="#526983">svg_to_png()</text>
+<text x="743.1875" y="245" font-size="14" font-weight="normal" fill="#243851">Submits JSON</text>
+<text x="743.1875" y="265" font-size="12" font-weight="normal" fill="#526983">compute()</text>
+<text x="577.875" y="546" font-size="14" font-weight="normal" fill="#243851">Lays out a graph or view</text>
+<text x="577.875" y="566" font-size="12" font-weight="normal" fill="#526983">Graph::layout_with()</text>
+<text x="577.875" y="583" font-size="12" font-weight="normal" fill="#526983">Graph::layout_view()</text>
+<text x="201.875" y="622" font-size="14" font-weight="normal" fill="#243851">Measures text and lays</text>
+<text x="201.875" y="641" font-size="14" font-weight="normal" fill="#243851">out Rust diagrams</text>
+<text x="201.875" y="661" font-size="12" font-weight="normal" fill="#526983">TextLayout::measure()</text>
+<text x="201.875" y="678" font-size="12" font-weight="normal" fill="#526983">Graph::layout_with()</text>
 </g>
 </svg>

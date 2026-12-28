@@ -4,14 +4,14 @@
     {"id": "NUMA 1"}
   ],
   "nodes": [
-    {"id": "CPU 0", "width": 96, "height": 40, "parent": "NUMA 0"},
-    {"id": "CPU 1", "width": 96, "height": 40, "parent": "NUMA 1"},
-    {"id": "NPU 0", "width": 96, "height": 40, "parent": "NUMA 0"},
-    {"id": "NPU 1", "width": 96, "height": 40, "parent": "NUMA 1"},
-    {"id": "MEM", "width": 96, "height": 40},
-    {"id": "Sock 0", "width": 96, "height": 40, "parent": "NUMA 0"},
-    {"id": "Sock 1", "width": 96, "height": 40, "parent": "NUMA 1"},
-    {"id": "Sink", "width": 96, "height": 40}
+    {"id": "CPU 0", "parent": "NUMA 0"},
+    {"id": "CPU 1", "parent": "NUMA 1"},
+    {"id": "NPU 0", "parent": "NUMA 0"},
+    {"id": "NPU 1", "parent": "NUMA 1"},
+    {"id": "MEM"},
+    {"id": "Sock 0", "parent": "NUMA 0"},
+    {"id": "Sock 1", "parent": "NUMA 1"},
+    {"id": "Sink"}
   ],
   "edges": [
     {"source": "CPU 0", "target": "NPU 0"},

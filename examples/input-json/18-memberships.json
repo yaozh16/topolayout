@@ -1,10 +1,10 @@
 {
   "groups":[{"id":"host"},{"id":"west","parent":"host"},{"id":"east","parent":"host"}],
   "nodes":[
-    {"id":"A","width":96,"height":40,"parent":"west"},
-    {"id":"B","width":96,"height":40,"parent":"west"},
-    {"id":"C","width":96,"height":40,"parent":"east"},
-    {"id":"memory","width":112,"height":40}
+    {"id":"A","parent":"west"},
+    {"id":"B","parent":"west"},
+    {"id":"C","parent":"east"},
+    {"id":"memory","width":112}
   ],
   "edges":[{"source":"A","target":"memory"},{"source":"B","target":"memory"},{"source":"C","target":"memory"}],
   "view":{

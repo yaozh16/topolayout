@@ -9,7 +9,7 @@ fn sideways(dir: Direction) -> bool {
     matches!(dir, Direction::LeftToRight | Direction::RightToLeft)
 }
 
-fn axes(mut b: Rect, transpose: bool) -> Rect {
+pub(super) fn axes(mut b: Rect, transpose: bool) -> Rect {
     if transpose {
         std::mem::swap(&mut b.x, &mut b.y);
         std::mem::swap(&mut b.width, &mut b.height);
@@ -104,6 +104,11 @@ impl Pair {
             }
             let (a, b) = s.graph.edges[i];
             let (u, v) = g.edges[id];
+            // Peer lanes join leaves through two frames. A frame endpoint
+            // already has its own contact in the parent scope.
+            if u >= t.n || v >= t.n {
+                return None;
+            }
             match (s.items[a] >= t.n, s.items[b] >= t.n) {
                 (true, true) => {
                     let side = usize::from(a == groups[1]);
@@ -222,13 +227,19 @@ struct Face<'a> {
 
 impl Face<'_> {
     fn child(&self, i: usize) -> Rect {
-        let mut r = axes(self.scope.drawing.nodes[i].bounds, self.swap);
-        r.x += self.padding;
-        r.y += self.padding;
+        let width = axes(self.frame, self.swap).width;
+        let origin = self.scope.content_offset(width, self.padding, false);
+        let mut r = self.scope.drawing.nodes[i].bounds;
         if self.mirror {
-            r.x = self.frame.width - r.right();
+            if self.swap {
+                r.y = self.scope.drawing.height - r.bottom();
+            } else {
+                r.x = self.scope.drawing.width - r.right();
+            }
         }
-        r
+        r.x += origin.x;
+        r.y += origin.y;
+        axes(r, self.swap)
     }
 
     // A straight exit must clear every other child, including nested frames.
@@ -281,14 +292,10 @@ impl Plan {
         let scopes = ids.map(|id| &t.scopes[id - t.n]);
         let padding = scopes
             .into_iter()
-            .map(|s| s.boundary.padding(opt.edge_spacing, direct))
+            .map(|s| s.boundary.padding(opt, direct))
             .fold(0., f64::max);
         let mut faces = scopes.map(|scope| {
-            let frame = Rect {
-                width: scope.drawing.width + 2. * padding,
-                height: scope.drawing.height + 2. * padding,
-                ..Rect::default()
-            };
+            let frame = scope.frame(padding);
             Face {
                 scope,
                 frame: axes(frame, swap),

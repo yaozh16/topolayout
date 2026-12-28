@@ -17,11 +17,13 @@ impl Candidate {
         let (a, b) = (tree.bounds[u], tree.bounds[v]);
         let sides = [facing(a, b), facing(b, a)];
         let vertical = matches!(sides[0], Side::Top | Side::Bottom);
-        let center = |side, bounds| Port { side, offset: 0.5 }.point(bounds);
-        let mut p = center(sides[0], a);
-        let mut q = center(sides[1], b);
-        let axis = |p: Point| if vertical { p.x } else { p.y };
-        if (axis(p) - axis(q)).abs() > 1e-6 {
+        // The facing sides can share a line even when their centers differ.
+        let (lo, hi) = if vertical {
+            (a.x.max(b.x), a.right().min(b.right()))
+        } else {
+            (a.y.max(b.y), a.bottom().min(b.bottom()))
+        };
+        if lo >= hi {
             return None;
         }
 
@@ -32,16 +34,22 @@ impl Candidate {
         {
             return None;
         }
+        let axis = |p: Point| if vertical { p.x } else { p.y };
+        let center = |side, bounds| Port { side, offset: 0.5 }.point(bounds);
+        let mut p = center(sides[0], a);
+        let mut q = center(sides[1], b);
         if from.is_some() {
             p = edge.points[0];
         }
         if to.is_some() {
             q = *edge.points.last()?;
         }
-        if from.is_some() && to.is_some() && axis(p) != axis(q) {
-            return None;
-        }
-        let line = if from.is_some() { axis(p) } else { axis(q) };
+        let line = match (from, to) {
+            (Some(_), Some(_)) if axis(p) != axis(q) => return None,
+            (Some(_), _) => axis(p),
+            (_, Some(_)) => axis(q),
+            _ => lo + (hi - lo) / 2.,
+        };
         if vertical {
             p.x = line;
             q.x = line;
@@ -80,12 +88,14 @@ impl Candidate {
                 if opt.bundling == Bundling::Auto && old == q {
                     return true;
                 }
-                let close = if a.x == b.x {
-                    p.y == q.y && (p.x - q.x).abs() < opt.port_spacing
-                } else {
-                    p.x == q.x && (p.y - q.y).abs() < opt.port_spacing
+                let gap = |point: Point| match a.x == b.x {
+                    true if point.y == q.y => (point.x - q.x).abs(),
+                    false if point.x == q.x => (point.y - q.y).abs(),
+                    _ => f64::INFINITY,
                 };
-                if close {
+                // On a crowded face, allow a short gap only if it grows.
+                let distance = gap(p);
+                if distance < opt.port_spacing && distance <= gap(old) {
                     return true;
                 }
             }
@@ -100,7 +110,7 @@ enum Obstacle {
     Edge(EdgeId),
 }
 
-fn segment(a: Point, b: Point) -> Rect {
+pub(super) fn segment(a: Point, b: Point) -> Rect {
     Rect {
         x: a.x.min(b.x),
         y: a.y.min(b.y),

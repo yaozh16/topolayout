@@ -6,17 +6,17 @@
     {"id": "right_worker", "text": "worker", "parent": "right"}
   ],
   "nodes": [
-    {"id": "left_input", "text": "input", "width": 96, "height": 40, "parent": "left"},
-    {"id": "left_a", "text": "a", "width": 96, "height": 40, "parent": "left"},
-    {"id": "left_b", "text": "b", "width": 96, "height": 40, "parent": "left"},
-    {"id": "left_c", "text": "c", "width": 96, "height": 40, "parent": "left_worker"},
-    {"id": "left_d", "text": "d", "width": 96, "height": 40, "parent": "left_worker"},
+    {"id": "left_input", "text": "input", "parent": "left"},
+    {"id": "left_a", "text": "a", "parent": "left"},
+    {"id": "left_b", "text": "b", "parent": "left"},
+    {"id": "left_c", "text": "c", "parent": "left_worker"},
+    {"id": "left_d", "text": "d", "parent": "left_worker"},
 
-    {"id": "right_input", "text": "input", "width": 96, "height": 40, "parent": "right"},
-    {"id": "right_a", "text": "a", "width": 96, "height": 40, "parent": "right"},
-    {"id": "right_b", "text": "b", "width": 96, "height": 40, "parent": "right"},
-    {"id": "right_c", "text": "c", "width": 96, "height": 40, "parent": "right_worker"},
-    {"id": "right_d", "text": "d", "width": 96, "height": 40, "parent": "right_worker"}
+    {"id": "right_input", "text": "input", "parent": "right"},
+    {"id": "right_a", "text": "a", "parent": "right"},
+    {"id": "right_b", "text": "b", "parent": "right"},
+    {"id": "right_c", "text": "c", "parent": "right_worker"},
+    {"id": "right_d", "text": "d", "parent": "right_worker"}
   ],
   "edges": [
     {"source": "left_input", "target": "left_a", "class": "data"},
@@ -35,8 +35,6 @@
   ],
   "constraints": [
     {"type": "equal_size", "items": ["left", "right"]},
-    {"type": "order", "axis": "x", "items": ["left", "right"]},
-    {"type": "align", "axis": "y", "items": ["left", "right"]},
     {"type": "align", "axis": "y", "items": ["left_c", "left_d"]},
     {"type": "align", "axis": "y", "items": ["right_c", "right_d"]}
   ],

@@ -22,6 +22,8 @@ Orthogonal routes use arc jumps by default. JSON responses include the `jumps` a
 
 The [JSON v1](interface.md) `version` and the C ABI major version are independent of the Cargo version. Older implementations reject unknown request fields from newer clients. Clients should tolerate additional response fields and associate data by original names and indices. Use UTF-8.
 
+For clients that send requests to older builds, supply `width` and `height` on every node and omit `node_defaults`. Current builds also accept these explicit dimensions.
+
 In the Linux bundle, `bin/topolayout` runs the CLI, `include/topolayout.h` defines ABI v1, and `lib` contains the static archive and shared library. Within one ABI version, function signatures, buffer layout, release rules and status code meanings stay the same. After loading the shared library, call `topolayout_abi_version` first and check that it returns 1.
 
 ```sh

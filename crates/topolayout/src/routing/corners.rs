@@ -2,10 +2,8 @@
 use super::obstacles::Obstacles;
 use crate::{CornerLayout, LayoutResult, LineJump, Point, Rect};
 
-const RADIUS: f64 = 8.;
-
 impl LayoutResult {
-    /// Quarter circles in edge and point order. The default radius of 8 shrinks
+    /// Quarter circles in edge and point order. The requested radius shrinks
     /// to fit short runs and avoid nodes and jumps on either crossing edge.
     pub fn rounded_corners(&self) -> impl Iterator<Item = CornerLayout> + '_ {
         self.rounded_corners_with_bounds(|b| b)
@@ -41,7 +39,11 @@ impl LayoutResult {
                 }
                 // Neighbouring bends can each use at most half of a shared run.
                 let (dx, dy) = (c.x - a.x, c.y - a.y);
-                let mut radius = RADIUS.min(dx.abs() / 2.).min(dy.abs() / 2.);
+                let mut radius = self
+                    .options
+                    .corner_radius
+                    .min(dx.abs() / 2.)
+                    .min(dy.abs() / 2.);
                 while radius >= 1. {
                     let (rx, ry) = (radius.copysign(dx), radius.copysign(dy));
                     let (start, end) = if horizontal {

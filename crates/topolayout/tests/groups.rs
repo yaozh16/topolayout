@@ -30,6 +30,42 @@ fn assert_clear_routes(layout: &LayoutResult) {
 }
 
 #[test]
+fn named_edges_touch_nested_group_frames_and_follow_collapses() -> Result<(), LayoutError> {
+    let mut graph = Graph::new();
+    let outer = graph.add_group("outer")?;
+    let a = graph.add_group("a")?;
+    let b = graph.add_group("b")?;
+    graph.set_parent("a", "outer")?;
+    graph.set_parent("b", "outer")?;
+    let link = graph.add_edge("a", "b")?;
+    child(&mut graph, "a", "first", 80., 36.)?;
+    child(&mut graph, "b", "second", 80., 36.)?;
+    graph.add_default_node("end")?;
+    let exit = graph.add_edge("b", "end")?;
+
+    let layout = graph.layout()?;
+    let edge = &layout.edges[link];
+    assert_eq!(layout.endpoint(edge.source), Endpoint::Group(a));
+    assert_eq!(layout.endpoint(edge.target), Endpoint::Group(b));
+    assert_eq!(edge.points[0].y, layout.groups[a].bounds.bottom());
+    assert_eq!(edge.points.last().unwrap().y, layout.groups[b].bounds.y);
+    assert_eq!(
+        layout.edges[exit].points[0].y,
+        layout.groups[b].bounds.bottom()
+    );
+
+    let mut spec = ViewSpec::new();
+    spec.collapse_group(outer)?;
+    let view = graph.layout_view(&spec, &LayoutOptions::default())?;
+    let GroupTarget::Collapsed(proxy) = view.origins.group_map[outer] else {
+        panic!()
+    };
+    assert_eq!(view.origins.edge_map[link], EdgeTarget::Internal(proxy));
+    assert_eq!(view.geometry.edges[0].source, proxy);
+    Ok(())
+}
+
+#[test]
 fn equal_group_size_uses_measured_extents_and_preserves_local_positions() -> Result<(), LayoutError>
 {
     let mut graph = Graph::new();

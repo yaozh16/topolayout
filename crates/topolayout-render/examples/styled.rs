@@ -24,6 +24,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .stroke(accent)
             .stroke_width(2.);
     }
-    graph.save_svg("hardware.svg")?;
+    graph.save_as("hardware.svg")?;
     Ok(())
 }

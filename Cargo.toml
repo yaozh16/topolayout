@@ -9,3 +9,11 @@ members = [
 default-members = ["crates/topolayout"]
 exclude = ["benchmarks"]
 resolver = "3"
+
+[workspace.package]
+version = "0.1.1"
+
+[workspace.dependencies]
+topolayout = { path = "crates/topolayout", version = "0.1.1" }
+topolayout-json = { path = "crates/topolayout-json", version = "0.1.1" }
+topolayout-render = { path = "crates/topolayout-render", version = "0.1.1" }

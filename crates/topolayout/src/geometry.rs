@@ -17,6 +17,14 @@ pub struct Rect {
     pub height: f64,
 }
 impl Rect {
+    pub(crate) fn expanded(self, gap: f64) -> Rect {
+        Rect {
+            x: self.x - gap,
+            y: self.y - gap,
+            width: self.width + 2. * gap,
+            height: self.height + 2. * gap,
+        }
+    }
     pub fn right(self) -> f64 {
         self.x + self.width
     }

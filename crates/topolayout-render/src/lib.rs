@@ -1,4 +1,4 @@
-//! Draw an SVG with the Rust SDK. No JSON adapter or external renderer is needed.
+//! Draw SVG and PNG diagrams with the Rust SDK.
 //!
 //! ```
 //! use topolayout_render::{Diagram, Icon};
@@ -12,21 +12,26 @@
 //! ```
 #![forbid(unsafe_code)]
 
+pub mod c4;
 mod canvas;
+mod export;
 mod icons;
 mod style;
 mod svg;
 mod view;
 
 pub use canvas::Canvas;
+pub use export::svg_to_png;
 pub use icons::Icon;
-pub use style::{IconPosition, Style, Styles};
+pub use style::{IconPosition, MembershipLabelConfig, RenderConfig, Style, Styles, paint};
 pub use svg::{Label, Svg, labels};
-pub use topolayout::{Axis, Direction, LayoutError, LayoutOptions, Size, ViewSpec};
+pub use topolayout::{
+    Axis, Dimension, Direction, LayoutError, LayoutOptions, Size, TextConfig, TextLayout, ViewSpec,
+};
 pub use view::DiagramView;
 
 use std::{fs, io, path::Path};
-use topolayout::{EdgeLabel, Graph, LayoutResult, text_width};
+use topolayout::{EdgeLabel, Graph, LayoutResult};
 
 /// A graph with drawing styles attached to its insertion IDs.
 #[derive(Default)]
@@ -43,6 +48,11 @@ impl Diagram {
         Self::default()
     }
 
+    /// Change drawing defaults before adding nodes or exporting the diagram.
+    pub fn render_config(&mut self) -> &mut RenderConfig {
+        &mut self.styles.render
+    }
+
     /// Set the background of a standalone SVG, including line jump halos.
     pub fn background(&mut self, color: &str) -> &mut Self {
         self.styles.background(color);
@@ -57,8 +67,32 @@ impl Diagram {
     /// Estimate the size from the label and reserve room for an optional icon.
     pub fn node(&mut self, name: impl Into<String>) -> Result<&mut Style, LayoutError> {
         let name = name.into();
-        let width = (text_width(&name, 16.) + 56.).ceil().max(96.);
-        self.add_node(name, width, 44.)
+        let text = TextLayout::measure(&name, &TextConfig::node())?;
+        let cfg = &self.styles.render;
+        let width =
+            (text.size.width + cfg.icon_size + cfg.icon_gap).max(Graph::DEFAULT_NODE_SIZE.width);
+        let height = text
+            .size
+            .height
+            .max(cfg.icon_size + 2. * text.config.padding_y);
+        let id = self.graph.add_node(&name, width, height)?;
+        self.nodes.push(name);
+        Ok(self.styles.node(id).text_layout(text))
+    }
+
+    /// Measure a node before layout and retain the same lines for image export.
+    pub fn add_text_node(
+        &mut self,
+        name: impl Into<String>,
+        text: impl Into<String>,
+        config: &TextConfig,
+    ) -> Result<&mut Style, LayoutError> {
+        let text = text.into();
+        let layout = TextLayout::measure(&text, config)?;
+        let size = layout.size;
+        let id = self.graph.add_node(name, size.width, size.height)?;
+        self.nodes.push(text);
+        Ok(self.styles.node(id).text_layout(layout))
     }
 
     /// Add a fixed-size node. Its icon and text share the supplied rectangle.
@@ -80,16 +114,35 @@ impl Diagram {
         height: f64,
         text: impl Into<String>,
     ) -> Result<&mut Style, LayoutError> {
+        let text = text.into();
+        if text.contains('\n') {
+            let config = TextConfig {
+                width: Dimension::Fixed(width),
+                height: Dimension::Fixed(height),
+                ..TextConfig::node()
+            };
+            return self.add_text_node(name, text, &config);
+        }
         let id = self.graph.add_node(name, width, height)?;
-        self.nodes.push(text.into());
+        self.nodes.push(text);
         Ok(self.styles.node(id))
     }
 
     pub fn add_group(&mut self, name: impl Into<String>) -> Result<&mut Style, LayoutError> {
+        self.add_text_group(name, &TextConfig::group())
+    }
+
+    /// Measure the heading once for the group frame and image export.
+    pub fn add_text_group(
+        &mut self,
+        name: impl Into<String>,
+        config: &TextConfig,
+    ) -> Result<&mut Style, LayoutError> {
         let name = name.into();
-        let id = self.graph.add_group(&name)?;
+        let title = TextLayout::measure(&name, config)?;
+        let id = self.graph.add_group_with_title(&name, &title)?;
         self.groups.push(name);
-        Ok(self.styles.group(id))
+        Ok(self.styles.group(id).text_layout(title))
     }
 
     pub fn set_parent(&mut self, child: &str, parent: &str) -> Result<(), LayoutError> {
@@ -129,6 +182,23 @@ impl Diagram {
         Ok(self.styles.edge(id))
     }
 
+    /// Reserve a caption with independently configurable width and height.
+    pub fn add_text_edge(
+        &mut self,
+        source: &str,
+        target: &str,
+        text: impl Into<String>,
+        config: &TextConfig,
+    ) -> Result<&mut Style, LayoutError> {
+        let text = text.into();
+        let layout = TextLayout::measure(&text, config)?;
+        let mut label = EdgeLabel::new([text]);
+        label.size = layout.size;
+        let id = self.graph.add_edge(source, target)?;
+        self.graph.set_edge_label(id, label)?;
+        Ok(self.styles.edge(id).text_layout(layout))
+    }
+
     /// Obtain the geometry alone without producing an image.
     pub fn layout(&self) -> Result<LayoutResult, LayoutError> {
         self.graph.layout_with(&self.options)
@@ -149,7 +219,13 @@ impl Diagram {
         Ok(self.drawing(&self.layout()?).to_string())
     }
 
+    /// Save as SVG or PNG according to the file extension.
+    pub fn save_as(&self, path: impl AsRef<Path>) -> io::Result<()> {
+        crate::export::save_as(path.as_ref(), || self.svg())
+    }
+
     /// Complete layout before opening the output file.
+    #[deprecated(note = "Use save_as() with a .svg path. save_svg() will be removed in 0.2.0.")]
     pub fn save_svg(&self, path: impl AsRef<Path>) -> io::Result<()> {
         fs::write(path, self.svg().map_err(io::Error::other)?)
     }

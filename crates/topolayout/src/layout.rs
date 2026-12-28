@@ -9,8 +9,9 @@ use crate::{
     *,
 };
 
-fn empty(g: &Graph) -> LayoutResult {
+fn empty(g: &Graph, opt: &LayoutOptions) -> LayoutResult {
     LayoutResult {
+        options: *opt,
         jumps: vec![],
         groups: vec![],
         nodes: g
@@ -61,7 +62,7 @@ pub(crate) fn solve_with(
         opt.direction,
         Direction::LeftToRight | Direction::RightToLeft
     );
-    let mut result = empty(g);
+    let mut result = empty(g, opt);
     if let Some(algo) = custom {
         let mut points = vec![Point::default(); g.sizes.len()];
         algo.place(&g.sizes, &g.edges, opt, &mut points)?;
@@ -94,9 +95,15 @@ pub(crate) fn solve_with(
         }
         packing::compact(&mut result, &parts, opt);
     }
-    let all = custom.is_some() || !g.rules.is_empty() || opt.algorithm != Algorithm::Layered;
-    if all || !g.ports.is_empty() {
-        constraints::apply(&mut result.nodes, &g.rules, opt)?;
+    let placed = custom.is_some() || opt.algorithm != Algorithm::Layered;
+    if placed || !g.rules.is_empty() || !g.ports.is_empty() {
+        let moved = constraints::apply(&mut result.nodes, &g.rules, opt)?;
+        // Repurpose empty rows and columns before routing. Pins, custom
+        // placements and grids retain their original coordinates.
+        if moved && !placed && !g.rules.iter().any(|r| matches!(r.kind, Constraint::Pin(_))) {
+            constraints::compact(&mut result.nodes, g, opt, Axis::X);
+            constraints::compact(&mut result.nodes, g, opt, Axis::Y);
+        }
         if result.nodes.iter().any(|node| {
             let b = node.bounds;
             !b.right().is_finite()
@@ -115,7 +122,10 @@ pub(crate) fn solve_with(
         {
             return Err(LayoutError::ConstraintConflict);
         }
-        routing::path::reroute(g, opt, &mut result, all)?;
+        // A satisfied alignment leaves the original layered routes intact.
+        if placed || moved || !g.ports.is_empty() {
+            routing::path::reroute(g, opt, &mut result, placed || moved)?;
+        }
     }
     if !result.width.is_finite() || !result.height.is_finite() {
         return Err(LayoutError::NumericOverflow);

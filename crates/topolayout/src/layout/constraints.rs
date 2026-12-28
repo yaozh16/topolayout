@@ -21,6 +21,91 @@ pub(super) fn grid(out: &mut LayoutResult, cols: usize, opt: &LayoutOptions) {
     }
 }
 
+// Move whole bands so aligned centers and the order of disjoint boxes survive.
+// Only whitespace extending across the entire scope is available for reuse.
+pub(super) fn compact(nodes: &mut [NodeLayout], g: &Graph, opt: &LayoutOptions, axis: Axis) {
+    let interval = |r: Rect| match axis {
+        Axis::X => (r.x, r.right()),
+        Axis::Y => (r.y, r.bottom()),
+    };
+    let mut order: Vec<_> = (0..nodes.len()).collect();
+    order.sort_unstable_by(|&a, &b| {
+        interval(nodes[a].bounds)
+            .0
+            .total_cmp(&interval(nodes[b].bounds).0)
+    });
+    let mut band = vec![0; nodes.len()];
+    let mut gaps = Vec::new();
+    let mut end = 0_f64;
+    for i in order {
+        let (start, stop) = interval(nodes[i].bounds);
+        if gaps.is_empty() || start > end {
+            gaps.push(start - end);
+        }
+        band[i] = gaps.len() - 1;
+        end = end.max(stop);
+    }
+
+    // The first gap is the old origin. Keep the requested spacing in every
+    // other gap, including the minimum separation imposed by order rules.
+    let mut target = vec![0_f64; gaps.len()];
+    let sideways = matches!(
+        opt.direction,
+        Direction::LeftToRight | Direction::RightToLeft
+    );
+    let mut spacing = if sideways == (axis == Axis::X) {
+        opt.rank_spacing
+    } else {
+        opt.node_spacing
+    };
+    if g.rules
+        .iter()
+        .any(|r| matches!(r.kind, Constraint::Order(a) if a == axis))
+    {
+        spacing = spacing.max(match axis {
+            Axis::X => opt.node_spacing,
+            Axis::Y => opt.rank_spacing,
+        });
+    }
+    for (to, &from) in target.iter_mut().zip(&gaps).skip(1) {
+        *to = from.min(spacing);
+    }
+    // A label can change direction after alignment. Reserve its new extent
+    // between neighboring bands, leaving long detours to the label placer.
+    for (&id, label) in &g.labels {
+        let (a, b) = g.edges[id];
+        if band[a].abs_diff(band[b]) != 1 {
+            continue;
+        }
+        let side = crate::routing::path::facing(nodes[a].bounds, nodes[b].bounds);
+        let horizontal = matches!(side, Side::Left | Side::Right);
+        if horizontal != (axis == Axis::X) {
+            continue;
+        }
+        let i = band[a].max(band[b]);
+        target[i] = target[i].max(opt.label_span(label.size, horizontal));
+    }
+
+    // A tight label may use slack released elsewhere, but never grow the scope.
+    let fits = target.iter().sum::<f64>() <= gaps.iter().sum::<f64>();
+    let mut shift = 0.;
+    for (from, to) in gaps.iter_mut().zip(target) {
+        shift += if fits {
+            *from - to
+        } else {
+            (*from - to).max(0.)
+        };
+        *from = shift;
+    }
+    for node in nodes {
+        let offset = gaps[band[node.id]];
+        match axis {
+            Axis::X => node.bounds.x -= offset,
+            Axis::Y => node.bounds.y -= offset,
+        }
+    }
+}
+
 // Overlapping equality rules form one set. Keep the first item's position
 // as the reference when aligning centers.
 fn linked_items<'a>(n: usize, rules: impl Iterator<Item = &'a Rule>) -> Vec<usize> {
@@ -211,9 +296,9 @@ pub(super) fn apply(
     nodes: &mut [NodeLayout],
     rules: &[Rule],
     opt: &LayoutOptions,
-) -> Result<(), LayoutError> {
+) -> Result<bool, LayoutError> {
     if rules.is_empty() {
-        return Ok(());
+        return Ok(false);
     }
     let mut x = Placement::new(nodes, Axis::X, rules, opt.node_spacing)?;
     let mut y = Placement::new(nodes, Axis::Y, rules, opt.rank_spacing)?;
@@ -237,11 +322,13 @@ pub(super) fn apply(
             }
         }
         if !changed {
+            let mut moved = false;
             for v in nodes {
+                moved |= v.bounds.x != x.origin(v.id) || v.bounds.y != y.origin(v.id);
                 v.bounds.x = x.origin(v.id);
                 v.bounds.y = y.origin(v.id)
             }
-            return Ok(());
+            return Ok(moved);
         }
     }
     Err(LayoutError::ConstraintConflict)

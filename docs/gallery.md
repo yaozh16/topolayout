@@ -209,7 +209,7 @@ cargo run --release -p topolayout-cli -- layout examples/input-json/16-hardware.
 
 ## Nested NUMA domains
 
-Explicit port and alignment constraints place devices inside a host.
+The layout aligns both NUMA domains automatically. One fixed port sets where the link leaves npu0.
 
 [JSON input](../examples/input-json/17-numa.json)
 

@@ -140,13 +140,8 @@ impl Layers {
         if !g.labels.is_empty() {
             for link in &self.links {
                 if let Some(label) = g.labels.get(&link.id) {
-                    let span = if sideways {
-                        label.size.width
-                    } else {
-                        label.size.height
-                    };
                     let band = rank[link.chain[(link.chain.len() - 2) / 2]];
-                    track_y[band] = track_y[band].max(span + 24.);
+                    track_y[band] = track_y[band].max(opt.label_span(label.size, sideways));
                 }
             }
         }
