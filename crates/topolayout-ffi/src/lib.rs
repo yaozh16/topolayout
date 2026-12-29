@@ -29,7 +29,7 @@ pub unsafe extern "C" fn topolayout_compute(input: *const u8, len: usize, out: *
     // SAFETY: the caller holds the input alive for the entire synchronous call.
     let bytes = unsafe { slice::from_raw_parts(input, len) };
     match catch_unwind(|| {
-        let (status, result) = match topolayout_json::compute(bytes) {
+        let (status, result) = match topolayout::json::compute(bytes) {
             Ok(data) => (0, data),
             Err(message) => (2, message.into_bytes()),
         };

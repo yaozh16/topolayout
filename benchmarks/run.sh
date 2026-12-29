@@ -16,21 +16,26 @@ if [[ -n "${BASELINE_REV:-}" ]]; then
     if [[ ! -d "$worker" ]]; then worker="$work/base/tools/evaluation"; fi
     cargo +stable build --locked --release --manifest-path "$worker/Cargo.toml"
     cp "$worker/target/release/evaluation" "$work/baseline-worker"
-    cargo +stable build --locked --release --manifest-path "$work/base/Cargo.toml" -p topolayout-cli
+    # Before 0.2 the CLI was a separate workspace package.
+    cli=(-p topolayout --features cli)
+    if [[ -f "$work/base/crates/topolayout-cli/Cargo.toml" ]]; then cli=(-p topolayout-cli); fi
+    cargo +stable build --locked --release --manifest-path "$work/base/Cargo.toml" "${cli[@]}"
     baseline=(--baseline "$work/base/target/release/topolayout")
 fi
 cargo +stable build --locked --release --bin evaluation
 cp target/release/evaluation "$work/worker"
 cargo +stable build --locked --release --bin evaluation --features memory
 cp target/release/evaluation "$work/memory"
-cargo +stable build --manifest-path ../Cargo.toml --locked --release -p topolayout-ffi -p topolayout-cli
+cargo +stable build --manifest-path ../Cargo.toml --locked --release -p topolayout --features cli
+cargo +stable build --manifest-path ../Cargo.toml --locked --release -p topolayout-ffi
 bin="$(realpath ../target/release)"
 export TOPOLAYOUT_LIB="$bin/libtopolayout_ffi.so"
 cc_args=(-std=c11 -Wall -Wextra -Werror -O2 -I../crates/topolayout-ffi/include calls.c)
 cc "${cc_args[@]}" "$bin/libtopolayout_ffi.a" -ldl -lpthread -lm -o "$work/static"
 cc "${cc_args[@]}" -DDYNAMIC -ldl -o "$work/dynamic"
-node --experimental-transform-types comparisons/pele.mjs "$ref" "$bin/topolayout" "$work/reports"
-python3 benchmark.py "$work" "$bin/topolayout"
+python3 benchmark.py "$work" "$bin/topolayout" "$ref"
+cargo +stable build --locked --release --bin layout-example --features shoal-groups
+node --experimental-transform-types comparisons/quality.mjs "$ref" target/release/layout-example "$work/reports"
 if (( ${#baseline[@]} )); then
     python3 -B topology/regression.py "$work"
 fi

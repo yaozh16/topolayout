@@ -5,13 +5,13 @@ skinparam defaultFontName "DejaVu Sans"
 title Topolayout CLI modules and dependencies
 
 Container_Boundary(process, "Topolayout CLI") {
-    Component(entry, "main.rs", "topolayout-cli", "Reads JSON or C4-PlantUML and writes JSON, SVG or PNG")
-    Component(puml, "puml", "topolayout-cli", "Converts C4-PlantUML to a JSON layout request")
-    Component(renderer, "renderer.rs", "topolayout-cli", "Maps styles and measured lines to visible nodes and edges")
+    Component(entry, "main.rs", "topolayout binary", "Reads JSON or C4-PlantUML and writes JSON, SVG or PNG")
+    Component(puml, "puml", "topolayout binary", "Converts C4-PlantUML to a JSON layout request")
+    Component(renderer, "renderer.rs", "topolayout binary", "Maps styles and measured lines to visible nodes and edges")
 
-    Component(json, "topolayout-json", "JSON v1", "Builds SDK inputs and encodes layout results")
-    Component(svg, "topolayout-render", "SVG and PNG", "Draws graphs, C4 cards and captions. Rasterizes SVG for PNG output.")
-    Component(core, "topolayout", "Rust SDK", "Measures text, places nodes and routes labeled edges")
+    Component(json, "topolayout::json", "JSON v1", "Builds SDK inputs and encodes layout results")
+    Component(svg, "topolayout::render", "SVG and PNG", "Draws graphs, C4 cards and captions. Rasterizes SVG for PNG output.")
+    Component(core, "topolayout", "Default Rust API", "Measures text, places nodes and routes labeled edges")
 }
 
 Rel(entry, puml, "Reads C4 input", "Diagram::parse()")

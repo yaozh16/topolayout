@@ -1,36 +1,36 @@
 {
   "groups": [
     {"id": "ffi-app", "text": "C/C++ (Linux)"},
-    {"id": "rust", "text": "Rust SDK and workspace crates"},
+    {"id": "rust", "text": "Topolayout Architecture"},
     {"id": "command", "text": "Command line"}
   ],
-  "node_defaults": {"width": 140, "height": "auto"},
+  "node_defaults": {"width": 220, "height": "auto"},
   "nodes": [
     {"id": "app", "text": "C/C++ application", "parent": "ffi-app"},
-    {"id": "ffi-input", "text": "JSON request (UTF-8)", "parent": "ffi-app"},
+    {"id": "ffi-input", "text": "UTF-8 JSON", "parent": "ffi-app"},
     {"id": "so", "text": "libtopolayout_ffi.so", "parent": "ffi-app"},
     {"id": "ffi-response", "text": "JSON response", "parent": "ffi-app"},
 
-    {"id": "ffi", "text": "topolayout-ffi", "parent": "rust"},
+    {"id": "ffi", "text": "C API", "parent": "rust"},
 
     {"id": "rust-request", "text": "JSON request", "parent": "rust"},
     {"id": "bytes", "text": "&[u8]", "parent": "rust"},
-    {"id": "adapter", "text": "topolayout-json", "parent": "rust"},
-    {"id": "rust-response", "text": "JSON response (Vec<u8>)", "parent": "rust"},
+    {"id": "adapter", "text": "JSON Adapter", "parent": "rust"},
+    {"id": "rust-response", "text": "JSON (Vec<u8>)", "parent": "rust"},
 
     {"id": "layout-input", "text": "Nodes & edges", "parent": "rust"},
-    {"id": "graph", "text": "topolayout::Graph", "parent": "rust"},
-    {"id": "core", "text": "topolayout", "parent": "rust"},
-    {"id": "geometry", "text": "topolayout::LayoutResult", "parent": "rust"},
+    {"id": "graph", "text": "Graph", "parent": "rust"},
+    {"id": "core", "text": "Layout Engine", "parent": "rust"},
+    {"id": "geometry", "text": "LayoutResult", "parent": "rust"},
 
     {"id": "render-input", "text": "Nodes & edges", "parent": "rust"},
-    {"id": "diagram", "text": "topolayout_render::Diagram", "parent": "rust"},
-    {"id": "render", "text": "topolayout-render", "parent": "rust"},
+    {"id": "diagram", "text": "render::Diagram", "parent": "rust"},
+    {"id": "render", "text": "Renderer", "parent": "rust"},
     {"id": "svg", "text": "SVG / PNG file", "parent": "rust"},
 
-    {"id": "cli", "text": "topolayout-cli", "parent": "rust"},
+    {"id": "cli", "text": "CLI Frontend", "parent": "rust"},
 
-    {"id": "file", "text": "JSON / C4-PlantUML", "parent": "command"},
+    {"id": "file", "text": "JSON or C4-PlantUML", "parent": "command"},
     {"id": "cli-input", "text": "Input file or stdin", "parent": "command"},
     {"id": "bin", "text": "topolayout binary", "parent": "command"},
     {"id": "cli-output", "text": "JSON / SVG / PNG", "parent": "command"}
@@ -38,32 +38,32 @@
   "edges": [
     {"source": "app", "target": "ffi-input"},
     {"source": "ffi-input", "target": "so", "label": {"text": "topolayout_compute()"}},
-    {"source": "so", "target": "ffi-response", "label": {"text": "topolayout_buffer"}},
+    {"source": "so", "target": "ffi-response"},
 
-    {"source": "rust-request", "target": "bytes", "label": {"text": "request.as_bytes()"}},
-    {"source": "bytes", "target": "adapter", "label": {"text": "topolayout_json::compute(bytes)?"}},
+    {"source": "rust-request", "target": "bytes"},
+    {"source": "bytes", "target": "adapter", "label": {"text": "json::compute(bytes)"}},
     {"source": "adapter", "target": "rust-response"},
 
-    {"source": "layout-input", "target": "graph", "label": {"text": ["add_node()", "add_edge()"]}},
-    {"source": "graph", "target": "core", "label": {"text": "graph.layout()?"}},
-    {"source": "core", "target": "geometry", "label": {"text": "Positions & paths"}},
+    {"source": "layout-input", "target": "graph"},
+    {"source": "graph", "target": "core", "label": {"text": "layout()"}},
+    {"source": "core", "target": "geometry"},
 
-    {"source": "render-input", "target": "diagram", "label": {"text": ["add_node()", "add_edge()"]}},
-    {"source": "diagram", "target": "render", "label": {"text": "diagram.save_as(path)?"}},
+    {"source": "render-input", "target": "diagram"},
+    {"source": "diagram", "target": "render", "label": {"text": "save_as(path)"}},
     {"source": "render", "target": "svg"},
 
     {"source": "file", "target": "cli-input"},
     {"source": "cli-input", "target": "bin", "label": {"text": "topolayout layout"}},
-    {"source": "bin", "target": "cli-output", "label": {"text": "[--format <FORMAT>]"}},
+    {"source": "bin", "target": "cli-output"},
 
-    {"source": "ffi", "target": "so", "label": {"text": "cargo build --release -p topolayout-ffi"}},
-    {"source": "cli", "target": "bin", "label": {"text": "cargo build --release -p topolayout-cli"}},
+    {"source": "ffi", "target": "so", "label": {"text": "Built into"}},
+    {"source": "cli", "target": "bin", "label": {"text": "Built into"}},
 
-    {"source": "ffi", "target": "adapter", "label": {"text": "compute()"}},
-    {"source": "adapter", "target": "core", "label": {"text": ["layout_with()", "layout_view()"]}},
-    {"source": "render", "target": "core", "label": {"text": ["layout_with() (Diagram)", "TextLayout::measure()"]}},
-    {"source": "cli", "target": "adapter", "label": {"text": ["C4-PlantUML → JSON", "PreparedRequest::layout()", "Drawing::to_json()"]}},
-    {"source": "cli", "target": "render", "label": {"text": ["Svg::new()", "Artwork::svg()", "svg_to_png()"]}}
+    {"source": "ffi", "target": "adapter"},
+    {"source": "adapter", "target": "core"},
+    {"source": "render", "target": "core"},
+    {"source": "cli", "target": "adapter"},
+    {"source": "cli", "target": "render"}
   ],
   "constraints": [
     {"type": "align", "axis": "x", "items": ["rust", "ffi-app", "command"]},
@@ -80,9 +80,8 @@
     {"nodes": ["ffi-input", "so", "bytes", "graph", "diagram", "cli-input", "bin"], "fill": "#214568", "stroke": "#214568", "color": "#ffffff"},
     {"nodes": ["ffi-response", "rust-response", "geometry", "svg", "cli-output"], "fill": "#eef1ff", "stroke": "#7287bf", "color": "#314779"},
     {"nodes": ["ffi", "adapter", "core", "render", "cli"], "fill": "#ffffff", "stroke": "#8291a8", "color": "#213650"},
-    {"edges": [15], "dashed": true, "stroke": "#3866b1", "color": "#244f95"},
-    {"edges": [16], "dashed": true, "stroke": "#8053a3", "color": "#684187"},
+    {"edges": [15, 16], "dashed": true, "stroke": "#3866b1", "color": "#244f95"},
     {"edges": [17, 18, 19, 20, 21], "stroke": "#14796f", "color": "#195d58"}
   ],
-  "options": {"direction": "LR"}
+  "options": {"direction": "LR", "rank_spacing": 50, "node_spacing": 48}
 }

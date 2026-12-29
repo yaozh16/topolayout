@@ -1,10 +1,12 @@
 # Topolayout versions and compatibility
 
-Public versioning starts at `0.1.0`. The Rust SDK, SVG renderer, JSON adapter, CLI and C library share the same Cargo version. Earlier development numbers identify internal iterations.
+Version 0.2.0 combines the Rust SDK, renderer, JSON adapter and CLI in the `topolayout` package. The separate `topolayout-ffi` package uses the same version and enables only `json`. JSON v1 and C ABI v1 remain unchanged.
 
 ## Rust SDK
 
-`topolayout` uses only the standard library and requires Rust 1.90 or later. The crate root exports the public graph, geometry, configuration, layout and extension APIs. Include a wildcard arm when matching non-exhaustive enums. Handle errors by `LayoutError` variant. Display strings can change.
+When upgrading from 0.1, keep existing imports such as `topolayout::Graph`. For applications that used the workspace packages, replace `topolayout_render` with `topolayout::render` and `topolayout_json` with `topolayout::json`. Enable the corresponding `render` and `json` features. Version 0.2 removes the deprecated `save_svg` method. Use `save_as("diagram.svg")`. Enable `png` to save PNG files. Install the [prebuilt Linux CLI](https://github.com/yaozh16/topolayout#clibinary) or run `cargo install topolayout --features cli`.
+
+The default SDK and SVG renderer use only the standard library and require Rust 1.90 or later. The crate root exports the public graph, geometry, configuration, layout and extension APIs. Include a wildcard arm when matching non-exhaustive enums. Handle errors by `LayoutError` variant. Display strings can change.
 
 Node, group and edge IDs are zero-based insertion indices within their own graph and collection. The same implementation produces reproducible results for the same ordered input and configuration. Upgrades can change ordering, port positions and paths. Allow for floating-point error when checking geometry. Test topology, bounds and geometric constraints. Save the layout result if you need to reproduce a specific drawing.
 
@@ -24,7 +26,11 @@ The [JSON v1](interface.md) `version` and the C ABI major version are independen
 
 For clients that send requests to older builds, supply `width` and `height` on every node and omit `node_defaults`. Current builds also accept these explicit dimensions.
 
-In the Linux bundle, `bin/topolayout` runs the CLI, `include/topolayout.h` defines ABI v1, and `lib` contains the static archive and shared library. Within one ABI version, function signatures, buffer layout, release rules and status code meanings stay the same. After loading the shared library, call `topolayout_abi_version` first and check that it returns 1.
+The `topolayout-ffi` release archives contain `libtopolayout_ffi.so` and `topolayout.h`. The FFI installer puts the library in `$CARGO_HOME/lib` or `~/.cargo/lib`. Set `TOPOLAYOUT_FFI_NO_MODIFY_PATH=1` when running the installer to leave your shell's `PATH` unchanged.
+
+Within one ABI version, function signatures, buffer layout, release rules and status code meanings stay the same. After loading the shared library, call `topolayout_abi_version` first and check that it returns 1.
+
+The following commands use the separate Linux bundle built by `scripts/release.sh`, which also includes the CLI, static archive and examples.
 
 ```sh
 bin/topolayout layout examples/input-json/17-numa.json

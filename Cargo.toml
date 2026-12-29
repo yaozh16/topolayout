@@ -1,19 +1,15 @@
 [workspace]
-members = [
- "crates/topolayout", 
- "crates/topolayout-json", 
- "crates/topolayout-render",
- "crates/topolayout-cli", 
- "crates/topolayout-ffi"
-]
+members = ["crates/topolayout", "crates/topolayout-ffi"]
 default-members = ["crates/topolayout"]
 exclude = ["benchmarks"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 
 [workspace.dependencies]
-topolayout = { path = "crates/topolayout", version = "0.1.1" }
-topolayout-json = { path = "crates/topolayout-json", version = "0.1.1" }
-topolayout-render = { path = "crates/topolayout-render", version = "0.1.1" }
+topolayout = { path = "crates/topolayout", version = "0.2.0" }
+
+[profile.dist]
+inherits = "release"
+lto = "thin"

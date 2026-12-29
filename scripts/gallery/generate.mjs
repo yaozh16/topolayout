@@ -1,11 +1,13 @@
 // Generate the gallery and check the Rust examples against the same CLI exports.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { render } from "./render.mjs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const root = new URL("../../", import.meta.url);
+import { examples, root } from "../codegen/examples.mjs";
+import { buildTools, check } from "./check.mjs";
+
 const docs = new URL("docs/", root);
 const output = new URL("examples/output-svg/", root);
 const index = new URL("gallery.md", docs);
@@ -35,64 +37,42 @@ const captions = new Map([
   ["single.json", ["Nodes and components", "Single node", "The canvas contains one node and no routes."]],
   ["empty.json", ["Nodes and components", "Empty graph", "The CLI returns a zero-size canvas. The label below marks the empty result."]],
   ["gpu-server.json", ["Applications", "Multi-GPU server",
-    "The two network adapters face each other across separate links. The input specifies group membership and spacing without fixing any coordinates or ports.",
-    { example: "draw_gpu_server", layout: "gpu_server", output: "gpu-server.svg" }]],
+    "The two network adapters face each other across separate links. The input specifies group membership and spacing without fixing any coordinates or ports."]],
   ["pipeline.json", ["Applications", "Deployment pipeline",
-    "The orange retry path runs from Canary back to Build. Arcs distinguish crossings from branches.",
-    { example: "draw_pipeline", layout: "pipeline", output: "pipeline.svg" }]],
+    "The orange retry path runs from Canary back to Build. Arcs distinguish crossings from branches."]],
   ["worker-pools.json", ["Applications", "Worker pools",
-    "One diagram places two groups side by side. The left group shows all 12 workers. The right group combines them into three pools with `show_members` enabled. Each of its six paths maps back to four [original edges](interface.md#original-id-lookup).",
-    { example: "draw_worker_pools", layout: "worker_pools", output: "worker-pools.svg" }]],
+    "One diagram places two groups side by side. The left group shows all 12 workers. The right group combines them into three pools with `show_members` enabled. Each of its six paths maps back to four [original edges](interface.md#original-id-lookup)."]],
   ["styled.json", ["Applications", "Built-in icons",
-    "The CPU and both GPUs use [built-in icons](guide.md#built-in-icons).",
-    { example: "styled", output: "hardware.svg" }]],
+    "The CPU and both GPUs use [built-in icons](guide.md#built-in-icons)."]],
   ["member-detail.json", ["Logical views", "Member detail",
-    "Pool A and the collapsed Storage group use [`show_members`](interface.md#aggregation-and-collapse) to display their original nodes. Pool B keeps the default compact label. All three retain a single set of external connections.",
-    { output: "member-detail.svg" }]],
+    "Pool A and the collapsed Storage group use [`show_members`](interface.md#aggregation-and-collapse) to display their original nodes. Pool B keeps the default compact label. All three retain a single set of external connections."]],
+  ["usage.json", ["Applications", "Topolayout architecture",
+    "Follow each row from input to output. Green arrows show how the C API, JSON adapter, renderer and CLI frontend share the layout engine. Dashed arrows show which components go into the shared library and the command-line executable."]],
   ["system-context.puml", ["C4 overview (PUML)", "System context", "The CLI, Rust SDK and C API serve different callers."]],
   ["containers.puml", ["C4 overview (PUML)", "Gallery containers", "The Node.js generator builds the CLI with Cargo and runs it on each example."]],
   ["cli-components.puml", ["C4 components (PUML)", "CLI modules", "The CLI parses input, requests a layout and renders the result."]],
   ["layout-components.puml", ["C4 components (PUML)", "Layout engine", "The engine assigns layers, routes edges and places labels."]],
-  ["topolayout-crates.puml", ["C4 components (PUML)", "Crate dependencies", "The CLI and C library share the JSON adapter and the Rust layout engine."]],
+  ["topolayout-crates.puml", ["C4 components (PUML)", "Packages and features", "The CLI enables JSON and PNG in the Rust package. The separate C library needs only the JSON feature."]],
 ]);
 
-function buildTools() {
-  // Cargo reports the executable path even with a custom target directory.
-  const messages = execFileSync("cargo", [
-    "build", "--locked", "--release", "-p", "topolayout-cli", "-p", "topolayout-render",
-    "--bin", "topolayout", "--examples", "--message-format=json-render-diagnostics",
-  ], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-  return new Map(messages.trim().split("\n").map(line => JSON.parse(line))
-    .filter(message => message.executable).map(message => [message.target.name, message.executable]));
+function details(entry) {
+  const [category, title, caption] = captions.get(entry.key) ?? [
+    `Other ${entry.format.toUpperCase()} examples`, entry.key, "",
+  ];
+  return { ...entry, category, title, caption };
 }
 
-function examples(format) {
-  const dir = `examples/input-${format}/`;
-  const files = readdirSync(new URL(dir, root)).filter(file => file.endsWith(`.${format}`));
-  return files.sort().map(file => {
-    const key = file.replace(/^\d+-/, "");
-    const [category, title, caption, showcase] = captions.get(key) ?? [
-      `Other ${format.toUpperCase()} examples`, file, "",
-    ];
-    return { category, title, caption, showcase, format, input: dir + file, svg: file + ".svg" };
-  });
-}
-
-function draw(tools, { format, input, svg, title, showcase }, work) {
-  const run = (...args) => execFileSync(tools.get("topolayout"), ["layout", input, ...args], { cwd: root });
-  const request = format === "json" && JSON.parse(readFileSync(new URL(input, root), "utf8"));
-  // Geometry-only examples retain the gallery theme.
-  const detail = request.view?.aggregates?.some(item => item.show_members)
-    || request.view?.collapsed_groups?.some(item => item.show_members);
-  const drawing = format === "puml" || showcase?.example || request.style || detail
-    ? run("--format", "svg")
-    : render(JSON.parse(run()), title);
-  if (showcase?.example) {
-    execFileSync(tools.get(showcase.example), [], { cwd: work });
-    const rust = readFileSync(join(work, showcase.output));
-    if (!rust.equals(drawing)) {
-      throw new Error(`SVG mismatch between Rust example ${showcase.example} and ${input}`);
-    }
+function draw(tools, entry, work) {
+  const { format, input, svg, title } = entry;
+  const run = (...args) => execFileSync(tools.cli, ["layout", input, ...args], { cwd: root });
+  let drawing = run("--format", "svg");
+  if (format === "json") {
+    check(tools, entry, work, drawing);
+    // Keep the existing gallery theme for geometry-only inputs.
+    const request = JSON.parse(readFileSync(new URL(input, root), "utf8"));
+    const detail = request.view?.aggregates?.some(item => item.show_members)
+      || request.view?.collapsed_groups?.some(item => item.show_members);
+    if (!request.style && !detail) drawing = render(JSON.parse(run()), title);
   }
   writeFileSync(new URL(svg, output), drawing);
 }
@@ -109,31 +89,34 @@ function drawIcons(cli, icons) {
   writeFileSync(new URL("assets/icons.svg", docs), drawing);
 }
 
-function section({ title, caption, format, input, svg, showcase }) {
-  const { example, layout } = showcase ?? {};
-  const destination = showcase?.output ? ` -o ${showcase.output}` : "";
+function section({ title, caption, format, input, svg, layout, draw, output }) {
+  const links = [`[${format.toUpperCase()} input](../${input})`];
+  const commands = [];
+  if (layout) {
+    const source = `../crates/topolayout/examples/${layout}`;
+    links.push(`[Rust layout](${source}/main.rs)`, `[Rust drawing](${source}/draw.rs)`);
+    commands.push(`cargo run --release --example ${layout}`,
+      `cargo run --release --features render --example ${draw}`);
+  }
+  commands.push(`cargo run --release --features cli -- layout ${input}${output ? " -o " + output : ""}`);
   return [
     `## ${title}`,
     caption,
-    example && `[Draw the same SVG in Rust](../crates/topolayout-render/examples/${example}.rs) with \`cargo run --release -p topolayout-render --example ${example}\`.`,
-    layout && `[Inspect the layout](../crates/topolayout/examples/${layout}.rs) with \`cargo run --release --example ${layout}\`.`,
-    `[${format.toUpperCase()} input](../${input})`,
+    links.join(" · "),
     `![${title}](../examples/output-svg/${svg})`,
-    `\`\`\`sh\ncargo run --release -p topolayout-cli -- layout ${input}${destination}\n\`\`\``,
+    ["```sh", ...commands, "```"].join("\n"),
   ].filter(Boolean).join("\n\n");
 }
 
 function generate() {
-  const tools = buildTools();
-  const cli = tools.get("topolayout");
-  const icons = JSON.parse(execFileSync(cli, ["icons"], { cwd: root, encoding: "utf8" }));
-  const entries = [...examples("json"), ...examples("puml")];
-  const assets = new URL("assets/", docs);
-  mkdirSync(assets, { recursive: true });
-  mkdirSync(output, { recursive: true });
-  drawIcons(cli, icons);
+  const entries = [...examples("json"), ...examples("puml")].map(details);
   const work = mkdtempSync(join(tmpdir(), "topolayout-gallery-"));
   try {
+    const tools = buildTools(work);
+    const icons = JSON.parse(execFileSync(tools.cli, ["icons"], { cwd: root, encoding: "utf8" }));
+    mkdirSync(new URL("assets/", docs), { recursive: true });
+    mkdirSync(output, { recursive: true });
+    drawIcons(tools.cli, icons);
     for (const entry of entries) draw(tools, entry, work);
   } finally {
     rmSync(work, { recursive: true, force: true });
@@ -162,11 +145,12 @@ function generate() {
 ${rows.join("\n")}
 
 Run each command from the repository root. Omit \`-o\` to get the geometry as JSON.
+The gallery applies its own theme to unstyled graphs. The Rust and CLI commands export identical SVGs.
 See the [rendering guide](guide.md#alignment-and-line-jumps) and [benchmarks](benchmarks.md).
 
 ${entries.map(section).join("\n\n")}
 
-Regenerate this page and the SVGs with \`node scripts/gallery/generate.mjs\`.
+See [Regenerate the gallery](guide.md#regenerate-the-gallery) to refresh the Rust examples and drawings.
 `);
 }
 

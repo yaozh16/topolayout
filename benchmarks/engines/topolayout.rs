@@ -1,6 +1,6 @@
 //! Run Topolayout with the same graph and view preparation as the CLI and C library.
 use super::{Duration, NonZeroUsize, Result, measure};
-use topolayout_json::PreparedRequest;
+use topolayout::json::PreparedRequest;
 
 pub fn run(input: &[u8], repeat: NonZeroUsize) -> Result<(String, Duration)> {
     let request = PreparedRequest::parse(input)?;

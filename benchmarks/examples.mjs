@@ -51,6 +51,7 @@ function unsupported(engine, input) {
     return "constraints or fixed ports";
   }
   if (input.options?.columns || input.options?.routing === "straight") return "grid or straight routing";
+  if (engine === "pele" && input.options?.bundling === "auto") return "automatic bundling";
   if (engine === "pele" && input.edges?.some(e => e.source === e.target)) return "self-loops";
 }
 
@@ -58,6 +59,10 @@ console.log("case,engine,iterations,total_ns,mean_ns,svg");
 for (const file of inputs) {
   const name = basename(file, ".json").replace(/^\d+-/, "");
   const input = JSON.parse(readFileSync(file, "utf8"));
+  // Use the shared routing settings for comparisons while keeping explicit input options.
+  if (engines.size > 1 && engines.has("pele")) {
+    input.options = {bundling: "off", port_spacing: 16, ...input.options};
+  }
   for (const [engine, run] of engines) {
     const reason = unsupported(engine, input);
     if (reason) {

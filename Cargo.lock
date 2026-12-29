@@ -663,41 +663,18 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "topolayout"
-version = "0.1.1"
-
-[[package]]
-name = "topolayout-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "clap",
+ "resvg",
  "serde",
  "serde_json",
- "tiny-skia",
- "topolayout-json",
- "topolayout-render",
 ]
 
 [[package]]
 name = "topolayout-ffi"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
- "topolayout-json",
-]
-
-[[package]]
-name = "topolayout-json"
-version = "0.1.1"
-dependencies = [
- "serde",
- "serde_json",
- "topolayout",
-]
-
-[[package]]
-name = "topolayout-render"
-version = "0.1.1"
-dependencies = [
- "resvg",
  "topolayout",
 ]
 

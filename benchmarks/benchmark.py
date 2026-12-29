@@ -4,16 +4,23 @@ import json
 import math
 import os
 from pathlib import Path
-import platform
 import statistics
 import subprocess
 import sys
 import time
 
 
+# V8 reserves virtual address space for its code and the TypeScript loader.
+ADDRESS_SPACE_MIB = 1024
+MIN_WARMUPS = 50
+WARMUP_ELEMENTS = 100_000
+SAMPLES = 21
+ENGINES = ("topolayout", "pele", "shoal")
+
+
 def invoke(*cmd, data=None):
     proc = subprocess.run(
-        ["prlimit", "--as=536870912", "--cpu=60", "--core=0", "--", *cmd],
+        ["prlimit", f"--as={ADDRESS_SPACE_MIB << 20}", "--cpu=60", "--core=0", "--", *cmd],
         check=True, timeout=90, input=data, stdout=subprocess.PIPE)
     return proc.stdout
 
@@ -23,7 +30,7 @@ def sample_lines(*args):
 
 
 def stats(values):
-    if len(values) != 42 or min(values) <= 0:
+    if len(values) != 2 * SAMPLES or min(values) <= 0:
         raise ValueError("incomplete timing series")
     return (statistics.median(values)/1000,
             sorted(values)[math.ceil(.95*len(values))-1]/1000)
@@ -39,39 +46,65 @@ def workloads():
                 yield kind,size,mode
 
 
-def cases(work, reports):
-    engines = ("topolayout", "shoal")
-    timings = ["case,engine,edges,build_us,p50_us,p95_us,layouts_per_second_at_p50,"
-               "copy_us,allocations,bytes,peak_heap_delta"]
-    with (reports/"samples.csv").open("w") as stream:
+def measure_block(work, engine, args, source, graph, warmups):
+    # Only the native workers provide construction and copy timings.
+    if engine == "pele":
+        output = invoke("node", "--disable-wasm-trap-handler", "--v8-pool-size=1",
+                        "--disable-warning=ExperimentalWarning", "--experimental-transform-types",
+                        "comparisons/time-pele.mjs", source, str(warmups), str(SAMPLES), data=graph)
+        count, times = output.splitlines()
+        return [int(count)], [[], list(map(int, times.split())), []]
+    count, *rows = sample_lines(work/"worker", engine, *args, str(warmups))
+    return count, rows
+
+
+def cases(work, reports, source):
+    header = ["case", "engine", "edges", "build_us", "p50_us", "p95_us",
+              "layouts_per_second_at_p50", "copy_us", "allocations", "bytes", "peak_heap_delta"]
+    with (reports/"samples.csv").open("w") as stream, (reports/"timing.csv").open("w") as summary:
         raw = csv.writer(stream, lineterminator="\n")
         raw.writerow(["case", "engine", "block", "sample", "build_ns", "layout_ns", "copy_ns"])
-        for kind,size,mode in workloads():
-            label = f"{kind}-{size}-{mode}"
-            values = {e: [[],[],[]] for e in engines}
-            edges = None
+        timings = csv.writer(summary, lineterminator="\n")
+        timings.writerow(header)
+        for args in workloads():
+            kind, size, mode = args
+            label = "-".join(args)
+            # Pele has no matching bus routing mode.
+            engines = ENGINES if mode == "off" else ("topolayout", "shoal")
+            graph = invoke(work/"worker", "input", kind, size)
+            inputs = json.loads(graph)
+            edges = len(inputs["pairs"])
+            # Small inputs need more iterations to warm up the JavaScript JIT.
+            # Use the same number of calls in all workers for this graph.
+            warmups = max(MIN_WARMUPS, math.ceil(WARMUP_ELEMENTS / (len(inputs["sizes"]) + edges)))
+            values = {e: [[], [], []] for e in engines}
             # Use fresh processes, reversing the engine order for the second block.
             for block, order in enumerate((engines, engines[::-1])):
                 for engine in order:
-                    count, *rows = sample_lines(work/"worker", engine, kind, size, mode)
-                    if edges is None:
-                        edges = count
-                    if count != edges or len(rows)!=3 or any(len(r)!=21 for r in rows):
+                    count, rows = measure_block(work, engine, args, source, graph, warmups)
+                    expected = [0, SAMPLES, 0] if engine == "pele" else [SAMPLES] * 3
+                    if count != [edges] or list(map(len, rows)) != expected:
                         raise ValueError(f"invalid samples for {label} {engine}")
-                    for i,row in enumerate(zip(*rows)):
-                        raw.writerow([label,engine,block,i,*row])
-                    for dst,src in zip(values[engine],rows):
+                    for i in range(SAMPLES):
+                        raw.writerow([label, engine, block, i, *(r[i] if r else "" for r in rows)])
+                    for dst, src in zip(values[engine], rows):
                         dst.extend(src)
-            for engine in engines:
-                count, (alloc,total,peak) = sample_lines(work/"memory",engine,kind,size,mode)
-                if count!=edges or not 0 < peak <= total:
-                    raise ValueError(f"invalid allocation counters for {label} {engine}")
-                build,layout,copy=values[engine]
-                p50,p95=stats(layout)
-                timings.append(f"{label},{engine},{edges[0]},{stats(build)[0]:.2f},"
-                               f"{p50:.2f},{p95:.2f},{1e6/p50:.1f},{stats(copy)[0]:.2f},"
-                               f"{alloc},{total},{peak}")
-    (reports/"timing.csv").write_text("\n".join(timings)+"\n")
+            for engine in ENGINES:
+                if engine not in engines:
+                    timings.writerow([label, engine, edges] + ["N/A"] * (len(header) - 3))
+                    continue
+                build, layout, copy = values[engine]
+                p50, p95 = stats(layout)
+                build_us = copy_us = alloc = total = peak = ""
+                if engine != "pele":
+                    count, (alloc, total, peak) = sample_lines(work/"memory", engine, *args)
+                    if count != [edges] or not 0 < peak <= total:
+                        raise ValueError(f"invalid allocation counters for {label} {engine}")
+                    build_us = f"{stats(build)[0]:.2f}"
+                    copy_us = f"{stats(copy)[0]:.2f}"
+                timings.writerow([label, engine, edges, build_us, f"{p50:.2f}", f"{p95:.2f}",
+                                  f"{1e6/p50:.1f}", copy_us, alloc, total, peak])
+            summary.flush()
 
 
 def crossings(work, reports):
@@ -143,16 +176,7 @@ if __name__=="__main__":
         cpus=list(os.sched_getaffinity(0))
         if len(cpus)!=1:
             raise SystemExit("Use run.sh to pin all workers first")
-        cargo_metadata=json.loads(subprocess.check_output(
-            ["cargo","+stable","metadata","--format-version","1","--locked","--offline"],text=True))
-        versions={p["name"]:p["version"] for p in cargo_metadata["packages"]}
-        metadata=dict(machine=platform.machine(), platform=platform.system(),
-                      topolayout=versions["topolayout"],shoal=versions["merman-layout-shoal"],
-                      rustc=subprocess.check_output(["rustc","+stable","-V"],text=True).strip(),
-                      cpu=cpus[0], workers=1, address_space_mib=512, cpu_seconds=60,
-                      wall_seconds=90, seed=42, warmups_per_block=3,
-                      samples_per_block=21, order=["topolayout","shoal","shoal","topolayout"])
-        (out/"environment.json").write_text(json.dumps(metadata,indent=2)+"\n")
-        cases(work,out)
+        source = Path(sys.argv[3])
+        cases(work,out,source)
         crossings(work,out)
         calls(work,out,sys.argv[2])

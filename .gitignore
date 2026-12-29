@@ -10,3 +10,4 @@ rustc-ice-*.txt
 /local/
 /tmp/
 __pycache__/
+AGENTS.md

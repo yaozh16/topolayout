@@ -1,76 +1,135 @@
 # [![topolayout · Graph layout for Rust](https://raw.githubusercontent.com/yaozh16/topolayout/main/docs/assets/topolayout.svg)](#quick-start)
 
 <p align="center">
-  <strong>topolayout</strong> is a zero-dependency Rust library for directed graphs.<br>
-  Get node positions and orthogonal paths. Add the Rust renderer to export SVG and PNG images.
+  <strong>topolayout</strong> lays out directed graphs in Rust.<br>
+  Get node positions, orthogonal paths and SVGs without external dependencies.<br>
+  Enable PNG, JSON or the CLI as needed.
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#clibinary">CLI</a> ·
   <a href="https://github.com/yaozh16/topolayout/blob/main/docs/guide.md">Guide</a> ·
   <a href="#examples">Examples</a> ·
   <a href="https://github.com/yaozh16/topolayout/blob/main/docs/gallery.md">Gallery</a> ·
-  <a href="https://github.com/yaozh16/topolayout/blob/main/docs/benchmarks.md">Benchmarks</a>
+  <a href="#benchmarks">Benchmarks</a>
 </p>
 
 ## Examples
 
-Click a diagram to open its Rust `Diagram` example. The CLI draws the same SVG from the linked JSON. For coordinates and routes alone, open the layout example.
+| GPU server | CI/CD pipeline | Worker pools |
+|:---:|:---:|:---:|
+| [![Two NUMA domains with three GPUs each and a two-way link between NICs][gpu-svg]][gpu-svg] | [![Pipeline with parallel checks and an orange retry path from Canary to Build][pipeline-svg]][pipeline-svg] | [![The same queue with 12 workers on the left and three pools on the right][pools-svg]][pools-svg] |
+| Draw the **SVG** with the CLI<br>([JSON input][gpu-json]) or [Rust code][gpu-render].<br>**Layout only** with [Rust code][gpu-layout]. | Draw the **SVG** with the CLI<br>([JSON input][pipeline-json]) or [Rust code][pipeline-render].<br>**Layout only** with [Rust code][pipeline-layout]. | Draw the **SVG** with the CLI<br>([JSON input][pools-json]) or [Rust code][pools-render].<br>**Layout only** with [Rust code][pools-layout]. |
 
-### A six-GPU server without fixed coordinates
+[gpu-svg]: https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/23-gpu-server.json.svg
+[gpu-render]: https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/gpu_server/draw.rs
+[gpu-layout]: https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/gpu_server/main.rs
+[gpu-json]: https://github.com/yaozh16/topolayout/blob/main/examples/input-json/23-gpu-server.json
 
-The NICs line up across NUMA domains, with one port per direction. [Draw the SVG](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/draw_gpu_server.rs), inspect the [layout only](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/gpu_server.rs) or try the [JSON input](https://github.com/yaozh16/topolayout/blob/main/examples/input-json/23-gpu-server.json).
+[pipeline-svg]: https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/24-pipeline.json.svg
+[pipeline-render]: https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/pipeline/draw.rs
+[pipeline-layout]: https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/pipeline/main.rs
+[pipeline-json]: https://github.com/yaozh16/topolayout/blob/main/examples/input-json/24-pipeline.json
 
-[![Two NUMA domains with three GPUs each and a two-way link between NIC 0 and NIC 1](https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/23-gpu-server.json.svg)](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/draw_gpu_server.rs)
+[pools-svg]: https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/25-worker-pools.json.svg
+[pools-render]: https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/worker_pools/draw.rs
+[pools-layout]: https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/worker_pools/main.rs
+[pools-json]: https://github.com/yaozh16/topolayout/blob/main/examples/input-json/25-worker-pools.json
 
-### Trace a failed deployment back to the build
+## Quick Start
 
-Follow the orange retry path from Canary to Build. Arcs mark crossings. [Draw the SVG](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/draw_pipeline.rs), inspect the [layout only](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/pipeline.rs) or try the [JSON input](https://github.com/yaozh16/topolayout/blob/main/examples/input-json/24-pipeline.json).
+Building from source requires Rust 1.90 or later.
 
-[![Deployment pipeline with parallel checks and a retry path from Canary to Build](https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/24-pipeline.json.svg)](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/draw_pipeline.rs)
+<details>
+<summary>How the Rust API, CLI and C library fit together</summary>
 
-### One queue, two levels of detail
+[![The C API and CLI frontend share the JSON adapter. The adapter and renderer both use the layout engine.](https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/28-usage.json.svg)](https://github.com/yaozh16/topolayout/blob/main/examples/input-json/28-usage.json)
 
-Compare 12 workers on the left with three pools on the right. Aggregation merges 24 paths into six. `show_members(true)` keeps each worker visible inside its pool. [Draw the SVG](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/draw_worker_pools.rs), inspect the [layout only](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/worker_pools.rs) or try the [JSON input](https://github.com/yaozh16/topolayout/blob/main/examples/input-json/25-worker-pools.json).
+</details>
 
-[![The same queue with 12 workers sharing routes on the left and three pools listing their members on the right](https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/25-worker-pools.json.svg)](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/draw_worker_pools.rs)
+### CLI/binary
 
-## Quick start
+#### Install
 
-Use Rust 1.90 or later. Choose the crate that produces the output your application needs.
+On x86-64 or ARM64 Linux with glibc, install the prebuilt CLI from GitHub Releases without Rust or Cargo.
 
-[![In Rust, use topolayout for layout geometry, topolayout-render for SVG or PNG, and topolayout-json for JSON requests. C and C++ applications use topolayout-ffi for JSON requests. The topolayout CLI converts JSON or C4-PlantUML to JSON, SVG or PNG.](examples/output-svg/28-usage.json.svg)](examples/input-json/28-usage.json)
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/yaozh16/topolayout/releases/latest/download/topolayout-installer.sh | sh
+```
 
-### Save an SVG or PNG with `Diagram`
+The installer puts `topolayout` in `$CARGO_HOME/bin` or `~/.cargo/bin`. If your shell cannot find the command, open a new terminal.
+
+You can also build the CLI from source with Cargo.
+
+```sh
+cargo install topolayout --features cli
+```
+
+#### Usage
+
+##### Print the Layout as JSON (Default)
+
+```sh
+echo '{"nodes":[{"id":"API"},{"id":"DB"}],"edges":[{"source":"API","target":"DB"}]}' \
+  | topolayout layout
+
+topolayout layout examples/input-json/01-services.json
+```
+
+##### Save the Layout as JSON
+
+```sh
+topolayout layout examples/input-json/01-services.json -o layout.json
+```
+
+##### Export SVG or PNG
+
+```sh
+echo '{"nodes":[{"id":"API"},{"id":"DB"}],"edges":[{"source":"API","target":"DB"}]}' \
+  | topolayout layout -o api.svg
+
+topolayout layout examples/input-json/01-services.json -o services.png
+```
+
+<details>
+<summary>More Details</summary>
+
+- [CLI options](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#command-line)
+- [JSON request and response](https://github.com/yaozh16/topolayout/blob/main/docs/interface.md)
+- [Sample input](https://github.com/yaozh16/topolayout/blob/main/examples/input-json/01-services.json)
+
+</details>
+
+### Rust
+
+#### Install/Integration
+
+For layout only, add this to `Cargo.toml`.
 
 ```toml
 [dependencies]
-topolayout-render = { git = "https://github.com/yaozh16/topolayout.git" }
+topolayout = "0.2"
 ```
 
-```rust,no_run
-use topolayout_render::{Diagram, Icon};
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut diagram = Diagram::new();
-    diagram.add_node("CPU 0", 132., 48.)?.icon(Icon::Cpu);
-    diagram.node("GPU 0")?.icon(Icon::Gpu).fill("#dff7f1");
-    diagram.add_edge("CPU 0", "GPU 0")?.stroke("#007e73");
-    diagram.save_as("hardware.svg")?; // Use "hardware.png" for PNG.
-    Ok(())
-}
-```
-
-Browse the [built-in icons](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#built-in-icons) or run the [two-GPU example](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-render/examples/styled.rs) with `cargo run --release -p topolayout-render --example styled`.
-
-### Get geometry with `Graph`
-
-Add the Git dependency to your `Cargo.toml` or use a [local path](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#rust-sdk).
+For SVG, enable `render`.
 
 ```toml
 [dependencies]
-topolayout = { git = "https://github.com/yaozh16/topolayout.git" }
+topolayout = { version = "0.2", features = ["render"] }
 ```
+
+| Output | Cargo feature | Rust API |
+|---|---|---|
+| Node positions and edge paths | None | `topolayout::Graph` |
+| JSON requests and results | `json` | `topolayout::json::compute` |
+| SVG | `render` | `topolayout::render::Diagram` |
+| SVG and PNG | `png` | `Diagram::save_as` |
+
+#### Usage
+
+##### Generate Layout Only
 
 ```rust
 use topolayout::{Graph, LayoutError};
@@ -90,41 +149,182 @@ fn main() -> Result<(), LayoutError> {
 }
 ```
 
-The default layout runs from top to bottom, with the origin at the top left. Use the IDs returned during graph construction to retrieve each node's rectangle and each edge's points.
+##### Generate Layout and Save as JSON
 
-Directed multigraphs can have cycles, edges in both directions, parallel edges, self-loops and disconnected components. The guide covers [direction and spacing](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#rust-sdk), [ports and constraints](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#constraints-and-grids) and [custom algorithms](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#custom-algorithms-and-incremental-layout).
+Enable `features = ["json"]` in `Cargo.toml`.
 
-### Use the CLI
+```rust
+use topolayout::json;
 
-Run this command from the repository root to lay out the [graph in the banner](https://github.com/yaozh16/topolayout/blob/main/examples/input-json/01-services.json).
-
-```sh
-cargo run --release -p topolayout-cli -- layout examples/input-json/01-services.json
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let request = br#"{
+        "nodes": [{"id": "API"}, {"id": "DB"}],
+        "edges": [{"source": "API", "target": "DB"}]
+    }"#;
+    std::fs::write("layout.json", json::compute(request)?)?;
+    Ok(())
+}
 ```
 
-The [JSON response](https://github.com/yaozh16/topolayout/blob/main/docs/interface.md) contains six rectangles in `nodes` and eight paths in `edges`. The single entry in `jumps` marks the arc on the path from API to Queue.
+##### Generate Layout and Save as SVG/PNG
 
-To [export an image](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#command-line) with the default styling, append `-o services.svg` or `-o services.png` to the command. The banner uses the same layout with custom colors and icons.
+```rust,no_run
+use topolayout::render::{Diagram, Icon};
 
-The [C API](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#c-api-and-dynamic-loading) accepts the same JSON request and returns the same geometry.
-
-## Layout and performance
-
-Browse the [gallery](https://github.com/yaozh16/topolayout/blob/main/docs/gallery.md) for runnable inputs and individual SVGs. To time 1,000 layouts of the same tree and draw the final result, use Node.js 22 and Cargo.
-
-```sh
-node benchmarks/examples.mjs --repeat 1000 examples/input-json/02-tree.json
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut diagram = Diagram::new();
+    diagram.add_node("CPU 0", 132., 48.)?.icon(Icon::Cpu);
+    diagram.node("GPU 0")?.icon(Icon::Gpu).fill("#dff7f1");
+    diagram.add_edge("CPU 0", "GPU 0")?.stroke("#007e73");
+    diagram.save_as("hardware.svg")?;
+    Ok(())
+}
 ```
 
-Open `target/layouts/topolayout/tree.svg`. Omit the file name to run all examples. See [engine selection](https://github.com/yaozh16/topolayout/blob/main/docs/benchmarks.md#run-examples) to repeat a case with Shoal or Pele.
+For PNG, use `features = ["png"]` and save to `hardware.png`.
 
-| Graph | Nodes / edges | Bundling | topolayout | Shoal |
-|---|---:|:---:|---:|---:|
-| 44-channel fan-out | 46 / 132 | Auto | 91.80 µs | 2.02 ms |
-| Branching graph | 100 / 196 | Off | 524.40 µs | 3.27 ms |
-| Branching graph | 1,000 / 1,996 | Off | 10.71 ms | 250.42 ms |
+<details>
+<summary>More Details</summary>
 
-See the [full results and reproduction steps](https://github.com/yaozh16/topolayout/blob/main/docs/benchmarks.md).
+- [Direction and spacing](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#rust-sdk)
+- [Ports and constraints](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#constraints-and-grids)
+- [Custom layout algorithms](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#custom-algorithms-and-incremental-layout)
+- [Built-in icons](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#built-in-icons)
+- Run the [two-GPU example](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/examples/styled/draw.rs) with `cargo run --release --features render --example draw_styled`.
+
+</details>
+
+### C-ABI
+
+#### Install/Integration
+
+##### Install the Linux Shared Library
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf \
+  https://github.com/yaozh16/topolayout/releases/latest/download/topolayout-ffi-installer.sh | sh
+```
+
+##### Locate the Library
+
+Check the installer's output for `libtopolayout_ffi.so` or search both `~/.cargo/lib` and `~/.cargo/bin`.
+
+```sh
+find "${CARGO_HOME:-$HOME/.cargo}" -maxdepth 2 -name libtopolayout_ffi.so
+```
+
+If `dlopen` cannot find the library, add its directory to `LD_LIBRARY_PATH` before starting your program. Replace `$HOME/.cargo/lib` with the directory you found.
+
+```sh
+export LD_LIBRARY_PATH="$HOME/.cargo/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
+
+With cargo-dist's experimental `install-libraries` option, the installer may put the library alongside executables and update `PATH`. Linux uses a separate search path for shared libraries.
+
+#### Usage
+
+##### Load the Library and Compute a Layout
+
+Save this standalone C example as `layout.c`.
+
+```c
+#include <dlfcn.h>
+#include <stdint.h>
+#include <stdio.h>
+
+typedef struct {
+    const uint8_t *data;
+    size_t len;
+} topolayout_buffer;
+
+int main(void) {
+    void *lib = dlopen("libtopolayout_ffi.so", RTLD_NOW | RTLD_LOCAL);
+    if (!lib) {
+        fprintf(stderr, "%s\n", dlerror());
+        return 1;
+    }
+
+    uint32_t (*version)(void) = dlsym(lib, "topolayout_abi_version");
+    uint32_t (*compute)(const uint8_t *, size_t, topolayout_buffer *) =
+        dlsym(lib, "topolayout_compute");
+    void (*release)(topolayout_buffer *) = dlsym(lib, "topolayout_free");
+    if (!version || version() != 1 || !compute || !release) {
+        fputs("Expected topolayout C ABI v1\n", stderr);
+        dlclose(lib);
+        return 1;
+    }
+
+    const uint8_t request[] =
+        "{\"nodes\":[{\"id\":\"API\"},{\"id\":\"DB\"}],"
+        "\"edges\":[{\"source\":\"API\",\"target\":\"DB\"}]}";
+    topolayout_buffer out = {0};
+    uint32_t status = compute(request, sizeof request - 1, &out);
+
+    FILE *stream = status == 0 ? stdout : stderr;
+    if (out.len) fwrite(out.data, 1, out.len, stream);
+    fputc('\n', stream);
+    release(&out);
+    dlclose(lib);
+    return status != 0;
+}
+```
+
+##### Compile and Run
+
+```sh
+cc -std=c11 layout.c -ldl -o layout
+./layout
+```
+
+<details>
+<summary>More Details</summary>
+
+- [C API and dynamic loading](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#c-api-and-dynamic-loading)
+- [C header and status codes](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout-ffi/include/topolayout.h)
+- [JSON request and response](https://github.com/yaozh16/topolayout/blob/main/docs/interface.md)
+
+</details>
+
+## Benchmarks
+
+### Layout Quality
+
+Totals across 17 graphs with edge bundling off. The 44-channel graph accounts for most of the crossings and overlapping edge length in Pele and Shoal.
+
+| Metric | topolayout | Pele | Shoal |
+|---|---:|---:|---:|
+| Overlapping node pairs | 0 | 0 | 0 |
+| Edges through unrelated nodes | 0 | 0 | 0 |
+| Edge crossings | 18 | 895 | 2,849 |
+| Crossings marked by line jumps | 18 | 0 | 0 |
+| Overlapping edge length | 0 | 81,106 | 600,428 |
+| Bends | 392 | 438 | 658 |
+| Total edge length | 319,385 | 397,415 | 720,074 |
+| Layout area | 9,695,832 | 9,059,669 | 21,154,288 |
+
+| topolayout | Pele | Shoal |
+|:---:|:---:|:---:|
+| [![Nine nodes and 18 edges with line jumps at every crossing][topolayout-crossings]][topolayout-crossings] | [![The same graph routed by Pele][pele-crossings]][pele-crossings] | [![The same graph routed by Shoal][shoal-crossings]][shoal-crossings] |
+| 18 crossings · 18 marked | 12 crossings · 0 marked | 12 crossings · 0 marked |
+
+[topolayout-crossings]: https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/15-crossings.json.svg
+[pele-crossings]: https://raw.githubusercontent.com/yaozh16/topolayout/main/docs/assets/pele-crossings.svg
+[shoal-crossings]: https://raw.githubusercontent.com/yaozh16/topolayout/main/docs/assets/shoal-crossings.svg
+
+### Performance
+
+Median layout time with edge bundling off.
+
+| Graph | Nodes | Edges | topolayout (ms) | Pele (ms) | Shoal (ms) |
+|---|---:|---:|---:|---:|---:|
+| Binary tree | 100 | 99 | 0.104 | 0.272 | 0.329 |
+| Binary tree | 1,000 | 999 | 1.830 | 3.386 | 4.777 |
+| Branching DAG | 100 | 196 | 1.432 | 1.848 | 3.284 |
+| Branching DAG | 1,000 | 1,996 | 175.798 | 43.493 | 243.720 |
+| Cyclic graph | 100 | 118 | 0.189 | 0.483 | 0.509 |
+| Cyclic graph | 1,000 | 1,198 | 2.713 | 8.860 | 8.605 |
+
+[Full results and reproduction steps](https://github.com/yaozh16/topolayout/blob/main/docs/benchmarks.md)
 
 ## Development
 

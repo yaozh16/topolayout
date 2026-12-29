@@ -31,13 +31,14 @@ topolayout/ — Public documentation and runnable examples
 │   │   ├── [x] 24-pipeline.json — A deployment pipeline with a labeled retry edge
 │   │   ├── [x] 25-worker-pools.json — Compares twelve workers with three pools in two sibling groups
 │   │   ├── [x] 26-styled.json — Built-in icons and colors for a hardware diagram
-│   │   └── [x] 27-member-detail.json — Selective member visibility for aggregates and collapsed groups
+│   │   ├── [x] 27-member-detail.json — Selective member visibility for aggregates and collapsed groups
+│   │   └── [x] 28-usage.json — How the Rust API, CLI and C library share the layout engine
 │   ├── [x] input-puml/ — Demonstrates C4 diagrams
 │   │   ├── [x] 01-system-context.puml — Command-line users and native applications that use Topolayout
 │   │   ├── [x] 02-containers.puml — Gallery generation with Node.js and the CLI
-│   │   ├── [x] 03-cli-components.puml — CLI modules and their calls to workspace dependencies
+│   │   ├── [x] 03-cli-components.puml — CLI modules and their calls to the Rust API
 │   │   ├── [x] 04-layout-components.puml — Layered placement, routing and edge labels in the Rust SDK
-│   │   └── [x] 05-topolayout-crates.puml — Dependencies between Topolayout workspace crates
+│   │   └── [x] 05-topolayout-crates.puml — Rust features and the separate C library
 │   └── [x] output-svg/ — Shows each JSON and C4 example as a standalone SVG
 │       ├── [x] 01-services.json.svg — A horizontal service dependency graph
 │       ├── [x] 02-tree.json.svg — Parent and child alignment
@@ -66,11 +67,12 @@ topolayout/ — Public documentation and runnable examples
 │       ├── [x] 25-worker-pools.json.svg — One drawing of the queue before and after aggregation
 │       ├── [x] 26-styled.json.svg — A styled CPU and two GPUs in one domain
 │       ├── [x] 27-member-detail.json.svg — Two worker pools with different detail levels and a collapsed storage group
+│       ├── [x] 28-usage.json.svg — How the Rust API, CLI and C library share the layout engine
 │       ├── [x] 01-system-context.puml.svg — Command-line users and native applications that use Topolayout
 │       ├── [x] 02-containers.puml.svg — Gallery generation with Node.js and the CLI
-│       ├── [x] 03-cli-components.puml.svg — CLI modules and their calls to workspace dependencies
+│       ├── [x] 03-cli-components.puml.svg — CLI modules and their calls to the Rust API
 │       ├── [x] 04-layout-components.puml.svg — Layered placement, routing and edge labels in the Rust SDK
-│       └── [x] 05-topolayout-crates.puml.svg — Dependencies between Topolayout workspace crates
+│       └── [x] 05-topolayout-crates.puml.svg — Rust features and the separate C library
 └── [x] docs/ — Documents usage, architecture and evaluation
     ├── [x] guide.md — Explains how to use the SDK, CLI and C API
     ├── [x] interface.md — Specifies JSON v1 requests and responses
@@ -83,6 +85,8 @@ topolayout/ — Public documentation and runnable examples
     │   └── [x] doc-layout.md — Maps documentation paths to their purposes
     ├── [x] assets/ — Supplies project artwork
     │   ├── [x] icons.svg — Shows built-in node icons with their JSON names
+    │   ├── [x] pele-crossings.svg — Shows Pele routes for the crossing comparison
+    │   ├── [x] shoal-crossings.svg — Shows Shoal routes for the crossing comparison
     │   └── [x] topolayout.svg — Illustrates service dependencies in the README banner
     └── [x] decisions/ — Records engineering decisions
         └── [x] verifications/ — Records decisions on validation

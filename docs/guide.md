@@ -2,11 +2,13 @@
 
 [Home](../README.md) · [Rust SDK](#rust-sdk) · [SVG, PNG and icons](#draw-an-svg-or-png-in-rust) · [Routing](#alignment-and-line-jumps) · [Groups](#nested-groups) · [Views and IDs](#aggregation-and-original-ids) · [CLI](#command-line) · [C API](#c-api-and-dynamic-loading)
 
-The `topolayout` crate uses only the standard library and requires Rust 1.90 or later. Run the commands in this guide from the repository root.
+Building `topolayout` from source requires Rust 1.90 or later. The default build uses only the standard library. Run the commands in this guide from the repository root.
 
 ## Rust SDK
 
-The first public release is planned as `0.1.0`. Once it is available on crates.io, use `topolayout = "0.1.0"` in your application's `Cargo.toml`.
+Add `topolayout = "0.2"` under `[dependencies]` in your application's `Cargo.toml`. The crate root and `topolayout::core` both expose the layout API. No features are required.
+
+Enable features in the same dependency entry. For example, `topolayout = { version = "0.2", features = ["render", "json"] }` adds SVG drawing and JSON input without the PNG rasterizer or command-line parser.
 
 For local development, use a path dependency. This example assumes the two repositories share a parent directory.
 
@@ -46,19 +48,19 @@ Give each node a unique name. Add both endpoints before you add an edge. If you 
 
 Use `topolayout::TextLayout::measure(text, &config)?` to get the rectangle and display lines for a node or caption. Pass `size.width` and `size.height` to `Graph::add_node`. The engine estimates character widths without loading system fonts.
 
-For JSON input, `topolayout_json::PreparedRequest::parse(bytes)?` exposes the core inputs through `graph()`, `options()` and `view_spec()`. Call `layout()?` once. Use `drawing.geometry()` for rendering and `drawing.to_json()?` for JSON with the original IDs, text and view mappings. For a graph you build directly, `topolayout_json::encode(&layout, &options, &node_ids, &group_ids)?` takes a computed `LayoutResult` and ID slices in insertion order.
+Enable `json` to process a UTF-8 request with `topolayout::json::compute(bytes)?`. To reuse a graph, call `topolayout::json::PreparedRequest::parse(bytes)?`. The result exposes `graph()`, `options()` and `view_spec()`. Call `layout()?` once per drawing. Use `drawing.geometry()` for rendering and `drawing.to_json()?` for JSON with the original IDs, text and view mappings. For a graph you build directly, `topolayout::json::encode(&layout, &options, &node_ids, &group_ids)?` takes a computed `LayoutResult` and ID slices in insertion order.
 
 ## Draw an SVG or PNG in Rust
 
-For geometry alone, use `topolayout::Graph`. To draw a diagram, add `topolayout-render` to your application. It uses `topolayout` for geometry and `resvg` for PNG output.
+Enable `render` for SVG drawing with no third-party dependencies. Enable `png` for both SVG and PNG. Only the PNG exporter needs `resvg`.
 
 ```toml
 [dependencies]
-topolayout-render = { git = "https://github.com/yaozh16/topolayout.git" }
+topolayout = { version = "0.2", features = ["render"] }
 ```
 
 ```rust,no_run
-use topolayout_render::{Diagram, Icon};
+use topolayout::render::{Diagram, Icon};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = Diagram::new();
@@ -70,20 +72,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`save_as` uses the file extension to select SVG or PNG. Use `graph.save_as("hardware.png")?` for PNG. A missing or unsupported extension returns `InvalidInput`.
+`save_as` uses the file extension to select SVG or PNG. For PNG, change the dependency to `features = ["png"]` and call `graph.save_as("hardware.png")?`. Without `png`, that call returns `Unsupported` and leaves the file untouched. A missing or unknown extension returns `InvalidInput`.
 
 `add_node` keeps the supplied dimensions. `node` estimates a width from the label and reserves room for an icon. Use `graph.svg()?` to get a string or `graph.layout()?` to get the geometry. If you already have a layout, pass it to `Svg::new` with `Styles` and your node and group labels.
 
-Set the page color with `diagram.background("#f4f7fc")` or a JSON style rule such as `{"background": "#f4f7fc"}`. Use `add_labeled_edge("Canary", "Build", "retry build")?` to reserve space for a caption. On that edge, `stroke` colors the route and arrowhead, `fill` colors the caption background and `color` sets its text. See the [deployment pipeline](../crates/topolayout-render/examples/draw_pipeline.rs).
+Set the page color with `diagram.background("#f4f7fc")` or a JSON style rule such as `{"background": "#f4f7fc"}`. Use `add_labeled_edge("Canary", "Build", "retry build")?` to reserve space for a caption. On that edge, `stroke` colors the route and arrowhead, `fill` colors the caption background and `color` sets its text. See the [deployment pipeline](../crates/topolayout/examples/pipeline/draw.rs).
 
-The [Rust example](../crates/topolayout-render/examples/styled.rs) and [JSON example](../examples/input-json/26-styled.json) below draw the same pair of GPUs. Click the image to see the Rust code.
+The [Rust example](../crates/topolayout/examples/styled/draw.rs) and [JSON example](../examples/input-json/26-styled.json) below draw the same pair of GPUs. Click the image to see the Rust code.
 
-[![Two GPUs connected to a CPU in one NUMA domain](../examples/output-svg/26-styled.json.svg)](../crates/topolayout-render/examples/styled.rs)
+[![Two GPUs connected to a CPU in one NUMA domain](../examples/output-svg/26-styled.json.svg)](../crates/topolayout/examples/styled/draw.rs)
 
 ```sh
-cargo run --release -p topolayout-render --example styled
-cargo run --release -p topolayout-cli -- layout examples/input-json/26-styled.json -o devices.svg
-cargo run --release -p topolayout-cli -- layout examples/input-json/26-styled.json -o devices.png
+cargo run --release --features render --example draw_styled
+cargo run --release --features cli -- layout examples/input-json/26-styled.json -o devices.svg
+cargo run --release --features cli -- layout examples/input-json/26-styled.json -o devices.png
 ```
 
 ### Fit nodes and captions to text
@@ -91,7 +93,7 @@ cargo run --release -p topolayout-cli -- layout examples/input-json/26-styled.js
 Use `add_text_node` and `add_text_edge` to measure text and reuse the same lines for SVG and PNG. This example fixes the node width and lets the height grow. The edge label uses its natural size.
 
 ```rust
-use topolayout_render::{Diagram, Dimension, TextConfig};
+use topolayout::render::{Diagram, Dimension, TextConfig};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut diagram = Diagram::new();
@@ -122,7 +124,7 @@ To put an icon above its label, chain `.icon(Icon::Scan).icon_position(IconPosit
 By default, an aggregate or collapsed group shows its own name. Use `show_members_for("Pool A", true)` to reveal one pool, or `show_members(true)` for the entire view. A named setting takes precedence over the view default regardless of call order. Set it to `false` to keep a specific pool compact.
 
 ```rust
-use topolayout_render::{Diagram, LayoutError, Size, ViewSpec};
+use topolayout::render::{Diagram, LayoutError, Size, ViewSpec};
 
 fn main() -> Result<(), LayoutError> {
     let mut diagram = Diagram::new();
@@ -146,22 +148,25 @@ For an existing group, use `spec.collapse_with_size(group_id, size)?` in place o
 The renderer uses `origins.nodes` to lay out members with the SDK grid. Internal edges stay hidden. Changing detail keeps the same outer geometry and edge mappings. For SVG and PNG exports, set [`show_members`](interface.md#aggregation-and-collapse) on each JSON aggregate or collapsed group.
 
 ```sh
-cargo run --release -p topolayout-cli -- layout examples/input-json/27-member-detail.json -o member-detail.svg
+cargo run --release --features render --example draw_member_detail
+cargo run --release --features cli -- layout examples/input-json/27-member-detail.json -o member-detail.svg
 ```
+
+In the [Rust drawing](../crates/topolayout/examples/member_detail/draw.rs), `db` identifies the group and `Storage` is its title. The graph reserves room for the measured title. After collapse, `Svg` uses the group title for the visible node and the original labels `East` and `West` for its members.
 
 [![Pool A and Storage show their members while Pool B stays compact](../examples/output-svg/27-member-detail.json.svg)](../examples/input-json/27-member-detail.json)
 
 ### Compare two groups in one diagram
 
-The [Rust example](../crates/topolayout-render/examples/draw_worker_pools.rs) and [JSON input](../examples/input-json/25-worker-pools.json) place two copies of the queue side by side. The left group shows every worker. Only the right group's workers appear in the three aggregates. One call to `view.save_as("worker-pools.svg")?` draws the [whole comparison](gallery.md#worker-pools).
+The [Rust example](../crates/topolayout/examples/worker_pools/draw.rs) and [JSON input](../examples/input-json/25-worker-pools.json) place two copies of the queue side by side. The left group shows every worker. Only the right group's workers appear in the three aggregates. One call to `view.save_as("worker-pools.svg")?` draws the [whole comparison](gallery.md#worker-pools).
 
-Use `add_labeled_node("left-W01", 68., 28., "W01")?` to give a node a distinct ID while showing the same label on both sides. In JSON, use `id` and `text`. The example uses `align(Axis::Y, &panels)` and `equal_group_size(&panels)` to keep the frames aligned.
+Use `add_labeled_node("left-W01", 68., 28., "W01")?` to give a node a distinct ID while showing the same label on both sides. In JSON, use `id` and `text`. The example uses `align` and `equal_group_size` to keep the frames aligned.
 
 ### Combine layouts on one canvas
 
 For independently computed layouts, set the `Canvas` background before drawing. Call `diagram.drawing(&layout).draw_into(&mut canvas, x, y)?` for the original layout and `view.drawing()?.draw_into(&mut canvas, x, y)?` for the projection. Each offset places the layout's origin without adding page margins. The canvas shares arrow definitions across drawings.
 
-Use `canvas.save_as(path)?` to write the result. For custom decorations, `std::fmt::Write` writes raw SVG into the canvas. Wrap user text in `topolayout_render::Label` when inserting it into an SVG text element.
+Use `canvas.save_as(path)?` to write the result. For custom decorations, `std::fmt::Write` writes raw SVG into the canvas. Wrap user text in `topolayout::render::Label` when inserting it into an SVG text element.
 
 ## Geometry
 
@@ -321,16 +326,19 @@ The SDK applies constraints after the initial placement. Conflicting constraints
 
 ## Command line
 
+On x86-64 or ARM64 Linux with glibc, install the [prebuilt CLI](../README.md#clibinary) without Rust or Cargo. The installer uses `$CARGO_HOME/bin` or `~/.cargo/bin`. Set `TOPOLAYOUT_NO_MODIFY_PATH=1` to leave your shell's `PATH` unchanged.
+
+To build from source, run `cargo install topolayout --features cli`. From a checkout, use `cargo install --path crates/topolayout --features cli`. Both the prebuilt CLI and the `cli` feature include JSON, SVG and PNG support.
+
 Run `topolayout layout` with one UTF-8 [JSON request](interface.md) or [C4-PlantUML diagram](../examples/input-puml/). The CLI writes JSON by default. Use `-o` or `--output` with a `.svg` or `.png` file name to render the graph.
 
 In JSON, `{"id": "A"}` gives you a 96 × 40 node. Use `{"id": "A", "width": 120, "height": "auto"}` for [automatic wrapping](interface.md#text-layout). Set `node_defaults` once to change the size for the graph. In the [service example](../examples/input-json/01-services.json), the nodes share a height of 56 and only Gateway overrides the width.
 
 ```sh
-cargo build -p topolayout-cli --release
-target/release/topolayout layout examples/input-json/01-services.json
-target/release/topolayout layout examples/input-json/01-services.json -o services.svg
-target/release/topolayout layout examples/input-json/17-numa.json -o numa.png
-target/release/topolayout layout --format svg < examples/input-json/19-aggregate.json > aggregate.svg
+topolayout layout examples/input-json/01-services.json
+topolayout layout examples/input-json/01-services.json -o services.svg
+topolayout layout examples/input-json/17-numa.json -o numa.png
+topolayout layout --format svg < examples/input-json/19-aggregate.json > aggregate.svg
 ```
 
 Omit a file name or use `-` for standard input or output. Use `-f` or `--format` with `json`, `svg` or `png` to select the format for a pipe or override the file extension. On failure, the CLI writes a diagnostic to stderr and returns a nonzero exit status.
@@ -340,14 +348,14 @@ SVG and PNG show the same nodes, groups, membership regions and [line jumps](int
 ### C4-PlantUML
 
 ```sh
-target/release/topolayout layout examples/input-puml/01-system-context.puml -o context.svg
-target/release/topolayout layout examples/input-puml/02-containers.puml -o containers.png
-target/release/topolayout layout < examples/input-puml/03-cli-components.puml
+topolayout layout examples/input-puml/01-system-context.puml -o context.svg
+topolayout layout examples/input-puml/02-containers.puml -o containers.png
+topolayout layout < examples/input-puml/03-cli-components.puml
 ```
 
 The CLI recognizes `.puml` files and input that starts with `@startuml`. JSON v1 uses aliases as IDs. C4 diagrams use independent routes with the default line jumps. SVG and PNG include names, descriptions, technologies and relationship labels.
 
-The CLI builds a `topolayout::Graph` directly from the C4 elements and directions. `topolayout_render::c4::Artwork` supplies card sizes and edge labels. JSON, SVG and PNG use the same selected layout.
+The CLI converts C4 elements and directions into a JSON layout request. `topolayout::render::c4::Artwork` supplies card sizes and edge labels. JSON, SVG and PNG use the same selected layout.
 
 Use one statement per line. The CLI recognizes the built-in C4 context, container and component includes locally. It does not run Java, execute a preprocessor or load other includes.
 
@@ -409,33 +417,53 @@ Changing the options invalidates the cache. Groups, position constraints, explic
 
 ```sh
 cargo run --release --example diamond
-cargo test --workspace --release
-cargo clippy --workspace --release --all-targets -- -D warnings
+bash scripts/check-features.sh
+cargo clippy --workspace --release --all-features --all-targets -- -D warnings
 cargo tree -p topolayout --edges normal
 bash scripts/release.sh
 ```
 
+The feature checks build the default SDK in isolation, test each optional format and run the full workspace suite. They check that the default SDK and SVG renderer have no external build or runtime dependencies. CI also compares the stripped `diamond` executable with the same example from the first parent commit.
+
 The local Linux packaging script requires Rust, Clippy, rustfmt, a C compiler, Python 3, `flock`, `tar` and `sha256sum`. It runs workspace tests and checks the C clients. It writes the SDK `.crate`, CLI, static and shared libraries, header, licenses, documentation and examples to `target` with a SHA-256 checksum. All build steps run locally.
+
+### CLI and FFI releases
+
+Pushing a tag that matches the workspace version triggers the [release workflow](../.github/workflows/release.yml). GitHub Actions builds the CLI and FFI separately on x86-64 and ARM64 Linux. It tests both installers on each architecture and publishes the archives, checksums, `topolayout-installer.sh` and `topolayout-ffi-installer.sh` to GitHub Releases. Publishing to crates.io is separate.
+
+Use the cargo-dist version pinned in [dist-workspace.toml](../dist-workspace.toml). After changing dist settings, run `dist generate` and commit the updated workflow.
+
+These commands check the release plan and test both installers on your Linux host without publishing.
+
+```sh
+dist generate --check
+dist plan
+dist build --artifacts=all --target "$(rustc -vV | sed -n 's/^host: //p')"
+bash scripts/check-dist.sh
+```
+
+The check uses `jq` and a C compiler. It installs from `target/distrib` into a temporary home directory. It compares the installed CLI's output with the output of a C client that uses the packaged header and installed shared library.
 
 ## Regenerate the gallery
 
-Run a Rust drawing command from the repository root to write an SVG in the current directory. Each diagram links to the equivalent JSON export command in the gallery. The layout examples print geometry and original IDs.
+Every [JSON input](../examples/input-json/) has two standalone [Rust examples](../crates/topolayout/examples/). Run them from the repository root. Each `main.rs` prints geometry with the default features. Each `draw.rs` writes an SVG using the `render` feature. Both programs build the graph directly in Rust.
 
 | Diagram | Draw the SVG | Inspect the layout |
 |---|---|---|
-| [Multi-GPU server](gallery.md#multi-gpu-server) | `cargo run --release -p topolayout-render --example draw_gpu_server` | `cargo run --release --example gpu_server` |
-| [Deployment pipeline](gallery.md#deployment-pipeline) | `cargo run --release -p topolayout-render --example draw_pipeline` | `cargo run --release --example pipeline` |
-| [Worker pools](gallery.md#worker-pools) | `cargo run --release -p topolayout-render --example draw_worker_pools` | `cargo run --release --example worker_pools` |
+| [Multi-GPU server](gallery.md#multi-gpu-server) | `cargo run --release --features render --example draw_gpu_server` | `cargo run --release --example gpu_server` |
+| [Deployment pipeline](gallery.md#deployment-pipeline) | `cargo run --release --features render --example draw_pipeline` | `cargo run --release --example pipeline` |
+| [Worker pools](gallery.md#worker-pools) | `cargo run --release --features render --example draw_worker_pools` | `cargo run --release --example worker_pools` |
 
-To rebuild all images and the gallery index, run the generator with Node.js 22 and Cargo.
+To change an example, edit its JSON input. To add one, create a file such as `29-new-case.json`. Run these commands with Node.js 22, Cargo and rustfmt.
 
 ```sh
+node scripts/codegen/generate.mjs
 node scripts/gallery/generate.mjs
 ```
 
-The generator compares each paired Rust example and CLI export byte for byte. It stops if the SVGs differ. The README and gallery share one [SVG file](../examples/output-svg/) per example. The generator also refreshes the [icon reference](#built-in-icons).
+The [first script](../scripts/codegen/generate.mjs) writes the two sources under `crates/topolayout/examples/new_case/` and registers `draw_new_case` in the crate manifest. Cargo discovers `new_case` automatically. Run `node scripts/codegen/generate.mjs --check` to check for stale sources without changing them. Generating code is a repository maintenance step. Building and running the examples needs only Cargo and Rust.
 
-To add a gallery entry, place a numbered example in [input-json](../examples/input-json/) or [input-puml](../examples/input-puml/) and rerun the generator. The [captions](../scripts/gallery/generate.mjs) set the category, title and description.
+The [gallery script](../scripts/gallery/generate.mjs) runs both examples for each input. It compares the full layout with the JSON adapter and the SVG with the CLI export, byte for byte. It also updates the [gallery](gallery.md), [images](../examples/output-svg/) and [icon reference](#built-in-icons). Unstyled graphs keep the gallery theme. The [PUML inputs](../examples/input-puml/) go directly through the CLI. Set the category, title and description in the gallery script's caption list.
 
 To time repeated layout calls on the same examples, see [Run examples](benchmarks.md#run-examples).
 

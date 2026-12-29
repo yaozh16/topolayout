@@ -1,0 +1,35 @@
+name: Verify the CLI and FFI installers
+
+on:
+  workflow_call:
+    inputs:
+      plan:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      matrix: ${{ fromJSON(inputs.plan).ci.github.artifacts_matrix }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: artifacts-build-local-*
+          path: target/distrib/
+          merge-multiple: true
+      - name: Install dist
+        shell: bash
+        run: ${{ matrix.install_dist.run }}
+      # The global build runs in parallel. Generate the installers from the same
+      # uploaded archives and checksums, without rebuilding either package.
+      - name: Generate and test the installers
+        run: |
+          dist build --artifacts=global --tag="$GITHUB_REF_NAME"
+          bash scripts/check-dist.sh

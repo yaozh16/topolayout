@@ -5,7 +5,7 @@ skinparam defaultFontName "DejaVu Sans"
 title How Topolayout builds the example gallery
 
 Person(maintainer, "Maintainer", "Rebuilds the gallery after updating the examples")
-System_Ext(cargo, "Cargo", "Compiles topolayout-cli")
+System_Ext(cargo, "Cargo", "Builds the Topolayout CLI")
 
 System_Boundary(gallery, "Example gallery") {
     Container(generator, "Gallery generator", "Node.js process", "generate.mjs builds the index\nrender.mjs draws JSON graphs\npaths.mjs draws the edges")
@@ -13,7 +13,7 @@ System_Boundary(gallery, "Example gallery") {
 }
 
 Rel(maintainer, generator, "Runs the script", "node scripts/gallery/generate.mjs")
-Rel(generator, cargo, "Builds the CLI and gets the executable path", "cargo build --release")
+Rel(generator, cargo, "Builds the CLI and gets the executable path", "cargo build --release --features cli")
 Rel_R(generator, cli, "Passes a file path\nReads JSON or SVG", "topolayout layout")
 
 legend bottom

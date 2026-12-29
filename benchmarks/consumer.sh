@@ -43,6 +43,9 @@ fn main(){
 RS
 measure path
 cp -r "$root"/{Cargo.toml,Cargo.lock,README.md,LICENSE-*,crates} snapshot/
+# Preserve the CLI test fixtures linked from the package.
+mkdir -p snapshot/examples
+cp -r "$root/examples/input-json" snapshot/examples/
 git -C snapshot init -q
 git -C snapshot add .
 git -C snapshot -c user.name=Test -c user.email=test@example.invalid commit -qm snapshot

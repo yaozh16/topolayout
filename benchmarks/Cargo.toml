@@ -16,9 +16,8 @@ name = "layout-example"
 path = "engines/main.rs"
 
 [dependencies]
-topolayout-json = { path = "../crates/topolayout-json" }
 serde_json = "1"
-topolayout = { path = "../crates/topolayout" }
+topolayout = { path = "../crates/topolayout", features = ["json"] }
 merman-layout-shoal = { version = "=0.12.1", default-features = false, features = ["flat"], optional = true }
 
 [features]

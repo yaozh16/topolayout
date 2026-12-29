@@ -1,0 +1,39 @@
+name: Rust features
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  features:
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.90.0"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: bash scripts/check-features.sh
+      - run: bash scripts/check-ffi.sh
+      - name: Install the CLI from the package
+        run: |
+          cargo install --locked --path crates/topolayout --features cli
+          topolayout layout examples/input-json/01-services.json -o "$RUNNER_TEMP/services.svg"
+      - name: Compare the core example with the first parent
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+        run: |
+          cargo build --release --locked -p topolayout --example diamond
+          current=$(stat -c %s target/release/examples/diamond)
+          echo "Core example size is $current bytes." >> "$GITHUB_STEP_SUMMARY"
+          if git rev-parse --verify --quiet HEAD^ > /dev/null; then
+            base="$RUNNER_TEMP/parent"
+            mkdir -p "$base"
+            git archive HEAD^ | tar -x -C "$base"
+            cargo build --manifest-path "$base/Cargo.toml" --release --locked -p topolayout --example diamond
+            previous=$(stat -c %s "$base/target/release/examples/diamond")
+            echo "Change from the first parent is $((current - previous)) bytes." >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -4,11 +4,52 @@
 topolayout/ — Graph layout library and its clients
 ├── [x] Cargo.toml — Defines the Rust workspace
 ├── [x] Cargo.lock — Pins workspace dependencies
+├── [x] dist-workspace.toml — Configures CLI and FFI release targets and installers
+├── [x] .github/workflows/features.yml — Tests Rust features and reports the core example size
+├── [x] .github/workflows/release.yml — Publishes tagged CLI and FFI releases through cargo-dist
+├── [x] .github/workflows/check-dist.yml — Checks both installers on each release architecture
 ├── [x] crates/ — Provides the layout engine and its interfaces
-│   ├── [x] topolayout/ — Dependency-free Rust SDK
+│   ├── [x] topolayout/ — Rust SDK with optional rendering, JSON and CLI features
 │   │   ├── [x] Cargo.toml — Defines the SDK package
-│   │   ├── [x] src/ — Computes graph geometry
+│   │   ├── [x] src/ — Implements the SDK and its optional features
 │   │   │   ├── [x] lib.rs — Exports the SDK and forbids unsafe code
+│   │   │   │   └── [x] core — Exposes the layout API with no external dependencies
+│   │   │   ├── [x] bin/ — Contains executable targets
+│   │   │   │   └── [x] topolayout/ — Processes requests from the command line
+│   │   │   │       ├── [x] main.rs — Handles files, pipes and process exit status
+│   │   │   │       ├── [x] puml.rs — Reads C4 diagrams
+│   │   │   │       ├── [x] puml/ — Adapts C4 diagrams to JSON layout requests
+│   │   │   │       │   ├── [x] layout.rs — Converts C4 cards and layout hints to JSON
+│   │   │   │       │   └── [x] export.rs — Selects a layout and passes it to the output adapter
+│   │   │   │       └── [x] renderer.rs — Maps JSON styles and measured lines to visible IDs
+│   │   │   ├── [x] json/ — Adapts JSON v1 to the SDK
+│   │   │   │   ├── [x] mod.rs — Converts JSON requests to SDK inputs
+│   │   │   │   │   └── [x] compute — Processes one UTF-8 document
+│   │   │   │   ├── [x] text.rs — Resolves JSON dimensions and inherited text settings
+│   │   │   │   ├── [x] output.rs — Encodes existing geometry and projected drawings as JSON
+│   │   │   │   └── [x] prepared.rs — Supports repeated layout of a JSON graph
+│   │   │   │       ├── [x] PreparedRequest — Holds the reusable SDK input
+│   │   │   │       └── [x] Drawing — Encodes one result with its source IDs
+│   │   │   ├── [x] render/ — Draws SVG and PNG diagrams in Rust
+│   │   │   │   ├── [x] mod.rs — Exposes the Rust drawing API
+│   │   │   │   │   └── [x] Diagram — Associates a graph with its drawing styles
+│   │   │   │   ├── [x] c4/ — Measures and draws C4 diagrams
+│   │   │   │   │   ├── [x] mod.rs — Draws cards, boundaries, captions and annotations
+│   │   │   │   │   ├── [x] content.rs — Defines C4 display data and settings
+│   │   │   │   │   ├── [x] icons.rs — Draws C4 symbols and frames
+│   │   │   │   │   └── [x] text.rs — Composes text blocks from measured lines
+│   │   │   │   ├── [x] canvas.rs — Composes drawings on a shared SVG canvas
+│   │   │   │   ├── [x] export.rs — Saves SVG files and rasterizes PNG images
+│   │   │   │   ├── [x] icons.rs — Defines built-in node symbols
+│   │   │   │   ├── [x] style.rs — Associates drawing properties with visible IDs
+│   │   │   │   ├── [x] style/ — Defines drawing configuration
+│   │   │   │   │   └── [x] config.rs — Defines shared rendering defaults
+│   │   │   │   ├── [x] svg.rs — Draws SVG from layout geometry
+│   │   │   │   ├── [x] svg/ — Draws individual layout elements
+│   │   │   │   │   ├── [x] nodes.rs — Fits node contents inside layout rectangles
+│   │   │   │   │   └── [x] text.rs — Scales measured lines to fit a node or caption
+│   │   │   │   └── [x] view.rs — Draws projected graphs with optional member detail
+│   │   │   │       └── [x] DiagramView — Associates projected geometry with visible styles
 │   │   │   ├── [x] contracts/ — Defines the public layout API
 │   │   │   │   ├── [x] mod.rs — Defines the graph and layout contracts
 │   │   │   │   │   ├── [x] Graph — Stores the ordered input graph
@@ -60,12 +101,28 @@ topolayout/ — Graph layout library and its clients
 │   │   │       ├── [x] projection.rs — Maps aggregated items to visible nodes and edges
 │   │   │       ├── [x] regions.rs — Defines membership backgrounds
 │   │   │       └── [x] bundles.rs — Identifies shared route segments
-│   │   ├── [x] examples/ — Demonstrates the Rust API
-│   │   │   ├── [x] diamond.rs — Shows a minimal split and join
-│   │   │   ├── [x] gpu_server.rs — Places devices and reciprocal links across NUMA domains
-│   │   │   ├── [x] pipeline.rs — Retrieves a labeled retry path and crossing marks
-│   │   │   └── [x] worker_pools.rs — Maps aggregated queue connections to original edges
-│   │   └── [x] tests/ — Checks SDK behavior independently of the JSON adapter
+│   │   ├── [x] examples/ — Demonstrates the Rust API with one directory per JSON input
+│   │   │   └── [x] <example_name>/ — Contains the two generated programs for a graph
+│   │   │       ├── [x] main.rs — Prints the layout and any projection data
+│   │   │       └── [x] draw.rs — Draws the graph with the render feature
+│   │   └── [x] tests/ — Checks the core API and optional features
+│   │       ├── [x] cli/ — Checks CLI behavior
+│   │       │   ├── [x] main.rs — Runs CLI integration tests
+│   │       │   ├── [x] data/ — Supplies CLI test inputs
+│   │       │   │   ├── [x] 25-worker-pools.json — Links to the worker comparison input
+│   │       │   │   ├── [x] 26-styled.json — Links to the styled hardware input
+│   │       │   │   ├── [x] 27-member-detail.json — Links to the member detail input
+│   │       │   │   ├── [x] diagram.puml — Defines a C4 diagram with nested boundaries
+│   │       │   │   ├── [x] graph.json — Defines a graph with nested groups
+│   │       │   │   └── [x] rows.puml — Aligns elements with return and parallel edges
+│   │       │   ├── [x] documents.rs — Compares file and pipe results
+│   │       │   └── [x] styles.rs — Compares styled image exports with Rust diagrams and JSON geometry
+│   │       ├── [x] json/ — Checks the JSON contract
+│   │       │   └── [x] main.rs — Checks projected geometry and identifiers
+│   │       ├── [x] render/ — Checks the drawing API
+│   │       │   ├── [x] main.rs — Runs rendering integration tests
+│   │       │   ├── [x] diagram.rs — Exercises styled diagrams and existing layouts
+│   │       │   └── [x] views.rs — Checks aggregate and collapsed member detail
 │   │       ├── [x] data/ — Supplies SDK regression inputs
 │   │       │   └── [x] graphs.txt — Stores small directed multigraphs
 │   │       ├── [x] alignment.rs — Checks alignment and crossing geometry
@@ -76,64 +133,6 @@ topolayout/ — Graph layout library and its clients
 │   │       ├── [x] groups.rs — Checks containment and inter-group routes
 │   │       ├── [x] layout.rs — Checks geometry and scalability
 │   │       └── [x] views.rs — Checks projection and original IDs
-│   ├── [x] topolayout-json/ — Adapts JSON v1 to the SDK
-│   │   ├── [x] Cargo.toml — Defines serialization dependencies
-│   │   ├── [x] src/ — Implements the JSON boundary
-│   │   │   ├── [x] lib.rs — Converts JSON requests to SDK inputs
-│   │   │   │   └── [x] compute — Processes one UTF-8 document
-│   │   │   ├── [x] text.rs — Resolves JSON dimensions and inherited text settings
-│   │   │   ├── [x] output.rs — Encodes existing geometry and projected drawings as JSON
-│   │   │   └── [x] prepared.rs — Supports repeated layout of a JSON graph
-│   │   │       ├── [x] PreparedRequest — Holds the reusable SDK input
-│   │   │       └── [x] Drawing — Encodes one result with its source IDs
-│   │   └── [x] tests/ — Checks the JSON contract
-│   │       └── [x] views.rs — Checks projected geometry and identifiers
-│   ├── [x] topolayout-render/ — Draws SVG and PNG diagrams in Rust
-│   │   ├── [x] Cargo.toml — Defines the rendering package
-│   │   ├── [x] src/ — Implements drawing with the layout SDK
-│   │   │   ├── [x] lib.rs — Exposes the Rust drawing API
-│   │   │   │   └── [x] Diagram — Associates a graph with its drawing styles
-│   │   │   ├── [x] c4/ — Measures and draws C4 diagrams
-│   │   │   │   ├── [x] mod.rs — Draws cards, boundaries, captions and annotations
-│   │   │   │   ├── [x] content.rs — Defines C4 display data and settings
-│   │   │   │   ├── [x] icons.rs — Draws C4 symbols and frames
-│   │   │   │   └── [x] text.rs — Composes text blocks from measured lines
-│   │   │   ├── [x] canvas.rs — Composes drawings on a shared SVG canvas
-│   │   │   ├── [x] export.rs — Saves SVG files and rasterizes PNG images
-│   │   │   ├── [x] icons.rs — Defines built-in node symbols
-│   │   │   ├── [x] style.rs — Associates drawing properties with visible IDs
-│   │   │   ├── [x] style/ — Defines drawing configuration
-│   │   │   │   └── [x] config.rs — Defines shared rendering defaults
-│   │   │   ├── [x] svg.rs — Draws SVG from layout geometry
-│   │   │   ├── [x] svg/ — Draws individual layout elements
-│   │   │   │   ├── [x] nodes.rs — Fits node contents inside layout rectangles
-│   │   │   │   └── [x] text.rs — Scales measured lines to fit a node or caption
-│   │   │   └── [x] view.rs — Draws projected graphs with optional member detail
-│   │   │       └── [x] DiagramView — Associates projected geometry with visible styles
-│   │   ├── [x] examples/ — Demonstrates drawing in Rust
-│   │   │   ├── [x] draw_gpu_server.rs — Draws two NUMA domains with a network link
-│   │   │   ├── [x] draw_pipeline.rs — Highlights a labeled deployment retry
-│   │   │   ├── [x] draw_worker_pools.rs — Places individual workers and aggregated pools side by side
-│   │   │   └── [x] styled.rs — Draws a CPU and two GPUs with built-in icons
-│   │   └── [x] tests/ — Checks the drawing API
-│   │       ├── [x] diagram.rs — Exercises styled diagrams and existing layouts
-│   │       └── [x] views.rs — Checks aggregate and collapsed member detail
-│   ├── [x] topolayout-cli/ — Processes requests from the command line
-│   │   ├── [x] Cargo.toml — Defines the CLI executable
-│   │   ├── [x] src/ — Implements the command line
-│   │   │   ├── [x] main.rs — Handles files, pipes and process exit status
-│   │   │   ├── [x] puml.rs — Reads C4 diagrams
-│   │   │   ├── [x] puml/ — Adapts C4 diagrams to JSON layout requests
-│   │   │   │   ├── [x] layout.rs — Converts C4 cards and layout hints to JSON
-│   │   │   │   └── [x] export.rs — Selects a layout and passes it to the output adapter
-│   │   │   └── [x] renderer.rs — Maps JSON styles and measured lines to visible IDs
-│   │   └── [x] tests/ — Checks CLI behavior
-│   │       ├── [x] data/ — Supplies CLI test inputs
-│   │       │   ├── [x] diagram.puml — Defines a C4 diagram with nested boundaries
-│   │       │   ├── [x] graph.json — Defines a graph with nested groups
-│   │       │   └── [x] rows.puml — Aligns elements with return and parallel edges
-│   │       ├── [x] documents.rs — Compares file and pipe results
-│   │       └── [x] styles.rs — Compares styled image exports with Rust diagrams and JSON geometry
 │   └── [x] topolayout-ffi/ — Exposes the native C API
 │       ├── [x] Cargo.toml — Defines the static and shared libraries
 │       ├── [x] src/ — Implements the C ABI
@@ -147,10 +146,21 @@ topolayout/ — Graph layout library and its clients
 │   ├── [x] input-puml/ — Supplies C4 diagrams
 │   └── [x] output-svg/ — Stores the rendered gallery images
 ├── [x] scripts/ — Supports development and packaging
+│   ├── [x] check-dist.sh — Tests the installed CLI and shared library with the packaged C header
+│   ├── [x] check-features.sh — Tests the feature combinations and dependency trees
 │   ├── [x] check-ffi.sh — Compares both native interfaces with the CLI
 │   ├── [x] release.sh — Builds and checks the native archive
+│   ├── [x] codegen/ — Generates Rust examples from JSON inputs
+│   │   ├── [x] generate.mjs — Writes or checks the sources and Cargo example targets
+│   │   ├── [x] examples.mjs — Shares input paths and target names with the gallery
+│   │   ├── [x] graph.mjs — Emits graph construction and text measurement
+│   │   ├── [x] layout.mjs — Emits options, constraints and view specifications
+│   │   ├── [x] render.mjs — Selects drawing APIs and maps labels to visible items
+│   │   ├── [x] styles.mjs — Applies style rules to original and visible IDs
+│   │   └── [x] rust.mjs — Formats Rust literals, loops and imports
 │   └── [x] gallery/ — Renders example layouts
-│       ├── [x] generate.mjs — Checks matching Rust and CLI exports and publishes the gallery
+│       ├── [x] generate.mjs — Writes the gallery index, diagrams and icon reference
+│       ├── [x] check.mjs — Compares Rust examples with the JSON adapter and CLI
 │       ├── [x] render.mjs — Draws one engine result as a standalone SVG
 │       └── [x] paths.mjs — Draws rounded bends and line jumps in SVG paths
 └── [x] benchmarks/ — Isolates comparison engines and measurement dependencies
@@ -172,14 +182,17 @@ topolayout/ — Graph layout library and its clients
     │   ├── [x] input.rs — Generates seeded workloads
     │   └── [x] memory.rs — Measures heap use
     ├── [x] comparisons/ — Presents engine comparisons
-    │   └── [x] pele.mjs — Compares geometry on shared examples
+    │   ├── [x] metrics.mjs — Measures node placement and orthogonal routes
+    │   ├── [x] metrics.test.mjs — Tests intersections, overlaps and line jumps
+    │   ├── [x] quality.mjs — Compares geometry on shared examples
+    │   ├── [x] tables.py — Formats quality and runtime measurements as Markdown
+    │   └── [x] time-pele.mjs — Times Pele on graphs from the Rust generator
     ├── [x] topology/ — Evaluates synthetic networks
     │   ├── [x] cases.py — Defines synthetic graph families
     │   ├── [x] regression.py — Compares SDK timing across revisions
     │   ├── [x] report.py — Measures network geometry
     │   └── [x] stress.py — Exercises large graphs and ID mappings
-    └── [x] baselines/ — Preserves selected historical results
-        ├── [x] geometry-7e0a6ea.json — Supplies reference coordinates
+    └── [x] baselines/ — Holds the latest benchmark results
         ├── [x] quality.csv — Records layout quality by engine
         └── [x] timing.csv — Records layout time and memory usage
 ```

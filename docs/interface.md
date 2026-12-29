@@ -153,7 +153,7 @@ Use `#RGB` or `#RRGGBB` colors. Unsupported colors and widths fall back to the d
 
 ### Rendering defaults
 
-Set `style[].render` to change the image defaults. Each object overrides only the fields it supplies. Individual selectors can still set colors and line widths. In Rust, use `Diagram::render_config()` or `Styles::render`. The [RenderConfig definition](../crates/topolayout-render/src/style/config.rs) lists the default values.
+Set `style[].render` to change the image defaults. Each object overrides only the fields it supplies. Individual selectors can still set colors and line widths. In Rust, use `Diagram::render_config()` or `Styles::render`. The [RenderConfig definition](../crates/topolayout/src/render/style/config.rs) lists the default values.
 
 ```json
 {"style": [{"render": {"margin": 12, "node_radius": 4, "edge_width": 2}}]}

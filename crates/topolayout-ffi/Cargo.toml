@@ -4,10 +4,18 @@ version.workspace = true
 edition = "2024"
 rust-version = "1.90"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/yaozh16/topolayout"
+description = "C ABI for topolayout graph layout and orthogonal routing via JSON"
 
 [lib]
 name = "topolayout_ffi"
 crate-type = ["cdylib", "staticlib", "rlib"]
 
+[package.metadata.dist]
+package-libraries = ["cdylib"]
+install-libraries = ["cdylib"]
+install-path = ["$CARGO_HOME/lib", "~/.cargo/lib"]
+include = ["include/topolayout.h"]
+
 [dependencies]
-topolayout-json.workspace = true
+topolayout = { workspace = true, features = ["json"] }

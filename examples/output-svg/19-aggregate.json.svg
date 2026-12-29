@@ -66,11 +66,11 @@
   <rect width="112" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
   <text x="56" y="25.1" text-anchor="middle" font-size="15" font-weight="600">pair</text>
 </g>
-<text x="165.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
-<text x="165.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
-<text x="305.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
-<text x="305.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
-<text x="683.5" y="248" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
-<text x="683.5" y="267" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="156.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="156.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="296.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="296.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="674.5" y="248" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="674.5" y="267" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
 </g>
 </svg>

@@ -16,13 +16,13 @@ export async function loadPele(source) {
   });
   try {
     const compound = await import(compoundUrl);
-    return (input, repeat) => run(flat, compound, input, repeat);
+    return (input, repeat, sample) => run(flat, compound, input, repeat, sample);
   } finally {
     hook.deregister();
   }
 }
 
-function run(flat, compound, input, repeat) {
+function run(flat, compound, input, repeat, sample) {
   const { nodes, edges = [], groups = [], options = {} } = input;
   // The compound API also handles layouts whose direction is not top to bottom.
   const direction = options.direction ?? "TB";
@@ -59,7 +59,9 @@ function run(flat, compound, input, repeat) {
     es = structuredClone(links);
     const start = process.hrtime.bigint();
     size = nested ? compound.compoundLayout(ns, es, direction, spacing) : flat.layered(ns, es, spacing);
-    elapsed += process.hrtime.bigint() - start;
+    const duration = process.hrtime.bigint() - start;
+    elapsed += duration;
+    sample?.(Number(duration));
   }
   const rect = ({id}, i) => {
     const {x, y, w, h} = ns[i];

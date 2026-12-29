@@ -5,5 +5,186 @@ edition = "2024"
 rust-version = "1.90"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/yaozh16/topolayout"
-description = "Dependency-free layered layout and orthogonal routing for directed multigraphs"
+description = "Layered layout and orthogonal routing for directed graphs, with optional SVG, PNG, JSON and CLI support"
 readme = "../../README.md"
+
+[features]
+default = []
+render = []
+png = ["render", "dep:resvg"]
+json = ["dep:serde", "dep:serde_json"]
+cli = ["json", "png", "dep:clap"]
+
+[dependencies]
+clap = { version = "4", features = ["derive"], optional = true }
+resvg = { version = "0.51", default-features = false, features = ["system-fonts"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.dist]
+features = ["cli"]
+
+[[bin]]
+name = "topolayout"
+path = "src/bin/topolayout/main.rs"
+required-features = ["cli"]
+doc = false
+
+# BEGIN generated examples (scripts/codegen/generate.mjs)
+
+[[example]]
+name = "draw_services"
+path = "examples/services/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_tree"
+path = "examples/tree/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_diamond"
+path = "examples/diamond/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_chain"
+path = "examples/chain/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_fan_out"
+path = "examples/fan_out/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_fan_in"
+path = "examples/fan_in/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_dag"
+path = "examples/dag/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_long_edges"
+path = "examples/long_edges/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_cycle"
+path = "examples/cycle/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_self_loops"
+path = "examples/self_loops/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_parallel"
+path = "examples/parallel/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_bidirectional"
+path = "examples/bidirectional/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_disconnected"
+path = "examples/disconnected/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_mixed_sizes"
+path = "examples/mixed_sizes/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_crossings"
+path = "examples/crossings/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_hardware"
+path = "examples/hardware/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_numa"
+path = "examples/numa/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_memberships"
+path = "examples/memberships/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_aggregate"
+path = "examples/aggregate/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_channels"
+path = "examples/channels/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_single"
+path = "examples/single/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_empty"
+path = "examples/empty/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_gpu_server"
+path = "examples/gpu_server/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_pipeline"
+path = "examples/pipeline/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_worker_pools"
+path = "examples/worker_pools/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_styled"
+path = "examples/styled/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_member_detail"
+path = "examples/member_detail/draw.rs"
+required-features = ["render"]
+
+[[example]]
+name = "draw_usage"
+path = "examples/usage/draw.rs"
+required-features = ["render"]
+
+# END generated examples
+
+[[test]]
+name = "render"
+required-features = ["render"]
+
+[[test]]
+name = "json"
+required-features = ["json"]
+
+[[test]]
+name = "cli"
+required-features = ["cli"]

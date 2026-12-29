@@ -9,7 +9,6 @@ dependencies = [
  "merman-layout-shoal",
  "serde_json",
  "topolayout",
- "topolayout-json",
 ]
 
 [[package]]
@@ -104,15 +103,10 @@ dependencies = [
 
 [[package]]
 name = "topolayout"
-version = "0.1.1"
-
-[[package]]
-name = "topolayout-json"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
- "topolayout",
 ]
 
 [[package]]

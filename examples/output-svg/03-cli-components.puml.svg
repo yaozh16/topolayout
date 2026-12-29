@@ -1,85 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1599" height="1261" viewBox="0 0 1599 1261" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<svg xmlns="http://www.w3.org/2000/svg" width="1314" height="1129" viewBox="0 0 1314 1129" role="img" font-family="DejaVu Sans, sans-serif" text-anchor="middle">
 <title>Topolayout CLI modules and dependencies</title>
-<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="9" refY="4.5" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#325877"/></marker></defs>
 <rect width="100%" height="100%" fill="white"/>
-<text x="799.5" y="52" font-size="23" font-weight="bold" fill="#132d4a">Topolayout CLI modules and dependencies</text>
-<g transform="translate(36.21697580797024 92)">
-<rect x="0" y="0" width="1526.5660483840595" height="1137" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
+<text x="657" y="52" font-size="23" font-weight="bold" fill="#132d4a">Topolayout CLI modules and dependencies</text>
+<g transform="translate(36.4256923408999 92)">
+<rect x="0" y="0" width="1241.1486153182002" height="1005" rx="14" fill="#e8f0fc" fill-opacity=".32" stroke="#7791ad" stroke-dasharray="7 4"/>
 <text x="12" y="20" text-anchor="start" font-size="14" font-weight="bold" fill="#38516d">Topolayout CLI · Container</text>
+<defs><marker id="arrow-325877" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
 <g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
-<path d="M603.8333333333334,171 L603.8333333333334,185 L603.8333333333334,291 A8 8 0 0 0 611.8333333333334,299 L691,299 A8 8 0 0 1 699,307 L699,335 L699,349" marker-end="url(#arrow)"><title>entry → puml</title></path>
-<path d="M518.5,110.5 L504.5,110.5 L476.5,110.5 A8 8 0 0 0 468.5,118.5 L468.5,376.6666666666667 A8 8 0 0 1 460.5,384.6666666666667 L345,384.6666666666667 L331,384.6666666666667" marker-end="url(#arrow)"><title>entry → renderer</title></path>
-<path d="M703.1666666666666,171 L703.1666666666666,185 L703.1666666666666,207 A8 8 0 0 0 711.1666666666666,215 L924.2327150507261,215 A8 8 0 0 1 932.2327150507261,223 L932.2327150507261,404.5 A5 5 0 0 0 932.2327150507261,414.5 L932.2327150507261,643.5 L932.2327150507261,657.5" marker-end="url(#arrow)"><title>entry → json</title></path>
-<path d="M699,470 L699,484 L699,593.5 A8 8 0 0 0 707,601.5 L843.8993817173929,601.5 A8 8 0 0 1 851.8993817173929,609.5 L851.8993817173929,643.5 L851.8993817173929,657.5" marker-end="url(#arrow)"><title>puml → json</title></path>
-<path d="M819,409.5 L833,409.5 L1179.5660483840595,409.5 A8 8 0 0 1 1187.5660483840595,417.5 L1187.5660483840595,668 A8 8 0 0 0 1195.5660483840595,676 L1232.5660483840595,676 L1246.5660483840595,676" marker-end="url(#arrow)"><title>puml → svg</title></path>
-<path d="M331,434.3333333333333 L345,434.3333333333333 L367,434.3333333333333 A8 8 0 0 1 375,442.3333333333333 L375,635.5 A8 8 0 0 0 383,643.5 L1004.5660483840595,643.5 A8 8 0 0 1 1012.5660483840595,651.5 L1012.5660483840595,710 A8 8 0 0 0 1020.5660483840595,718 L1232.5660483840595,718 L1246.5660483840595,718" marker-end="url(#arrow)"><title>renderer → svg</title></path>
-<path d="M892.0660483840595,778.5 L892.0660483840595,792.5 L892.0660483840595,908 A8 8 0 0 1 884.0660483840595,916 L665.3160483840595,916 A8 8 0 0 0 657.3160483840595,924 L657.3160483840595,952 L657.3160483840595,966" marker-end="url(#arrow)"><title>json → core</title></path>
-<path d="M1246.5660483840595,760 L1232.5660483840595,760 L1213.5660483840595,760 A8 8 0 0 0 1205.5660483840595,768 L1205.5660483840595,1018.5 A8 8 0 0 1 1197.5660483840595,1026.5 L799.8160483840595,1026.5 L785.8160483840595,1026.5" marker-end="url(#arrow)"><title>svg → core</title></path>
-<path d="M932.2327150507261,404.5 A5 5 0 0 0 932.2327150507261,414.5" stroke="white" stroke-width="6"/>
-<path d="M932.2327150507261,404.5 A5 5 0 0 0 932.2327150507261,414.5"/>
+<path d="M495.3333333333333,165 L495.3333333333333,179 L495.3333333333333,251 A8 8 0 0 0 503.3333333333333,259 L583.5,259 A8 8 0 0 1 591.5,267 L591.5,289 L591.5,303" marker-end="url(#arrow-325877)"><title>entry → puml</title></path>
+<path d="M410,104.5 L396,104.5 L374,104.5 A8 8 0 0 0 366,112.5 L366,330.6666666666667 A8 8 0 0 1 358,338.6666666666667 L339,338.6666666666667 L325,338.6666666666667" marker-end="url(#arrow-325877)"><title>entry → renderer</title></path>
+<path d="M594.6666666666666,165 L594.6666666666666,179 L594.6666666666666,281 A8 8 0 0 1 586.6666666666666,289 L453,289 A8 8 0 0 0 445,297 L445,514.5 A8 8 0 0 0 453,522.5 L682.4819486515336,522.5 A4 4 0 0 1 686.4819486515336,526.5 L686.4819486515336,527.5 A5 5 0 0 0 686.4819486515336,537.5 L686.4819486515336,557.5 L686.4819486515336,571.5" marker-end="url(#arrow-325877)"><title>entry → json</title></path>
+<path d="M591.5,424 L591.5,438 L591.5,517.5 A5 5 0 0 0 591.5,527.5 L591.5,528.5 A4 4 0 0 0 595.5,532.5 L758.8152819848668,532.5 A8 8 0 0 1 766.8152819848668,540.5 L766.8152819848668,557.5 L766.8152819848668,571.5" marker-end="url(#arrow-325877)"><title>puml → json</title></path>
+<path d="M724,363.5 L738,363.5 L907.6486153182002,363.5 A8 8 0 0 1 915.6486153182002,371.5 L915.6486153182002,582 A8 8 0 0 0 923.6486153182002,590 L953.1486153182002,590 L967.1486153182002,590" marker-end="url(#arrow-325877)"><title>puml → svg</title></path>
+<path d="M325,388.3333333333333 L339,388.3333333333333 L356,388.3333333333333 A8 8 0 0 1 364,396.3333333333333 L364,549.5 A8 8 0 0 0 372,557.5 L839.1486153182002,557.5 A8 8 0 0 1 847.1486153182002,565.5 L847.1486153182002,624 A8 8 0 0 0 855.1486153182002,632 L953.1486153182002,632 L967.1486153182002,632" marker-end="url(#arrow-325877)"><title>renderer → svg</title></path>
+<path d="M726.6486153182002,692.5 L726.6486153182002,706.5 L726.6486153182002,788 A8 8 0 0 1 718.6486153182002,796 L556.8986153182002,796 A8 8 0 0 0 548.8986153182002,804 L548.8986153182002,826 L548.8986153182002,840" marker-end="url(#arrow-325877)"><title>json → core</title></path>
+<path d="M967.1486153182002,674 L953.1486153182002,674 L938.6486153182002,674 A8 8 0 0 0 930.6486153182002,682 L930.6486153182002,892.5 A8 8 0 0 1 922.6486153182002,900.5 L695.8986153182002,900.5 L681.8986153182002,900.5" marker-end="url(#arrow-325877)"><title>svg → core</title></path>
+<path d="M686.4819486515336,527.5 A5 5 0 0 0 686.4819486515336,537.5M591.5,517.5 A5 5 0 0 0 591.5,527.5" stroke="white" stroke-width="5.8"/>
+<path d="M686.4819486515336,527.5 A5 5 0 0 0 686.4819486515336,537.5M591.5,517.5 A5 5 0 0 0 591.5,527.5"/>
 </g>
-<g transform="translate(518.5 50)" color="#08675e">
+<g transform="translate(410 44)" color="#08675e">
 <rect width="270" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
 <text x="135" y="34" font-size="17" font-weight="bold" fill="currentColor">main.rs</text>
-<text x="135" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · topolayout-cli</text>
+<text x="135" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · topolayout binary</text>
 <text x="135" y="82" font-size="14" font-weight="normal" fill="#35495e">Reads JSON or C4-PlantUML</text>
 <text x="135" y="101" font-size="14" font-weight="normal" fill="#35495e">and writes JSON, SVG or PNG</text>
 </g>
-<g transform="translate(579 349)" color="#08675e">
-<rect width="240" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="120" y="34" font-size="17" font-weight="bold" fill="currentColor">puml</text>
-<text x="120" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · topolayout-cli</text>
-<text x="120" y="82" font-size="14" font-weight="normal" fill="#35495e">Converts C4-PlantUML</text>
-<text x="120" y="101" font-size="14" font-weight="normal" fill="#35495e">to a JSON layout request</text>
+<g transform="translate(459 303)" color="#08675e">
+<rect width="265" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="132.5" y="34" font-size="17" font-weight="bold" fill="currentColor">puml</text>
+<text x="132.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · topolayout binary</text>
+<text x="132.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Converts C4-PlantUML</text>
+<text x="132.5" y="101" font-size="14" font-weight="normal" fill="#35495e">to a JSON layout request</text>
 </g>
-<g transform="translate(50 349)" color="#08675e">
+<g transform="translate(44 303)" color="#08675e">
 <rect width="281" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
 <text x="140.5" y="34" font-size="17" font-weight="bold" fill="currentColor">renderer.rs</text>
-<text x="140.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · topolayout-cli</text>
+<text x="140.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · topolayout binary</text>
 <text x="140.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Maps styles and measured lines</text>
 <text x="140.5" y="101" font-size="14" font-weight="normal" fill="#35495e">to visible nodes and edges</text>
 </g>
-<g transform="translate(785.5660483840595 657.5)" color="#08675e">
+<g transform="translate(620.1486153182002 571.5)" color="#08675e">
 <rect width="213" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="106.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-json</text>
+<text x="106.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout::json</text>
 <text x="106.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · JSON v1</text>
 <text x="106.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Builds SDK inputs and</text>
 <text x="106.5" y="101" font-size="14" font-weight="normal" fill="#35495e">encodes layout results</text>
 </g>
-<g transform="translate(1246.5660483840595 648)" color="#08675e">
+<g transform="translate(967.1486153182002 562)" color="#08675e">
 <rect width="230" height="140" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="115" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout-render</text>
+<text x="115" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout::render</text>
 <text x="115" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · SVG and PNG</text>
 <text x="115" y="82" font-size="14" font-weight="normal" fill="#35495e">Draws graphs, C4 cards</text>
 <text x="115" y="101" font-size="14" font-weight="normal" fill="#35495e">and captions. Rasterizes</text>
 <text x="115" y="120" font-size="14" font-weight="normal" fill="#35495e">SVG for PNG output.</text>
 </g>
-<g transform="translate(528.8160483840595 966)" color="#08675e">
-<rect width="257" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
-<text x="128.5" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout</text>
-<text x="128.5" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Rust SDK</text>
-<text x="128.5" y="82" font-size="14" font-weight="normal" fill="#35495e">Measures text, places nodes</text>
-<text x="128.5" y="101" font-size="14" font-weight="normal" fill="#35495e">and routes labeled edges</text>
+<g transform="translate(415.8986153182002 840)" color="#08675e">
+<rect width="266" height="121" rx="11" fill="#ebfaf6" stroke="#51aa9d" stroke-width="1.6"/>
+<text x="133" y="34" font-size="17" font-weight="bold" fill="currentColor">topolayout</text>
+<text x="133" y="55" font-size="13" font-weight="normal" fill="currentColor">Component · Default Rust API</text>
+<text x="133" y="82" font-size="14" font-weight="normal" fill="#35495e">Measures text, places nodes</text>
+<text x="133" y="101" font-size="14" font-weight="normal" fill="#35495e">and routes labeled edges</text>
 </g>
-<text x="673.8333333333334" y="260.3" font-size="14" font-weight="normal" fill="#243851">Reads C4 input</text>
-<text x="673.8333333333334" y="280.3" font-size="12" font-weight="normal" fill="#526983">Diagram::parse()</text>
-<text x="378" y="285.26282051282055" font-size="14" font-weight="normal" fill="#243851">Applies JSON styles</text>
-<text x="378" y="305.26282051282055" font-size="12" font-weight="normal" fill="#526983">renderer::svg()</text>
-<text x="1035.7327150507263" y="293.82142857142856" font-size="14" font-weight="normal" fill="#243851">Reads and writes JSON</text>
-<text x="1035.7327150507263" y="313.82142857142856" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::parse()</text>
-<text x="1035.7327150507263" y="330.82142857142856" font-size="12" font-weight="normal" fill="#526983">Drawing::to_json()</text>
-<text x="801" y="553.25" font-size="14" font-weight="normal" fill="#243851">Submits C4 as JSON</text>
-<text x="801" y="573.25" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::layout()</text>
-<text x="801" y="590.25" font-size="12" font-weight="normal" fill="#526983">Drawing::to_json()</text>
-<text x="1287.0660483840595" y="427.25" font-size="14" font-weight="normal" fill="#243851">Sizes and draws cards</text>
-<text x="1287.0660483840595" y="447.25" font-size="12" font-weight="normal" fill="#526983">Artwork::new()</text>
-<text x="1287.0660483840595" y="464.25" font-size="12" font-weight="normal" fill="#526983">Artwork::svg()</text>
-<text x="668.2803822566674" y="668.5" font-size="14" font-weight="normal" fill="#243851">Draws a JSON graph</text>
-<text x="668.2803822566674" y="688.5" font-size="12" font-weight="normal" fill="#526983">Svg::new()</text>
-<text x="774.6910483840595" y="865" font-size="14" font-weight="normal" fill="#243851">Lays out a graph or view</text>
-<text x="774.6910483840595" y="885" font-size="12" font-weight="normal" fill="#526983">layout_with()</text>
-<text x="774.6910483840595" y="902" font-size="12" font-weight="normal" fill="#526983">layout_view()</text>
-<text x="1118.6196198126308" y="1051.5" font-size="14" font-weight="normal" fill="#243851">Measures card text</text>
-<text x="1118.6196198126308" y="1071.5" font-size="12" font-weight="normal" fill="#526983">TextLayout::measure()</text>
+<g text-anchor="end">
+<text x="492.3333333333333" y="230.5" font-size="14" font-weight="normal" fill="#243851">Reads C4 input</text>
+<text x="492.3333333333333" y="250.5" font-size="12" font-weight="normal" fill="#526983">Diagram::parse()</text>
+</g>
+<g text-anchor="end">
+<text x="363" y="217.08333333333334" font-size="14" font-weight="normal" fill="#243851">Applies JSON styles</text>
+<text x="363" y="237.08333333333334" font-size="12" font-weight="normal" fill="#526983">renderer::svg()</text>
+</g>
+<g text-anchor="start">
+<text x="597.6666666666666" y="221" font-size="14" font-weight="normal" fill="#243851">Reads and writes JSON</text>
+<text x="597.6666666666666" y="241" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::parse()</text>
+<text x="597.6666666666666" y="258" font-size="12" font-weight="normal" fill="#526983">Drawing::to_json()</text>
+</g>
+<g text-anchor="start">
+<text x="594.5" y="472.25" font-size="14" font-weight="normal" fill="#243851">Submits C4 as JSON</text>
+<text x="594.5" y="492.25" font-size="12" font-weight="normal" fill="#526983">PreparedRequest::layout()</text>
+<text x="594.5" y="509.25" font-size="12" font-weight="normal" fill="#526983">Drawing::to_json()</text>
+</g>
+<g text-anchor="start">
+<text x="918.6486153182002" y="401.97727272727275" font-size="14" font-weight="normal" fill="#243851">Sizes and draws cards</text>
+<text x="918.6486153182002" y="421.97727272727275" font-size="12" font-weight="normal" fill="#526983">Artwork::new()</text>
+<text x="918.6486153182002" y="438.97727272727275" font-size="12" font-weight="normal" fill="#526983">Artwork::svg()</text>
+</g>
+<g text-anchor="middle">
+<text x="508.94458459546" y="574.5" font-size="14" font-weight="normal" fill="#243851">Draws a JSON graph</text>
+<text x="508.94458459546" y="594.5" font-size="12" font-weight="normal" fill="#526983">Svg::new()</text>
+</g>
+<g text-anchor="start">
+<text x="729.6486153182002" y="738.25" font-size="14" font-weight="normal" fill="#243851">Lays out a graph or view</text>
+<text x="729.6486153182002" y="758.25" font-size="12" font-weight="normal" fill="#526983">layout_with()</text>
+<text x="729.6486153182002" y="775.25" font-size="12" font-weight="normal" fill="#526983">layout_view()</text>
+</g>
+<g text-anchor="start">
+<text x="933.6486153182002" y="865.1136363636364" font-size="14" font-weight="normal" fill="#243851">Measures card text</text>
+<text x="933.6486153182002" y="885.1136363636364" font-size="12" font-weight="normal" fill="#526983">TextLayout::measure()</text>
+</g>
 </g>
 </svg>

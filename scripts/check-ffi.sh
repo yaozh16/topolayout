@@ -2,7 +2,9 @@
 # Compare static and dynamically loaded C callers with the CLI on Linux.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-cargo build --release --locked -p topolayout-cli -p topolayout-ffi
+# Separate builds keep PNG and CLI dependencies out of the native libraries.
+cargo build --release --locked -p topolayout --features cli --bin topolayout
+cargo build --release --locked -p topolayout-ffi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 bin="${CARGO_TARGET_DIR:-target}/release"

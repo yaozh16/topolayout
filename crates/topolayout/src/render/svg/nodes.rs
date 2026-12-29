@@ -1,0 +1,149 @@
+//! Fit icons, text and optional member layouts inside existing node rectangles.
+use super::{Style, Svg};
+use crate::render::{Icon, IconPosition, RenderConfig};
+use crate::{Rect, TextConfig, TextLayout};
+use std::fmt::{self, Write};
+
+pub(super) fn nodes(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
+    let layout = drawing.layout;
+    let cfg = &drawing.styles.render;
+    let radius = cfg.node_radius;
+    let base = &cfg.node_background;
+    // Distinguish sources, intermediate nodes and sinks.
+    let mut incoming = vec![false; layout.nodes.len()];
+    let mut outgoing = vec![false; layout.nodes.len()];
+    for edge in &layout.edges {
+        if let Some(flag) = outgoing.get_mut(edge.source) {
+            *flag = true;
+        }
+        if let Some(flag) = incoming.get_mut(edge.target) {
+            *flag = true;
+        }
+    }
+    let default = Style::default();
+    for node in &layout.nodes {
+        let Rect {
+            x,
+            y,
+            width,
+            height,
+        } = node.bounds;
+        let color = &cfg.palette[match (incoming[node.id], outgoing[node.id]) {
+            (false, _) => 0,
+            (true, true) => 1,
+            (true, false) => 2,
+        }];
+        let name = drawing.nodes[node.id];
+        let style = drawing.styles.nodes.get(&node.id).unwrap_or(&default);
+        let stroke = style.stroke.as_deref().unwrap_or(color);
+        let weight = style.stroke_width.unwrap_or(cfg.node_stroke_width);
+        let fill = style.fill.as_deref().unwrap_or(color);
+        let opacity = if style.fill.is_some() {
+            1.
+        } else {
+            cfg.node_fill_opacity
+        };
+        writeln!(
+            out,
+            r#"<g transform="translate({x} {y})">
+<rect width="{width}" height="{height}" rx="{radius}" fill="{base}"/>
+<rect width="{width}" height="{height}" rx="{radius}" fill="{fill}" fill-opacity="{opacity}" stroke="{stroke}" stroke-width="{weight}"/>"#
+        )?;
+        if let Some(grid) = drawing.members.get(&node.id) {
+            // Reserve a title strip. Scale the whole grid uniformly to fit the proxy.
+            let header = (height * cfg.member_header_ratio).min(cfg.member_header_max);
+            content(out, cfg, name, style, stroke, width, header)?;
+            let scale = ((width * cfg.member_width_ratio) / grid.layout.width)
+                .min((height - header) * cfg.member_height_ratio / grid.layout.height)
+                .min(1.);
+            let left = (width - grid.layout.width * scale) / 2.;
+            let top = (height + header - grid.layout.height * scale) / 2.;
+            writeln!(
+                out,
+                r#"<g transform="translate({left} {top}) scale({scale})">"#
+            )?;
+            nodes(out, &grid.drawing())?;
+            writeln!(out, "</g>")?;
+        } else {
+            content(out, cfg, name, style, stroke, width, height)?;
+        }
+        writeln!(out, "</g>")?;
+    }
+    Ok(())
+}
+
+fn content(
+    out: &mut String,
+    cfg: &RenderConfig,
+    name: &str,
+    style: &Style,
+    stroke: &str,
+    width: f64,
+    height: f64,
+) -> fmt::Result {
+    let ink = style.color.as_deref().unwrap_or(&cfg.node_color);
+    // Fixed, unstyled rectangles use the same metrics as explicitly measured text.
+    let measured;
+    let text = if let Some(layout) = style.text.as_deref() {
+        layout
+    } else {
+        measured = TextLayout::measure(name, &TextConfig::node()).map_err(|_| fmt::Error)?;
+        &measured
+    };
+    let mut cx = width / 2.;
+    let mut cy = height / 2.;
+    let fit;
+    if let Some(icon) = style.icon {
+        let vertical = matches!(style.position, IconPosition::Top | IconPosition::Bottom);
+        let (span, cross, ratio) = if vertical {
+            (height, width, cfg.icon_height_ratio)
+        } else {
+            (width, height, cfg.icon_width_ratio)
+        };
+        // Scale the gap with the symbol when the available space is tight.
+        let side = cfg
+            .icon_size
+            .min(cross * cfg.icon_cross_ratio)
+            .min(span * ratio);
+        let offset = if cfg.icon_size > 0. {
+            side + cfg.icon_gap * side / cfg.icon_size
+        } else {
+            0.
+        };
+        let (dw, dh) = if vertical { (0., offset) } else { (offset, 0.) };
+        fit = super::text::Fitted::new(text, width - dw, height - dh);
+        let extent = if vertical { fit.height } else { fit.width };
+        let start = (span - offset - extent) / 2.;
+        let end = span - side - start;
+        let center = (cross - side) / 2.;
+        let (left, top) = match style.position {
+            IconPosition::Left => {
+                cx += dw / 2.;
+                (start, center)
+            }
+            IconPosition::Right => {
+                cx -= dw / 2.;
+                (end, center)
+            }
+            IconPosition::Top => {
+                cy += dh / 2.;
+                (center, start)
+            }
+            IconPosition::Bottom => {
+                cy -= dh / 2.;
+                (center, end)
+            }
+        };
+        writeln!(
+            out,
+            r#"<path data-icon="{}" transform="translate({left} {top}) scale({})" d="{}" stroke="{stroke}" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,
+            icon.name(),
+            side / Icon::VIEW_BOX_SIZE,
+            icon.path(),
+            cfg.icon_stroke_width
+        )?;
+    } else {
+        fit = super::text::Fitted::new(text, width, height);
+    }
+    fit.draw(out, cx, cy, ink, cfg.node_font_weight)
+}

@@ -1,205 +1,163 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1312" height="1061" viewBox="0 0 1312 1061" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
+<svg xmlns="http://www.w3.org/2000/svg" width="1288" height="756" viewBox="0 0 1288 756" role="img" font-family="DejaVu Sans, Arial, sans-serif" fill="#14334b">
 <title>Graph layout</title>
 <rect width="100%" height="100%" fill="white"/>
 <g transform="translate(24 24)">
-<g transform="translate(0 184)" fill="#32496a">
-<rect width="1264" height="665" rx="10" fill="#f7f9fc" fill-opacity="1" stroke="#c6d1de" stroke-opacity="1" stroke-width="1"/>
-<text x="8" y="18.12" text-anchor="start" font-size="18" font-weight="700" fill="#32496a" xml:space="preserve">Rust SDK and workspace crates</text>
+<g transform="translate(0 132)" fill="#32496a">
+<rect width="1240" height="444" rx="10" fill="#f7f9fc" fill-opacity="1" stroke="#c6d1de" stroke-opacity="1" stroke-width="1"/>
+<text x="8" y="18.12" text-anchor="start" font-size="18" font-weight="700" fill="#32496a" xml:space="preserve">Topolayout Architecture</text>
 </g>
-<g transform="translate(104.5 0)" fill="#32496a">
-<rect width="1055" height="124" rx="10" fill="#f7f9fc" fill-opacity="1" stroke="#c6d1de" stroke-opacity="1" stroke-width="1"/>
+<g transform="translate(4.5 0)" fill="#32496a">
+<rect width="1231" height="84" rx="10" fill="#f7f9fc" fill-opacity="1" stroke="#c6d1de" stroke-opacity="1" stroke-width="1"/>
 <text x="8" y="18.12" text-anchor="start" font-size="18" font-weight="700" fill="#32496a" xml:space="preserve">C/C++ (Linux)</text>
 </g>
-<g transform="translate(105 909)" fill="#32496a">
-<rect width="1054" height="104" rx="10" fill="#f7f9fc" fill-opacity="1" stroke="#c6d1de" stroke-opacity="1" stroke-width="1"/>
+<g transform="translate(23.5 624)" fill="#32496a">
+<rect width="1193" height="84" rx="10" fill="#f7f9fc" fill-opacity="1" stroke="#c6d1de" stroke-opacity="1" stroke-width="1"/>
 <text x="8" y="18.12" text-anchor="start" font-size="18" font-weight="700" fill="#32496a" xml:space="preserve">Command line</text>
 </g>
 <defs><marker id="arrow-325877" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
 <defs><marker id="arrow-3866b1" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3866b1"/></marker></defs>
-<defs><marker id="arrow-8053a3" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8053a3"/></marker></defs>
 <defs><marker id="arrow-14796f" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#14796f"/></marker></defs>
 <g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
-<path d="M268.5,62 L340.5,62" marker-end="url(#arrow-325877)"><title>C/C++ application → JSON request (UTF-8)</title></path>
-<path d="M480.5,62 L683.5,62" marker-end="url(#arrow-325877)"><title>JSON request (UTF-8) → libtopolayout_ffi.so</title></path>
-<path d="M823.5,62 L995.5,62" marker-end="url(#arrow-325877)"><title>libtopolayout_ffi.so → JSON response</title></path>
-<path d="M172,372 L353,372" marker-end="url(#arrow-325877)"><title>JSON request → &amp;[u8]</title></path>
-<path d="M493,372 L789,372" marker-end="url(#arrow-325877)"><title>&amp;[u8] → topolayout-json</title></path>
-<path d="M929,372 L1092,372" marker-end="url(#arrow-325877)"><title>topolayout-json → JSON response (Vec&lt;u8&gt;)</title></path>
-<path d="M172,502 L353,502" marker-end="url(#arrow-325877)"><title>Nodes &amp; edges → topolayout::Graph</title></path>
-<path d="M493,502 L789,502" marker-end="url(#arrow-325877)"><title>topolayout::Graph → topolayout</title></path>
-<path d="M929,502 L1092,502" marker-end="url(#arrow-325877)"><title>topolayout → topolayout::LayoutResult</title></path>
-<path d="M172,640 L353,640" marker-end="url(#arrow-325877)"><title>Nodes &amp; edges → topolayout_render::Diagram</title></path>
-<path d="M493,640 L789,640" marker-end="url(#arrow-325877)"><title>topolayout_render::Diagram → topolayout-render</title></path>
-<path d="M929,640 L1092,640" marker-end="url(#arrow-325877)"><title>topolayout-render → SVG / PNG file</title></path>
-<path d="M269,961 L341,961" marker-end="url(#arrow-325877)"><title>JSON / C4-PlantUML → Input file or stdin</title></path>
-<path d="M481,961 L646,961" marker-end="url(#arrow-325877)"><title>Input file or stdin → topolayout binary</title></path>
-<path d="M786,961 L995,961" marker-end="url(#arrow-325877)"><title>topolayout binary → JSON / SVG / PNG</title></path>
-<path d="M806.25,216 L806.25,90" stroke="#3866b1" stroke-dasharray="6 4" marker-end="url(#arrow-3866b1)"><title>topolayout-ffi → libtopolayout_ffi.so</title></path>
-<path d="M859,817 L859,871 A8 8 0 0 1 851,879 L724,879 A8 8 0 0 0 716,887 L716,933" stroke="#8053a3" stroke-dasharray="6 4" marker-end="url(#arrow-8053a3)"><title>topolayout-cli → topolayout binary</title></path>
-<path d="M859,272 L859,344" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>topolayout-ffi → topolayout-json</title></path>
-<path d="M882.3333333333334,400 L882.3333333333334,460 A8 8 0 0 1 874.3333333333334,468 L867,468 A8 8 0 0 0 859,476 L859,484" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>topolayout-json → topolayout</title></path>
-<path d="M859,612 L859,520" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>topolayout-render → topolayout</title></path>
-<path d="M835.6666666666666,761 L835.6666666666666,692 A8 8 0 0 0 827.6666666666666,684 L781,684 A8 8 0 0 1 773,676 L773,645 A5 5 0 0 1 773,635 L773,507 A5 5 0 0 1 773,497 L773,424 A8 8 0 0 1 781,416 L827.6666666666666,416 A8 8 0 0 0 835.6666666666666,408 L835.6666666666666,400" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>topolayout-cli → topolayout-json</title></path>
-<path d="M882.3333333333334,761 L882.3333333333334,692 A8 8 0 0 0 874.3333333333334,684 L867,684 A8 8 0 0 1 859,676 L859,668" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>topolayout-cli → topolayout-render</title></path><path d="M773,645 A5 5 0 0 1 773,635M773,507 A5 5 0 0 1 773,497" stroke="white" stroke-width="5.8"/><path d="M773,645 A5 5 0 0 1 773,635M773,507 A5 5 0 0 1 773,497" stroke="#14796f" stroke-width="1.8"/>
+<path d="M248.5,42 L298.5,42" marker-end="url(#arrow-325877)"><title>C/C++ application → UTF-8 JSON</title></path>
+<path d="M518.5,42 L721.5,42" marker-end="url(#arrow-325877)"><title>UTF-8 JSON → libtopolayout_ffi.so</title></path>
+<path d="M941.5,42 L991.5,42" marker-end="url(#arrow-325877)"><title>libtopolayout_ffi.so → JSON response</title></path>
+<path d="M252,268 L302,268" marker-end="url(#arrow-325877)"><title>JSON request → &amp;[u8]</title></path>
+<path d="M522,268 L718,268" marker-end="url(#arrow-325877)"><title>&amp;[u8] → JSON Adapter</title></path>
+<path d="M938,268 L988,268" marker-end="url(#arrow-325877)"><title>JSON Adapter → JSON (Vec&lt;u8&gt;)</title></path>
+<path d="M252,354 L302,354" marker-end="url(#arrow-325877)"><title>Nodes &amp; edges → Graph</title></path>
+<path d="M522,354 L718,354" marker-end="url(#arrow-325877)"><title>Graph → Layout Engine</title></path>
+<path d="M938,354 L988,354" marker-end="url(#arrow-325877)"><title>Layout Engine → LayoutResult</title></path>
+<path d="M252,440 L302,440" marker-end="url(#arrow-325877)"><title>Nodes &amp; edges → render::Diagram</title></path>
+<path d="M522,440 L718,440" marker-end="url(#arrow-325877)"><title>render::Diagram → Renderer</title></path>
+<path d="M938,440 L988,440" marker-end="url(#arrow-325877)"><title>Renderer → SVG / PNG file</title></path>
+<path d="M267.5,666 L317.5,666" marker-end="url(#arrow-325877)"><title>JSON or C4-PlantUML → Input file or stdin</title></path>
+<path d="M537.5,666 L702.5,666" marker-end="url(#arrow-325877)"><title>Input file or stdin → topolayout binary</title></path>
+<path d="M922.5,666 L972.5,666" marker-end="url(#arrow-325877)"><title>topolayout binary → JSON / SVG / PNG</title></path>
+<path d="M829.75,164 L829.75,60" stroke="#3866b1" stroke-dasharray="6 4" marker-end="url(#arrow-3866b1)"><title>C API → libtopolayout_ffi.so</title></path>
+<path d="M820.25,544 L820.25,648" stroke="#3866b1" stroke-dasharray="6 4" marker-end="url(#arrow-3866b1)"><title>CLI Frontend → topolayout binary</title></path>
+<path d="M828,200 L828,250" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>C API → JSON Adapter</title></path>
+<path d="M864.6666666666666,286 L864.6666666666666,312 A8 8 0 0 1 856.6666666666666,320 L836,320 A8 8 0 0 0 828,328 L828,336" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>JSON Adapter → Layout Engine</title></path>
+<path d="M828,422 L828,372" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>Renderer → Layout Engine</title></path>
+<path d="M791.3333333333334,508 L791.3333333333334,482 A8 8 0 0 0 783.3333333333334,474 L710,474 A8 8 0 0 1 702,466 L702,445 A5 5 0 0 1 702,435 L702,359 A5 5 0 0 1 702,349 L702,310 A8 8 0 0 1 710,302 L783.3333333333334,302 A8 8 0 0 0 791.3333333333334,294 L791.3333333333334,286" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>CLI Frontend → JSON Adapter</title></path>
+<path d="M864.6666666666666,508 L864.6666666666666,482 A8 8 0 0 0 856.6666666666666,474 L836,474 A8 8 0 0 1 828,466 L828,458" stroke="#14796f" marker-end="url(#arrow-14796f)"><title>CLI Frontend → Renderer</title></path><path d="M702,445 A5 5 0 0 1 702,435M702,359 A5 5 0 0 1 702,349" stroke="white" stroke-width="5.8"/><path d="M702,445 A5 5 0 0 1 702,435M702,359 A5 5 0 0 1 702,349" stroke="#14796f" stroke-width="1.8"/>
 
 </g>
-<g transform="translate(128.5 34)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">C/C++</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">application</text>
+<g transform="translate(28.5 24)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">C/C++ application</text>
 </g>
-<g transform="translate(340.5 24)">
-<rect width="140" height="76" rx="7" fill="white"/>
-<rect width="140" height="76" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">JSON</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">request</text>
-<text x="70" y="63.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">(UTF-8)</text>
+<g transform="translate(298.5 24)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">UTF-8 JSON</text>
 </g>
-<g transform="translate(683.5 34)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">libtopolayo</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">ut_ffi.so</text>
+<g transform="translate(721.5 24)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">libtopolayout_ffi.so</text>
 </g>
-<g transform="translate(995.5 34)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">JSON</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">response</text>
+<g transform="translate(991.5 24)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">JSON response</text>
 </g>
-<g transform="translate(789 216)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">topolayo</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">ut-ffi</text>
+<g transform="translate(718 164)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">C API</text>
 </g>
-<g transform="translate(32 344)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">JSON</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">request</text>
+<g transform="translate(32 250)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">JSON request</text>
 </g>
-<g transform="translate(353 354)">
-<rect width="140" height="36" rx="7" fill="white"/>
-<rect width="140" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">&amp;[u8]</text>
+<g transform="translate(302 250)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">&amp;[u8]</text>
 </g>
-<g transform="translate(789 344)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">topolayou</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">t-json</text>
+<g transform="translate(718 250)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">JSON Adapter</text>
 </g>
-<g transform="translate(1092 334)">
-<rect width="140" height="76" rx="7" fill="white"/>
-<rect width="140" height="76" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">JSON</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">response</text>
-<text x="70" y="63.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">(Vec&lt;u8&gt;)</text>
+<g transform="translate(988 250)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">JSON (Vec&lt;u8&gt;)</text>
 </g>
-<g transform="translate(32 484)">
-<rect width="140" height="36" rx="7" fill="white"/>
-<rect width="140" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">Nodes &amp; edges</text>
+<g transform="translate(32 336)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">Nodes &amp; edges</text>
 </g>
-<g transform="translate(353 474)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">topolayout</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">::Graph</text>
+<g transform="translate(302 336)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">Graph</text>
 </g>
-<g transform="translate(789 484)">
-<rect width="140" height="36" rx="7" fill="white"/>
-<rect width="140" height="36" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">topolayout</text>
+<g transform="translate(718 336)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">Layout Engine</text>
 </g>
-<g transform="translate(1092 474)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">topolayout::L</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">ayoutResult</text>
+<g transform="translate(988 336)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">LayoutResult</text>
 </g>
-<g transform="translate(32 622)">
-<rect width="140" height="36" rx="7" fill="white"/>
-<rect width="140" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">Nodes &amp; edges</text>
+<g transform="translate(32 422)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">Nodes &amp; edges</text>
 </g>
-<g transform="translate(353 602)">
-<rect width="140" height="76" rx="7" fill="white"/>
-<rect width="140" height="76" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">topolayout</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">_render::Di</text>
-<text x="70" y="63.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">agram</text>
+<g transform="translate(302 422)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">render::Diagram</text>
 </g>
-<g transform="translate(789 612)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">topolayout</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">-render</text>
+<g transform="translate(718 422)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">Renderer</text>
 </g>
-<g transform="translate(1092 612)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">SVG /</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">PNG file</text>
+<g transform="translate(988 422)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">SVG / PNG file</text>
 </g>
-<g transform="translate(789 761)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">topolayo</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">ut-cli</text>
+<g transform="translate(718 508)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#ffffff" fill-opacity="1" stroke="#8291a8" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#213650" xml:space="preserve">CLI Frontend</text>
 </g>
-<g transform="translate(129 933)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">JSON / C4-</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">PlantUML</text>
+<g transform="translate(47.5 648)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#e6f6f3" fill-opacity="1" stroke="#389084" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#18574f" xml:space="preserve">JSON or C4-PlantUML</text>
 </g>
-<g transform="translate(341 933)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">Input file</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">or stdin</text>
+<g transform="translate(317.5 648)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">Input file or stdin</text>
 </g>
-<g transform="translate(646 933)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">topolayou</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">t binary</text>
+<g transform="translate(702.5 648)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#214568" fill-opacity="1" stroke="#214568" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#ffffff" xml:space="preserve">topolayout binary</text>
 </g>
-<g transform="translate(995 933)">
-<rect width="140" height="56" rx="7" fill="white"/>
-<rect width="140" height="56" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
-<text x="70" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">JSON /</text>
-<text x="70" y="43.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">SVG / PNG</text>
+<g transform="translate(972.5 648)">
+<rect width="220" height="36" rx="7" fill="white"/>
+<rect width="220" height="36" rx="7" fill="#eef1ff" fill-opacity="1" stroke="#7287bf" stroke-width="1.6"/>
+<text x="110" y="23.1" text-anchor="middle" font-size="15" font-weight="600" fill="#314779" xml:space="preserve">JSON / SVG / PNG</text>
 </g>
-<text x="582" y="55.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">topolayout_compute()</text>
-<text x="909.5" y="55.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">topolayout_buffer</text>
-<text x="262.5" y="365.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">request.as_bytes()</text>
-<text x="641" y="365.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">topolayout_json::compute(bytes)?</text>
-<text x="262.5" y="476.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">add_node()</text>
-<text x="262.5" y="495.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">add_edge()</text>
-<text x="641" y="495.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">graph.layout()?</text>
-<text x="1010.5" y="495.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">Positions &amp; paths</text>
-<text x="262.5" y="614.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">add_node()</text>
-<text x="262.5" y="633.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">add_edge()</text>
-<text x="641" y="633.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">diagram.save_as(path)?</text>
-<text x="563.5" y="954.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">topolayout layout</text>
-<text x="890.5" y="954.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">[--format &lt;FORMAT&gt;]</text>
-<text x="809.25" y="157.76" text-anchor="start" font-size="14" font-weight="400" fill="#244f95" xml:space="preserve">cargo build --release -p topolayout-ffi</text>
-<path d="M859 868.6666666666666 L875 868.6666666666666" stroke="#70859a" stroke-dasharray="3 2"/><circle cx="859" cy="868.6666666666666" r="2.5" fill="#325877"/>
-<text x="1028.5" y="873.4266666666666" text-anchor="middle" font-size="14" font-weight="400" fill="#684187" xml:space="preserve">cargo build --release -p topolayout-cli</text>
-<text x="862" y="312.76" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">compute()</text>
-<text x="885.3333333333334" y="429.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">layout_with()</text>
-<text x="885.3333333333334" y="448.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">layout_view()</text>
-<text x="862" y="561.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">layout_with() (Diagram)</text>
-<text x="862" y="580.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">TextLayout::measure()</text>
-<text x="770" y="556.3753846153846" text-anchor="end" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">C4-PlantUML → JSON</text>
-<text x="770" y="575.3753846153846" text-anchor="end" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">PreparedRequest::layout()</text>
-<text x="770" y="594.3753846153846" text-anchor="end" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">Drawing::to_json()</text>
-<text x="885.3333333333334" y="708.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">Svg::new()</text>
-<text x="885.3333333333334" y="727.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">Artwork::svg()</text>
-<text x="885.3333333333334" y="746.26" text-anchor="start" font-size="14" font-weight="400" fill="#195d58" xml:space="preserve">svg_to_png()</text>
+<text x="620" y="58.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">topolayout_compute()</text>
+<text x="620" y="261.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">json::compute(bytes)</text>
+<text x="620" y="347.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">layout()</text>
+<text x="620" y="433.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">save_as(path)</text>
+<text x="620" y="682.26" text-anchor="middle" font-size="14" font-weight="400" fill="#243851" xml:space="preserve">topolayout layout</text>
+<text x="832.75" y="116.76" text-anchor="start" font-size="14" font-weight="400" fill="#244f95" xml:space="preserve">Built into</text>
+<text x="823.25" y="600.76" text-anchor="start" font-size="14" font-weight="400" fill="#244f95" xml:space="preserve">Built into</text>
 </g>
 </svg>
