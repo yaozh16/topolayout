@@ -39,7 +39,7 @@ impl Scope {
             .graph
             .rules
             .iter()
-            .any(|r| matches!(r.kind, Constraint::Pin(_)));
+            .any(|r| matches!(r.kind, Constraint::Pin(_) | Constraint::Arrange(..)));
         Point {
             x: if custom || pinned {
                 padding
@@ -178,7 +178,7 @@ impl Tree {
             }
             let items = ids.iter().map(|&i| tree.local[i]).collect();
             tree.scopes[p - n].graph.rules.push(Rule {
-                kind: r.kind,
+                kind: r.kind.clone(),
                 items,
             });
         }
@@ -217,9 +217,18 @@ impl Tree {
             if auto {
                 local.direction = self.terminal_direction(p, opt.direction);
             }
-            let drawing = layout::solve_with(&s.graph, &local, custom, |component, out| {
-                auto && plan.place(self, s, g, opt, component, out)
-            })
+            // An intermediate gate belongs to boundary routing. Only actual
+            // sibling endpoints can share a permanent contact in this scope.
+            let drawing = layout::solve_with(
+                &s.graph,
+                &local,
+                custom,
+                |component, out| auto && plan.place(self, s, g, opt, component, out),
+                |edge| {
+                    let (a, b) = s.graph.edges[edge];
+                    (s.items[a], s.items[b]) == g.endpoints(s.links[edge])
+                },
+            )
             .map_err(|e| match e {
                 LayoutError::Unroutable(i) if i < s.links.len() => {
                     LayoutError::Unroutable(s.links[i])

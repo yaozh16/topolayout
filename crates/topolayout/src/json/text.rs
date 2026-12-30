@@ -1,5 +1,8 @@
 //! Resolve v1 dimensions and per-field overrides before building the graph.
-use super::{Group, GroupDefaults, Label, LabelText, Node, NodeDefaults, Proxy};
+use super::{
+    Group, Label, LabelText, Node, NodeDefaults, Proxy, Request, TextDefaults, style::Content,
+};
+use crate::layout::content::MemberText;
 use crate::{Dimension, EdgeLabel, LayoutError, Size, TextConfig, TextLayout};
 use serde::Deserialize;
 
@@ -45,106 +48,173 @@ impl Metrics {
     }
 }
 
+// Merge fields independently. Only implicit line heights follow the final font size.
+fn resolve<'a>(
+    mut config: TextConfig,
+    font_size: Option<f64>,
+    metrics: impl Iterator<Item = &'a Metrics>,
+) -> TextConfig {
+    let leading = config.line_height - config.font_size;
+    config.font_size = font_size.unwrap_or(config.font_size);
+    let mut explicit = false;
+    for m in metrics {
+        m.apply(&mut config);
+        explicit |= m.line_height.is_some();
+    }
+    if !explicit {
+        config.line_height = config.font_size + leading;
+    }
+    config
+}
+
 impl Group {
-    pub(super) fn measure(&self, defaults: &GroupDefaults) -> Result<TextLayout, LayoutError> {
-        let mut config = TextConfig::group();
-        let mut explicit_height = false;
-        for metrics in defaults
-            .text_layout
-            .iter()
-            .chain(self.text_layout.as_deref())
-        {
-            metrics.apply(&mut config);
-            explicit_height |= metrics.line_height.is_some();
-        }
-        // Keep the default leading when only the heading font changes.
-        if !explicit_height {
-            config.line_height += config.font_size - TextConfig::group().font_size;
-        }
+    pub(super) fn measure(
+        &self,
+        font: Option<f64>,
+        defaults: &TextDefaults,
+    ) -> Result<TextLayout, LayoutError> {
+        let config = resolve(
+            TextConfig::group(),
+            font,
+            defaults
+                .text_layout
+                .iter()
+                .chain(self.text_layout.as_deref()),
+        );
         TextLayout::measure(self.text.as_deref().unwrap_or(&self.id), &config)
     }
 }
 
 impl Node {
-    pub(super) fn measure(&mut self, defaults: &NodeDefaults) -> Result<Size, LayoutError> {
-        let config = node_config(
-            self.width.or(defaults.width),
-            self.height.or(defaults.height),
+    pub(super) fn measure(
+        &mut self,
+        font: Option<f64>,
+        defaults: &NodeDefaults,
+        style: &Content,
+    ) -> Result<Size, LayoutError> {
+        let mut config = resolve(
+            TextConfig::node(),
+            font,
             defaults
                 .text_layout
-                .iter()
-                .chain(&self.text_layout)
-                .map(Box::as_ref),
+                .as_deref()
+                .into_iter()
+                .chain(self.text_layout.as_deref()),
         );
+        config.width = self
+            .width
+            .or(defaults.width)
+            .map_or(Dimension::Auto, Into::into);
+        config.height = self
+            .height
+            .or(defaults.height)
+            .map_or(Dimension::Auto, Into::into);
         let text = self.text.as_deref().unwrap_or(&self.id);
         if let (Dimension::Fixed(width), Dimension::Fixed(height)) = (config.width, config.height)
+            && font.is_none()
             && defaults.text_layout.is_none()
             && self.text_layout.is_none()
             && !text.contains('\n')
         {
             return Ok(Size { width, height });
         }
-        let layout = TextLayout::measure(text, &config)?;
+        let layout = style.config.measure(&MemberText {
+            text,
+            config,
+            horizontal_icon: style.icon(&self.id),
+        })?;
         let size = layout.size;
         self.layout = Some(Box::new(layout));
         Ok(size)
     }
 }
 
-// Original and replacement nodes use the same automatic dimensions and leading.
-fn node_config<'a>(
-    width: Option<Length>,
-    height: Option<Length>,
-    metrics: impl Iterator<Item = &'a Metrics>,
-) -> TextConfig {
-    let mut config = TextConfig {
-        width: width.map_or(Dimension::Auto, Into::into),
-        height: height.map_or(Dimension::Auto, Into::into),
-        ..TextConfig::node()
-    };
-    let mut explicit_height = false;
-    for metrics in metrics {
-        metrics.apply(&mut config);
-        explicit_height |= metrics.line_height.is_some();
-    }
-    if !explicit_height {
-        config.line_height += config.font_size - TextConfig::node().font_size;
-    }
-    config
-}
-
-impl Proxy {
-    pub(super) fn size(&self, show_members: bool) -> Size {
-        let mut size = self.layout.size;
-        // Automatic height reserves an equally tall band for the member thumbnail.
-        if show_members && self.layout.config.height == Dimension::Auto {
-            size.height *= 2.;
-        }
-        size
-    }
-
-    pub(super) fn measure(
+impl Request {
+    pub(super) fn proxy(
+        &self,
+        id: &str,
         text: &str,
         width: Option<Length>,
         height: Option<Length>,
         metrics: Option<&Metrics>,
-    ) -> Result<Self, LayoutError> {
-        let config = node_config(width, height, metrics.into_iter());
-        Ok(Self {
+        show_members: bool,
+    ) -> Result<Proxy, LayoutError> {
+        let mut config = resolve(
+            TextConfig::node(),
+            self.font_size,
+            self.proxy_defaults.text_layout.iter().chain(metrics),
+        );
+        config.width = width.map_or(Dimension::Auto, Into::into);
+        config.height = height.map_or(Dimension::Auto, Into::into);
+        let layout = self.style.config.measure(&MemberText {
+            text,
+            config,
+            horizontal_icon: self.style.icon(id),
+        })?;
+        Ok(Proxy {
             text: text.into(),
-            layout: TextLayout::measure(text, &config)?,
+            layout,
+            members: None,
+            show_members,
         })
     }
 }
 
+impl Proxy {
+    pub(super) fn measure_members(
+        &mut self,
+        request: &Request,
+        ids: &[usize],
+    ) -> Result<Size, LayoutError> {
+        if !self.show_members || ids.is_empty() {
+            return Ok(self.layout.size);
+        }
+        let mut items: Vec<_> = ids
+            .iter()
+            .map(|&id| {
+                let node = &request.nodes[id];
+                let metrics = request
+                    .node_defaults
+                    .text_layout
+                    .as_deref()
+                    .into_iter()
+                    .chain(&request.member_defaults.text_layout)
+                    .chain(node.text_layout.as_deref());
+                MemberText {
+                    text: node.text.as_deref().unwrap_or(&node.id),
+                    config: resolve(TextConfig::node(), request.font_size, metrics),
+                    horizontal_icon: request.style.icon(&node.id),
+                }
+            })
+            .collect();
+        let config = &request.style.config;
+        // A fixed thumbnail scales the natural grid as a unit. Only an
+        // automatic height can grow to accommodate additional wrapped lines.
+        let available = match self.layout.config.height {
+            Dimension::Auto => self.layout.config.width,
+            Dimension::Fixed(_) => Dimension::Auto,
+        };
+        let members = config.members(&mut items, available)?;
+        let size = config.proxy_size(&self.layout, &members.layout);
+        self.members = Some(members);
+        Ok(size)
+    }
+}
+
 impl Label {
-    pub(super) fn build(&mut self) -> Result<EdgeLabel, LayoutError> {
+    pub(super) fn build(
+        &mut self,
+        font: Option<f64>,
+        defaults: &TextDefaults,
+    ) -> Result<EdgeLabel, LayoutError> {
         let lines = match &self.text {
             LabelText::Line(line) => std::slice::from_ref(line),
             LabelText::Lines(lines) => lines.as_slice(),
         };
         let mut label = EdgeLabel::new(lines);
-        if self.text_layout.is_none()
+        if font.is_none()
+            && defaults.text_layout.is_none()
+            && self.text_layout.is_none()
             && !matches!(self.width, Some(Length::Auto(_)))
             && !matches!(self.height, Some(Length::Auto(_)))
         {
@@ -159,10 +229,14 @@ impl Label {
         if label.text.is_empty() {
             return Ok(label);
         }
-        let mut config = TextConfig::edge_label();
-        if let Some(metrics) = &self.text_layout {
-            metrics.apply(&mut config);
-        }
+        let mut config = resolve(
+            TextConfig::edge_label(),
+            font,
+            defaults
+                .text_layout
+                .iter()
+                .chain(self.text_layout.as_deref()),
+        );
         config.width = self.width.map_or(Dimension::Auto, Into::into);
         // Omitted height keeps the original hard-line stack even with a fixed width.
         config.height = self.height.map_or_else(

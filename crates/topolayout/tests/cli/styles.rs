@@ -277,7 +277,7 @@ fn hidden_group_detail_does_not_enable_a_parent_or_sibling() {
     assert_eq!(geometry["nodes"][1], detailed["nodes"][1]);
     assert_eq!(
         detailed["nodes"][0]["height"].as_f64().unwrap(),
-        geometry["nodes"][0]["height"].as_f64().unwrap() * 2.
+        geometry["nodes"][0]["height"].as_f64().unwrap() + 40.
     );
 }
 
@@ -331,9 +331,12 @@ fn measured_lines_are_shared_by_rust_json_svg_and_png() {
     let drawing: Value = serde_json::from_slice(&json).unwrap();
     let svg = String::from_utf8(export(&request, "svg")).unwrap();
     assert_eq!(svg, diagram.svg().unwrap());
-    for item in [&drawing["nodes"][0], &drawing["edges"][0]["label"]] {
+    for (item, count) in [
+        (&drawing["nodes"][0], 4),
+        (&drawing["edges"][0]["label"], 2),
+    ] {
         let lines = item["lines"].as_array().unwrap();
-        assert_eq!(lines.len(), 2);
+        assert_eq!(lines.len(), count);
         for line in lines {
             assert!(svg.contains(&format!(">{}</text>", line.as_str().unwrap())));
         }
@@ -345,7 +348,7 @@ fn measured_lines_are_shared_by_rust_json_svg_and_png() {
 }
 
 #[test]
-fn collapsed_member_reuses_its_measured_lines_without_resizing_the_proxy() {
+fn collapsed_member_uses_its_own_width_without_resizing_the_proxy() {
     let mut doc = json!({
         "nodes":[{"id":"x","parent":"g","text":"内部成员","width":56,"height":"auto"}],
         "groups":[{"id":"g","text":"Group"}],
@@ -360,7 +363,7 @@ fn collapsed_member_reuses_its_measured_lines_without_resizing_the_proxy() {
     doc["view"]["collapsed_groups"][0]["show_members"] = json!(true);
     assert_eq!(export(&doc, "json"), geometry);
     let detailed = String::from_utf8(export(&doc, "svg")).unwrap();
-    for s in ["Group", "内部", "成员"] {
+    for s in ["Group", "内部成员"] {
         assert_eq!(detailed.matches(&format!(">{s}</text>")).count(), 1);
     }
 }

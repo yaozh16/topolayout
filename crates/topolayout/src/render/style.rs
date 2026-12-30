@@ -15,6 +15,12 @@ pub enum IconPosition {
     Bottom,
 }
 
+impl IconPosition {
+    pub(crate) fn horizontal(self) -> bool {
+        matches!(self, Self::Left | Self::Right)
+    }
+}
+
 impl std::str::FromStr for IconPosition {
     type Err = String;
 
@@ -42,6 +48,9 @@ pub enum Arrowheads {
 #[derive(Default, Debug, Clone)]
 pub struct Style {
     pub(crate) text: Option<Box<TextLayout>>,
+    // Diagram styles are chained after adding the text. Resolve the final icon
+    // at layout time and share its wrapped lines with the SVG drawing.
+    pub(crate) measured: Option<Box<std::sync::OnceLock<TextLayout>>>,
     pub(crate) icon: Option<Icon>,
     pub(crate) position: IconPosition,
     pub(crate) fill: Option<String>,
@@ -63,8 +72,22 @@ pub fn paint(value: &str) -> Option<String> {
 impl Style {
     /// Supply the lines already measured for this rectangle. This never resizes it.
     pub fn text_layout(&mut self, layout: TextLayout) -> &mut Self {
+        self.measured = None;
         self.text = Some(Box::new(layout));
         self
+    }
+
+    pub(crate) fn node_text(&self) -> Option<&TextLayout> {
+        self.measured
+            .as_ref()
+            .and_then(|m| m.get())
+            .or(self.text.as_deref())
+    }
+
+    pub(crate) fn reset_measurement(&mut self) {
+        if let Some(measured) = &mut self.measured {
+            measured.take();
+        }
     }
 
     /// Draw this outline inside the node bounds.
@@ -81,12 +104,14 @@ impl Style {
 
     /// Set the built-in symbol next to a node label.
     pub fn icon(&mut self, icon: Icon) -> &mut Self {
+        self.reset_measurement();
         self.icon = Some(icon);
         self
     }
 
     /// Position the icon inside the existing node rectangle.
     pub fn icon_position(&mut self, position: IconPosition) -> &mut Self {
+        self.reset_measurement();
         self.position = position;
         self
     }

@@ -1,7 +1,8 @@
 //! Shared defaults for standalone drawings, shared canvases and member grids.
-use crate::render::Icon;
+use crate::GridGaps;
+use crate::layout::content::{ContentConfig, MEMBER_DX, MEMBER_DY};
 
-/// Visual properties independent of the graph's routing and text measurements.
+/// Image styling and the icon and grid metrics used for automatic sizing.
 #[derive(Clone, Debug)]
 pub struct RenderConfig {
     pub margin: f64,
@@ -37,7 +38,10 @@ pub struct RenderConfig {
     pub icon_cross_ratio: f64,
     pub icon_width_ratio: f64,
     pub icon_height_ratio: f64,
+    pub member_grid: GridGaps,
+    /// Planned for deprecation in 0.3.0. Use member_grid.column_gaps.
     pub member_spacing: f64,
+    /// Planned for deprecation in 0.3.0. Use member_grid.row_gaps.
     pub member_rank_spacing: f64,
     pub member_header_ratio: f64,
     pub member_header_max: f64,
@@ -50,6 +54,7 @@ pub struct RenderConfig {
 
 impl Default for RenderConfig {
     fn default() -> Self {
+        let content = ContentConfig::default();
         Self {
             margin: 24.,
             min_width: 160.,
@@ -78,18 +83,19 @@ impl Default for RenderConfig {
             leader_color: "#70859a".into(),
             leader_dash: [3., 2.],
             leader_radius: 2.5,
-            icon_size: Icon::VIEW_BOX_SIZE,
-            icon_gap: 8.,
+            icon_size: content.icon_size,
+            icon_gap: content.icon_gap,
             icon_stroke_width: 1.7,
             icon_cross_ratio: 0.6,
             icon_width_ratio: 0.25,
             icon_height_ratio: 0.36,
-            member_spacing: 4.,
-            member_rank_spacing: 6.,
-            member_header_ratio: 0.36,
-            member_header_max: 40.,
-            member_width_ratio: 0.88,
-            member_height_ratio: 0.90,
+            member_grid: content.member_grid,
+            member_spacing: MEMBER_DX,
+            member_rank_spacing: MEMBER_DY,
+            member_header_ratio: content.member_header_ratio,
+            member_header_max: content.member_header_max,
+            member_width_ratio: content.member_width_ratio,
+            member_height_ratio: content.member_height_ratio,
             region_radius: 8.,
             region_fill_opacity: 0.14,
             region_dash: [4., 3.],

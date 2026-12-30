@@ -2,6 +2,8 @@
 use crate::*;
 mod bundles;
 mod projection;
+#[cfg(feature = "json")]
+pub(crate) use projection::fold_roots;
 mod regions;
 
 pub(crate) fn draw(

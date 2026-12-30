@@ -121,12 +121,24 @@ pub struct TextLayout {
 impl TextLayout {
     /// Keep explicit line breaks, including empty and trailing lines.
     pub fn measure(text: &str, config: &TextConfig) -> Result<Self, LayoutError> {
+        Self::with_icon(text, config, None)
+    }
+
+    pub(crate) fn with_icon(
+        text: &str,
+        config: &TextConfig,
+        icon: Option<(bool, f64, f64)>,
+    ) -> Result<Self, LayoutError> {
         config.validate()?;
+        let reserved = match icon {
+            Some((true, side, gap)) => side + gap,
+            _ => 0.,
+        };
         let mut lines = Vec::new();
         let mut wrapped = false;
         for line in text.split('\n').map(|s| s.trim_end_matches('\r')) {
             if let (Dimension::Fixed(width), Dimension::Auto) = (config.width, config.height) {
-                let limit = (width - 2. * config.padding_x) / config.font_size;
+                let limit = (width - reserved - 2. * config.padding_x) / config.font_size;
                 let parts = balanced_lines(line, limit);
                 if parts.len() > 1 {
                     wrapped = true;
@@ -137,7 +149,16 @@ impl TextLayout {
             lines.push(line.to_owned());
         }
         let content_size = config.content_size(&lines);
-        let mut size = config.padded(content_size);
+        let content = if let Some((horizontal, side, gap)) = icon {
+            let symbol = Size {
+                width: side,
+                height: side,
+            };
+            crate::layout::tracks::Tracks::pair(symbol, content_size, horizontal, gap).0
+        } else {
+            content_size
+        };
+        let mut size = config.padded(content);
         if let Dimension::Fixed(width) = config.width {
             size.width = width;
         }

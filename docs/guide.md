@@ -1,14 +1,14 @@
 # topolayout user guide
 
-[Home](../README.md) · [Rust SDK](#rust-sdk) · [SVG, PNG and icons](#draw-an-svg-or-png-in-rust) · [Routing](#alignment-and-line-jumps) · [Groups](#nested-groups) · [Views and IDs](#aggregation-and-original-ids) · [CLI](#command-line) · [C API](#c-api-and-dynamic-loading)
+[Home](../README.md) · [Rust SDK](#rust-sdk) · [SVG, PNG and icons](#draw-an-svg-or-png-in-rust) · [Routing](#alignment-and-line-jumps) · [Groups](#nested-groups) · [Views and IDs](#aggregation-and-original-ids) · [Grids](#constraints-and-grids) · [CLI](#command-line) · [JSON walkthrough](#arrange-and-style-a-json-diagram) · [C API](#c-api-and-dynamic-loading)
 
-Building `topolayout` from source requires Rust 1.90 or later. The default build uses only the standard library. Run the commands in this guide from the repository root.
+The default build uses only the Rust standard library. See [Cargo.toml](../crates/topolayout/Cargo.toml) for the minimum Rust version. Run repository examples from the repository root.
 
 ## Rust SDK
 
-Add `topolayout = "0.2"` under `[dependencies]` in your application's `Cargo.toml`. The crate root and `topolayout::core` both expose the layout API. No features are required.
+Run `cargo add topolayout` in your application's directory. The crate root and `topolayout::core` both expose the layout API. No features are required.
 
-Enable features in the same dependency entry. For example, `topolayout = { version = "0.2", features = ["render", "json"] }` adds SVG drawing and JSON input without the PNG rasterizer or command-line parser.
+Use `cargo add topolayout --features render,json` for SVG drawing and JSON input without the PNG rasterizer or command-line parser.
 
 For local development, use a path dependency. This example assumes the two repositories share a parent directory.
 
@@ -54,9 +54,8 @@ Enable `json` to process a UTF-8 request with `topolayout::json::compute(bytes)?
 
 Enable `render` for SVG drawing with no third-party dependencies. Enable `png` for both SVG and PNG. Only the PNG exporter needs `resvg`.
 
-```toml
-[dependencies]
-topolayout = { version = "0.2", features = ["render"] }
+```sh
+cargo add topolayout --features render
 ```
 
 ```rust,no_run
@@ -115,7 +114,7 @@ Set `height` to `Dimension::Fixed(h)` to keep manual breaks and shrink the text 
 
 Use `Icon::Cpu` in Rust or `"icon": "cpu"` in a [JSON style rule](interface.md#image-styles). The renderer embeds each selected path in the SVG. To use the paths in a custom renderer, iterate over `Icon::ALL` or run `topolayout icons` to get a JSON object mapping names to SVG paths in a 20 × 20 coordinate system.
 
-To put an icon above its label, chain `.icon(Icon::Scan).icon_position(IconPosition::Top)` in Rust or use `{"nodes": ["Scan"], "icon": "scan", "icon_position": "top"}` in JSON. The other positions are `Left` (default), `Right` and `Bottom`. The label and icon share the original node rectangle.
+To put an icon above its label, chain `.icon(Icon::Scan).icon_position(IconPosition::Top)` in Rust or use `{"nodes": ["Scan"], "icon": "scan", "icon_position": "top"}` in JSON. The other positions are `Left` (default), `Right` and `Bottom`. Fixed nodes keep their rectangles. For automatic sizing, `add_text_node` and JSON nodes include the icon and gap when measuring and wrapping the label.
 
 ![Built-in icons and their JSON names](assets/icons.svg)
 
@@ -145,7 +144,9 @@ fn main() -> Result<(), LayoutError> {
 
 For an existing group, use `spec.collapse_with_size(group_id, size)?` in place of `aggregate`. Choose a larger proxy for many members or long labels. The grid scales down to fit. Use `view.layout()` to inspect the projection and `view.styles` to style visible IDs. Merged routes inherit the first original edge's style.
 
-The renderer uses `origins.nodes` to lay out members with the SDK grid. Internal edges stay hidden. Changing detail keeps the same outer geometry and edge mappings. For SVG and PNG exports, set [`show_members`](interface.md#aggregation-and-collapse) on each JSON aggregate or collapsed group.
+The renderer uses `origins.nodes` to lay out members with the SDK grid. Internal edges stay hidden. Changing detail in a Rust `DiagramView` keeps the supplied outer geometry and edge mappings. In JSON, [`show_members`](interface.md#aggregation-and-collapse) contributes to automatic sizing before layout.
+
+To set the spacing in Rust, use `view.styles.render.member_grid.column_gaps = Some(topolayout::Gaps::Uniform(8.0))`. Set `row_gaps` separately. Use `Gaps::Each(vec![8.0, 16.0])` for different gaps between three columns.
 
 ```sh
 cargo run --release --features render --example draw_member_detail
@@ -322,7 +323,31 @@ fn main() -> Result<(), LayoutError> {
 
 A pin sets nonnegative coordinates for the top left corner in the container's content area. Ordering and center alignment apply to siblings. X increases to the right and Y increases downwards. The grid fills rows in insertion order and keeps its orientation.
 
-The SDK applies constraints after the initial placement. Conflicting constraints or a failure to resolve a local overlap return `ConstraintConflict`. A port offset ranges from 0 to 1 along a side, from left to right or top to bottom. An explicit port fixes the contact point. The angle of approach can vary.
+To [arrange siblings](interface.md#sibling-arrangements) across shared rows and columns, give `Graph::arrange` or `Diagram::arrange` a grid. Each cell can contain a horizontal row, a vertical stack or another grid. In this example, the spacer leaves a clear path from A to D while the second column stacks B and C.
+
+```rust
+use topolayout::{Arrangement, Graph, LayoutError, Member};
+
+fn main() -> Result<(), LayoutError> {
+    let mut g = Graph::new();
+    for name in ["A", "B", "C", "D", "E"] {
+        g.add_default_node(name)?;
+    }
+    g.add_edge("A", "D")?;
+    let stack = Arrangement::flex_tb(vec!["B".into(), "C".into()]);
+    let space = Member::Spacer { width: 0.0, height: 0.0 };
+    g.arrange(Arrangement::grid(vec![
+        vec!["A".into(), "E".into()],
+        vec![space, stack.into()],
+        vec!["D".into()],
+    ]))?;
+    let drawing = g.layout()?;
+    println!("{:?}", drawing.nodes);
+    Ok(())
+}
+```
+
+The SDK applies position constraints after the initial placement. A pin on a member moves its whole block and preserves the internal spacing. Conflicting constraints or a failure to resolve a local overlap return `ConstraintConflict`. A port offset ranges from 0 to 1 along a side, from left to right or top to bottom. An explicit port fixes the contact point. The angle of approach can vary.
 
 ## Command line
 
@@ -344,6 +369,86 @@ topolayout layout --format svg < examples/input-json/19-aggregate.json > aggrega
 Omit a file name or use `-` for standard input or output. Use `-f` or `--format` with `json`, `svg` or `png` to select the format for a pipe or override the file extension. On failure, the CLI writes a diagnostic to stderr and returns a nonzero exit status.
 
 SVG and PNG show the same nodes, groups, membership regions and [line jumps](interface.md#arcs-and-gaps-at-crossings). PNG uses system fonts for labels. Install a font that covers the characters in your graph. The renderer scales PNG images down proportionally if either side exceeds 8192 pixels. SVG keeps the full layout size.
+
+### Arrange and style a JSON diagram
+
+This example draws a job queue in two columns. The API connects directly to the cache through an empty cell. The other column shows validation, a worker pool and the results database.
+
+Save this request as `jobs.json`.
+
+```json
+{
+  "font_size": 16,
+  "member_defaults": {"text_layout": {"font_size": 13}},
+  "edge_label_defaults": {"text_layout": {"font_size": 13}},
+  "groups": [
+    {"id": "jobs", "text": "Job processing", "class": "pipeline"},
+    {"id": "pool", "text": "Worker pool", "class": "service", "parent": "jobs"}
+  ],
+  "nodes": [
+    {"id": "api", "text": "API", "class": "service", "parent": "jobs"},
+    {"id": "queue", "text": "Queue", "class": "service", "parent": "jobs"},
+    {"id": "check", "text": "Validate", "class": "service", "parent": "jobs"},
+    {"id": "a", "text": "Worker A", "parent": "pool"},
+    {"id": "b", "text": "Worker B", "parent": "pool"},
+    {"id": "cache", "text": "Cache", "class": "storage", "parent": "jobs"},
+    {"id": "db", "text": "Results", "class": "storage", "parent": "jobs"}
+  ],
+  "view": {"collapsed_groups": [{"id": "pool", "show_members": true}]},
+  "constraints": [{
+    "type": "grid",
+    "column_gaps": 64,
+    "row_gaps": 32,
+    "rows": [
+      ["api", "queue"],
+      [{"type": "spacer"}, {"type": "flex_TB", "members": ["check", "pool"], "gap": 28}],
+      ["cache", "db"]
+    ]
+  }],
+  "edges": [
+    {"source": "api", "target": "queue"},
+    {"source": "queue", "target": "check"},
+    {"source": "check", "target": "a"},
+    {"source": "check", "target": "b"},
+    {"source": "a", "target": "db", "class": "data"},
+    {"source": "b", "target": "db", "class": "data"},
+    {"source": "api", "target": "cache", "class": "data", "label": {"text": "lookup"}}
+  ],
+  "style": [
+    {"render": {"member_grid": {"column_gaps": 8, "row_gaps": 6}}},
+    {"groups": {"class": "pipeline"}, "stroke": "#94a3b8", "color": "#334155"},
+    {"nodes": {"class": "service"}, "fill": "#edf4ff", "stroke": "#3866b1"},
+    {"nodes": {"class": "storage"}, "icon": "database", "fill": "#e6f7f2", "stroke": "#007e73"},
+    {"nodes": ["cache"], "icon": "cpu"},
+    {"edges": {"class": "data"}, "stroke": "#007e73", "dashed": true}
+  ]
+}
+```
+
+Run these commands in the directory containing `jobs.json` to draw the diagram and inspect its geometry.
+
+```sh
+topolayout layout jobs.json -o jobs.svg
+topolayout layout jobs.json -o jobs.layout.json
+```
+
+The drawing has six visible nodes and five paths. The two workers appear inside the pool. Their incoming edges merge into one visible path, as do their outgoing edges. See `view.origins.edges` in the JSON result for the original edge indices.
+
+#### Change the layout
+
+- **Keep columns aligned.** `grid` shares column widths across rows. The middle row puts `check` above `pool` with `flex_TB`. Change it to `flex_LR` to put them side by side. The grid adjusts the column width.
+- **Leave a cell open.** `spacer` keeps the first column free for the lookup path. It adds no routing obstacle. In a Flex row, `{"type":"spacer","width":40}` reserves 40 units plus a gap on each side.
+- **Align one item.** Replace `"queue"` in the first row with `{"id":"queue","align_x":"start"}` to align it with the left edge of its cell. Use `"stretch_x":true` to fill the column instead.
+- **Let edges find their contacts.** Omit `from_port` and `to_port` for automatic routing. To fix just the start of an edge, set `"from_port":{"side":"bottom","offset":0.25}` on that edge. The other end remains automatic.
+
+#### Change the text and styles
+
+- **Set the font size once.** The root `font_size` applies across the diagram. Here, member and edge label defaults keep those two roles at 13. Remove both overrides to use 16 throughout.
+- **Change just the titles.** Set `group_defaults.text_layout.font_size` for expanded frames like Job processing. Use `proxy_defaults.text_layout.font_size` for aggregates and collapsed groups like Worker pool. See [text layout](interface.md#text-layout) for local overrides.
+- **Let the pool grow.** Add `{"id":"c","text":"Worker C","parent":"pool"}` to `nodes`. The pool gains a second row and the bottom row of the outer grid moves down. Set `member_grid.row_gaps` to adjust the space between member rows.
+- **Limit the width.** Set `"width":160` on the `pool` entry in `view.collapsed_groups` and leave out `height`. The member labels wrap and the pool gets taller as needed. Fix both dimensions to scale the grid into a specific rectangle.
+- **Reuse a style.** The `storage` rule gives both nodes an icon and colors. The next rule replaces only the cache icon. [Style rules](interface.md#image-styles) apply in order, field by field. Edge classes keep the data paths dashed even if you reorder the input edges.
+- **Style a collapsed group.** The pool keeps its `service` class when collapsed. Use `nodes` to style the replacement node and `groups` to style an expanded frame. Members keep their own classes.
 
 ### C4-PlantUML
 

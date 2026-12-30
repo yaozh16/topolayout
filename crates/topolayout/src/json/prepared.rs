@@ -1,7 +1,7 @@
 //! Prepare a JSON graph once and keep output encoding separate from layout.
 use super::{
-    Collapse, EdgeId, EdgeTarget, Graph, GroupId, LayoutError, LayoutOptions, LayoutResult, NodeId,
-    Proxy, Request, TextLayout, ViewLayout, ViewSpec,
+    EdgeId, EdgeTarget, Graph, GroupId, LayoutError, LayoutOptions, LayoutResult, NodeId, Proxy,
+    Request, StyleSelector, TextLayout, ViewLayout, ViewSpec,
 };
 use serde::Deserialize;
 
@@ -140,6 +140,21 @@ impl Drawing<'_> {
             .get(self.node_name(id))
     }
 
+    /// Resolve a style rule to node IDs, including proxies and original members.
+    pub fn select_nodes<'a>(&'a self, selector: &'a StyleSelector<String>) -> &'a [String] {
+        selector.resolve(&self.prepared.request.style.nodes)
+    }
+
+    /// Resolve a style rule to group IDs before mapping them to visible frames.
+    pub fn select_groups<'a>(&'a self, selector: &'a StyleSelector<String>) -> &'a [String] {
+        selector.resolve(&self.prepared.request.style.groups)
+    }
+
+    /// Resolve a style rule to original edge indices in input order.
+    pub fn select_edges<'a>(&'a self, selector: &'a StyleSelector<EdgeId>) -> &'a [EdgeId] {
+        selector.resolve(&self.prepared.request.style.edges)
+    }
+
     /// Resolve an input edge to its visible path, including merged edges.
     pub fn visible_edge(&self, original: EdgeId) -> Option<EdgeId> {
         match self.view() {
@@ -164,39 +179,35 @@ impl Drawing<'_> {
             .as_deref()
     }
 
-    /// Visible replacement nodes that request member detail in image exports.
-    /// Match by ID so a hidden child cannot turn on detail in a collapsed ancestor.
+    /// Visible proxies with a measured member grid.
     pub fn member_proxies(&self) -> Vec<NodeId> {
-        let (Some(spec), Some(view)) = (&self.prepared.request.view, self.view()) else {
-            return Vec::new();
-        };
-        let mut enabled = std::collections::HashSet::new();
-        for item in &spec.aggregates {
-            if item.show_members.unwrap_or(false) {
-                enabled.insert(item.id.as_str());
-            }
-        }
-        for item in &spec.collapsed_groups {
-            match item {
-                Collapse::Object(group) if group.show_members.unwrap_or(false) => {
-                    enabled.insert(group.id.as_str());
-                }
-                Collapse::Object(group) => {
-                    enabled.remove(group.id.as_str());
-                }
-                Collapse::Name(name) => {
-                    enabled.remove(name.as_str());
-                }
-            }
-        }
-        if enabled.is_empty() {
-            return Vec::new();
-        }
-        view.node_names
+        self.geometry()
+            .nodes
             .iter()
-            .enumerate()
-            .filter_map(|(id, name)| enabled.contains(name.as_str()).then_some(id))
+            .filter_map(|node| self.member_layout(node.id).map(|_| node.id))
             .collect()
+    }
+
+    /// Local rectangles and lines in the same order as the projected node's origins.
+    pub fn member_layout(&self, id: NodeId) -> Option<(&LayoutResult, &[TextLayout])> {
+        let members = self.proxy(id)?.members.as_ref()?;
+        Some((&members.layout, &members.text))
+    }
+
+    /// Image defaults with the same spacing and icon metrics used for measurement.
+    #[cfg(feature = "render")]
+    pub fn render_config(&self) -> crate::render::RenderConfig {
+        let cfg = &self.prepared.request.style.config;
+        crate::render::RenderConfig {
+            icon_size: cfg.icon_size,
+            icon_gap: cfg.icon_gap,
+            member_grid: cfg.member_grid.clone(),
+            member_header_ratio: cfg.member_header_ratio,
+            member_header_max: cfg.member_header_max,
+            member_width_ratio: cfg.member_width_ratio,
+            member_height_ratio: cfg.member_height_ratio,
+            ..Default::default()
+        }
     }
 
     /// Display text for a visible node, including a collapsed group.

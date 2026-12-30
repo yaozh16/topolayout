@@ -170,7 +170,7 @@ fn join(
 
 // Count proper crossings and shared runs separately. A bend or endpoint
 // touching another segment does not cross its open interior.
-fn conflicts(a: &EdgeLayout, b: &EdgeLayout) -> (usize, usize) {
+pub(super) fn conflicts(a: &EdgeLayout, b: &EdgeLayout) -> (usize, usize) {
     fn runs(e: &EdgeLayout) -> impl Iterator<Item = (bool, f64, f64, f64)> + '_ {
         e.points.windows(2).map(|p| {
             let (a, b) = (p[0], p[1]);
@@ -252,6 +252,7 @@ pub(crate) fn reroute(
     opt: &LayoutOptions,
     out: &mut LayoutResult,
     all: bool,
+    direct: impl Fn(usize) -> bool,
 ) -> Result<(), LayoutError> {
     let boxes: Vec<_> = out.nodes.iter().map(|n| n.bounds).collect();
     let mut faces: Vec<[Vec<_>; 4]> = vec![Default::default(); boxes.len()];
@@ -295,6 +296,9 @@ pub(crate) fn reroute(
         for face in faces.iter_mut().flatten().filter(|f| f.len() > 1) {
             uncross(face, &mut out.edges, &mut pairs, &boxes, opt);
         }
+    }
+    if opt.routing == Routing::Orthogonal {
+        super::contacts::straighten(g, opt, &boxes, &mut out.edges, all, direct);
     }
     out.width = boxes.iter().map(|r| r.right()).fold(0., f64::max);
     out.height = boxes.iter().map(|r| r.bottom()).fold(0., f64::max);

@@ -12,13 +12,18 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | JSON field path | Type | Required | Default | Allowed values and behavior |
 |---|---|---|---|---|
 | `$.version` | integer | No | `1` | Only `1` is supported. |
-| `$.style` | object[] | No | Omitted | [Image styles](#image-styles) for SVG and PNG. Geometry requests skip this field. |
+| `$.style` | object[] | No | Omitted | [Image styles](#image-styles). Icon and member layout settings also affect automatic dimensions. |
+| `$.font_size` | number | No | By role | Default font size for nodes, group and proxy titles, members and edge labels. |
+| `$.proxy_defaults.text_layout` | object | No | `{}` | Shared text settings for aggregate and collapsed group titles. |
+| `$.member_defaults.text_layout` | object | No | `{}` | Text settings for original nodes shown inside a proxy. |
+| `$.edge_label_defaults.text_layout` | object | No | `{}` | Shared text settings for edge captions. |
 | `$.node_defaults` | object | No | `{}` | Shared dimensions and text settings for `nodes`. Aggregates and collapsed groups keep their own defaults. |
 | `$.node_defaults.width` | number or `"auto"` | No | `"auto"` | Positive width including padding, or [automatic sizing](#text-layout). |
 | `$.node_defaults.height` | number or `"auto"` | No | `"auto"` | Positive height including padding, or [automatic sizing](#text-layout). |
 | `$.node_defaults.text_layout` | object | No | `{}` | Shared [text settings](#text-layout) for original nodes. |
 | `$.nodes` | object[] | Yes | — | Nodes to place. An empty array is valid. |
 | `$.nodes[].id` | string | Yes | — | Node ID. Must be unique across nodes and groups. |
+| `$.nodes[].class` | string | No | Omitted | Class for [node styles](#image-styles), including nodes shown inside member grids. |
 | `$.nodes[].text` | string | No | `id` | Display text. Nodes can share text. Edges and constraints use IDs. |
 | `$.nodes[].width` | number or `"auto"` | No | `node_defaults.width` | Positive width including padding, or [automatic sizing](#text-layout). |
 | `$.nodes[].height` | number or `"auto"` | No | `node_defaults.height` | Positive height including padding, or [automatic sizing](#text-layout). |
@@ -27,6 +32,7 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | `$.group_defaults.text_layout` | object | No | `{}` | Shared [text settings](#text-layout) for group titles. |
 | `$.groups` | object[] | No | `[]` | Containers for nodes and groups. Children can appear before their parents. |
 | `$.groups[].id` | string | Yes | — | Group ID. Must be unique across nodes and groups. |
+| `$.groups[].class` | string | No | Omitted | Class for group styles when expanded and node styles when collapsed. |
 | `$.groups[].text` | string | No | `id` | Group title. A collapsed group keeps this text on its replacement node. |
 | `$.groups[].text_layout` | object | No | `{}` | Overrides individual fields in `group_defaults.text_layout`. |
 | `$.groups[].parent` | string | No | Root | ID of the enclosing group. Parent links must be acyclic. |
@@ -39,14 +45,14 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | `$.edges[].to_port` | object | No | Automatic | Port on the target node. |
 | `$.edges[].to_port.side` | enum | Yes | — | Use `"left"`, `"right"`, `"top"` or `"bottom"` on the target node. |
 | `$.edges[].to_port.offset` | number | Yes | — | From `0` (left or top) to `1` (right or bottom). Use `0.5` for the midpoint. |
-| `$.edges[].class` | string | No | Omitted | Edges with the same class may merge during [aggregation or group collapse](#aggregation-and-collapse). |
+| `$.edges[].class` | string | No | Omitted | Class for [edge styles](#image-styles). Only edges with matching classes can merge during [aggregation or group collapse](#aggregation-and-collapse). |
 | `$.edges[].label` | object | No | No label | Use `{"text": ["POST", "/jobs"]}` for a [two-line label](#aggregation-and-collapse). |
 | `$.edges[].label.text` | string or string[] | Yes | — | Lines in display order. A `\n` starts a new line. An empty array removes the label. |
 | `$.edges[].label.width` | number or `"auto"` | No | Measured | Positive width including padding, or [automatic sizing](#text-layout). |
 | `$.edges[].label.height` | number or `"auto"` | No | Measured | Positive height including padding, or [automatic sizing](#text-layout). |
 | `$.edges[].label.text_layout` | object | No | `{}` | [Text settings](#text-layout) for this caption. |
-| `$.constraints` | object[] | No | `[]` | Position, alignment, order and group size rules. |
-| `$.constraints[].type` | enum | Yes | — | `"pin"` fixes the top left of an item at `(x, y)`.<br>`"align"` aligns centers on one axis.<br>`"order"` places items in the listed order.<br>`"equal_size"` gives sibling groups the largest measured width and height in the set. |
+| `$.constraints` | object[] | No | `[]` | Position, alignment, order, group size and [sibling arrangements](#sibling-arrangements). |
+| `$.constraints[].type` | enum | Yes | — | `"pin"` fixes the top left of an item at `(x, y)`.<br>`"align"` aligns centers on one axis.<br>`"order"` places items in the listed order.<br>`"equal_size"` gives sibling groups the largest measured width and height in the set.<br>`"grid"`, `"flex_LR"` and `"flex_TB"` arrange siblings. |
 | `$.constraints[].id` | string | For `"pin"` | — | Node or group ID. |
 | `$.constraints[].x` | number | For `"pin"` | — | Left edge relative to the parent's content area, at least `0`. |
 | `$.constraints[].y` | number | For `"pin"` | — | Top edge relative to the parent's content area, at least `0`. |
@@ -80,6 +86,7 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | `$.view.shared[].members` | string[] | Yes | — | User node IDs. The resource moves to their deepest common group or to the root. |
 | `$.view.aggregates` | object[] | No | `[]` | [Combine sibling nodes](#aggregation-and-collapse) into one node. |
 | `$.view.aggregates[].id` | string | Yes | — | New ID unique across nodes, groups and aggregates. |
+| `$.view.aggregates[].class` | string | No | Omitted | Class for styling the aggregate as a node. Members retain their own classes. |
 | `$.view.aggregates[].members` | string[] | Yes | — | Nonempty list of sibling node IDs. Each node can join at most one aggregate. |
 | `$.view.aggregates[].text` | string | No | `id` | Display title of the replacement node. |
 | `$.view.aggregates[].width` | number or `"auto"` | No | `"auto"` | Width including padding, measured from the title by default. |
@@ -94,6 +101,41 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | `$.view.collapsed_groups[].text_layout` | object | No | `{}` | Independent node [text settings](#text-layout) for the collapsed title. |
 | `$.view.collapsed_groups[].show_members` | boolean | No | `false` | Display descendant nodes inside this collapsed group in SVG and PNG. Use the object form to enable it. |
 
+### Sibling arrangements
+
+Use `grid` to share column widths across rows and row heights across columns. Nest `flex_LR` for a horizontal sequence or `flex_TB` for a vertical one. Here E and G stack in the middle cell. Increasing G's height moves the last row down and keeps D and F vertically centered.
+
+```json
+{
+  "constraints": [{
+    "type": "grid",
+    "column_gaps": [20, 32],
+    "row_gaps": 16,
+    "rows": [
+      ["A", "B", "C"],
+      ["D", {"type": "flex_TB", "gap": 8, "members": ["E", "G"]}, "F"],
+      [{"id": "H", "stretch_x": true}, "I", {"id": "J", "align_x": "end"}]
+    ]
+  }]
+}
+```
+
+Each entry in `rows` or `members` accepts an ID, an object with `id`, a spacer or another arrangement. Items and nested arrangements can set `align_x` and `align_y` to `start`, `center` (default) or `end`. Set `stretch_x` or `stretch_y` to `true` to fill the cell on that axis. Stretching the frame preserves the font size.
+
+Use `{"type":"spacer"}` to leave a grid cell empty. Its row and column still line up with the other cells. Optional `width` and `height` each default to zero. A spacer has no ID or output node, and edges can pass through it.
+
+```json
+{"type":"flex_LR","gap":10,"members":["A",{"type":"spacer","width":40},"B"]}
+```
+
+This leaves 60 units between A and B, including a gap on each side of the spacer. In Rust the same slot is `Member::Spacer { width: 40.0, height: 0.0 }`.
+
+Flex takes a single `gap`. Grid accepts one number per axis or an array of consecutive gaps. Horizontal and vertical gaps default to `node_spacing` and `rank_spacing`. Adjacent cells leave extra room for direct edge labels when needed. Directions follow the canvas axes.
+
+Use one parent for all items in a block. The block moves as a unit when a member is pinned, aligned or ordered. Only the original nodes and groups appear in the output. Collapsed groups retain their cell. Hidden items leave a hole in a grid and drop out of a flex sequence.
+
+Orthogonal routes can use a common coordinate on opposing faces. The router looks for open intervals between obstacles and separates return paths where space permits. A specified port stays at its requested offset.
+
 ### Text layout
 
 Set each axis independently. The layout engine measures the display text before it places nodes or routes edges. The renderer fits the same lines inside the final rectangle. A line break in the input always starts a new line.
@@ -107,7 +149,9 @@ Set each axis independently. The layout engine measures the display text before 
 
 Omitted node dimensions inherit `node_defaults`, which defaults to automatic width and height. The default font size stays at 15 while the node expands to fit its text. A numeric width with automatic height wraps the text. Aggregates and collapsed groups use the same sizing modes with independent defaults and title settings. An edge label with only a numeric width keeps its original line count. Set its height to `"auto"` to enable wrapping. The engine prefers word boundaries, can split long words and allows breaks between CJK characters.
 
-Text dimensions and padding use layout units. Nodes and groups inherit their own defaults field by field. A group reserves space above its contents for every title line. If you change the font size of a node or group without setting its line height, the line height adjusts to keep the default leading.
+Text dimensions and padding use layout units. Each local field takes precedence over the corresponding role default. Members inherit remaining text settings from `node_defaults.text_layout` and measure their own rectangles. For font size, the next fallback is the root `font_size`, then the built-in value below. An implicit line height keeps the role's default leading. A group reserves space above its contents for every title line.
+
+For example, `{"font_size":17,"member_defaults":{"text_layout":{"font_size":14}}}` uses 17 for titles, nodes and edge labels and 14 inside member grids. Aggregate titles, collapsed group titles and displayed members use the built-in values in the Node column.
 
 | Field | Group title | Node | Edge label | Meaning |
 |---|---|---|---|---|
@@ -128,14 +172,21 @@ Text dimensions and padding use layout units. Nodes and groups inherit their own
 
 ### Image styles
 
-The CLI applies `style` rules in array order for SVG and PNG. Each rule overrides only the properties it supplies. The JSON adapter and C API skip the whole field. Adding styles leaves all dimensions, routes and JSON output unchanged.
+Rules apply in array order. Each rule overrides only the properties it supplies. The CLI, Rust JSON adapter and C API account for icon placement, `icon_size`, `icon_gap` and member grids before positioning nodes. Horizontal icons reserve space before text wraps. Vertical icons add height above or below the lines. Padding surrounds the whole combination. Colors, strokes and font weights affect only image export.
 
 ```json
 {
-  "nodes": [{"id": "CPU 0", "width": 132, "height": 48}],
+  "groups": [{"id": "rack", "class": "hardware"}],
+  "nodes": [
+    {"id": "CPU 0", "class": "processor", "parent": "rack"},
+    {"id": "CPU 1", "class": "processor", "parent": "rack"}
+  ],
+  "edges": [{"source": "CPU 0", "target": "CPU 1", "class": "data"}],
   "style": [
     {"background": "#f4f7fc"},
-    {"nodes": ["CPU 0"], "icon": "cpu", "icon_position": "right", "stroke": "#007e73"},
+    {"groups": {"class": "hardware"}, "stroke": "#3866b1"},
+    {"nodes": {"class": "processor"}, "icon": "cpu", "icon_position": "right", "stroke": "#007e73"},
+    {"edges": {"class": "data"}, "stroke": "#8641AA", "dashed": true},
     {"nodes": ["CPU 0"], "fill": "#e9faf6"}
   ]
 }
@@ -145,12 +196,15 @@ The CLI applies `style` rules in array order for SVG and PNG. Each rule override
 |---|---|
 | `render` | Shared [rendering defaults](#rendering-defaults) for the image. No selector is required. |
 | `background` | Solid color for the whole image, including gaps around line jumps. No selector is required. |
-| `nodes`, `groups` | Arrays of IDs. Target an aggregate or collapsed group by its replacement node ID. When `show_members` is enabled, use original node IDs to style individual members. Unmatched IDs have no effect. |
-| `edges` | Array of zero-based input edge indices. A merged path receives styles from its original edges in rule order. Hidden edges have no effect. |
+| `nodes`, `groups` | An array of IDs or `{"class":"name"}`. Use `groups` for expanded frames and `nodes` for ordinary nodes, collapsed groups, aggregates and displayed members. |
+| `edges` | An array of zero-based input edge indices or `{"class":"name"}`. A merged path receives styles from its original edges in rule order. Hidden edges have no effect. |
 | `icon` | Built-in node icon name, such as `cpu` or `gpu`. Run `topolayout icons` for all names and paths. |
 | `icon_position` | Position relative to the node label. Use `left` (default), `right`, `top` or `bottom`. The icon and label share the node rectangle. |
 | `fill`, `color` | Background and text color of a node, group or edge caption, respectively. |
 | `stroke`, `stroke_width` | Outline or route color and nonnegative line width. Icons and arrowheads use the stroke color. |
+| `dashed` | Set to `true` for a dashed edge with a solid arrowhead. Set the dash and gap lengths in `style[].render.edge_dash`. |
+
+Class names match exactly within the selected element type. Unmatched selectors have no effect. Class and ID selectors have equal priority. In the example both processors get the same icon and stroke, then the final rule sets the fill of CPU 0 alone.
 
 Use `#RGB` or `#RRGGBB` colors. Unsupported colors and widths fall back to the defaults. See the [two-GPU example](../examples/input-json/26-styled.json) for a rule that colors a node and its incoming edge together.
 
@@ -170,10 +224,14 @@ Set `style[].render` to change the image defaults. Each object overrides only th
 | Paths | `edge_color`, `edge_width`, `edge_dash`, `jump_halo` (extra width on each side) |
 | Captions | `edge_label_color`, `edge_label_radius`, `edge_label_font_weight`, `leader_color`, `leader_dash`, `leader_radius` |
 | Icons | `icon_size`, `icon_gap`, `icon_stroke_width`, `icon_cross_ratio`, `icon_width_ratio`, `icon_height_ratio` |
-| Member grids | `member_spacing`, `member_rank_spacing`, `member_header_ratio`, `member_header_max`, `member_width_ratio`, `member_height_ratio` |
+| Member grids | `member_grid.column_gaps`, `member_grid.row_gaps`, `member_header_ratio`, `member_header_max`, `member_width_ratio`, `member_height_ratio` |
 | Membership regions | `region_radius`, `region_fill_opacity`, `region_dash` |
 
 Each dash pattern is a pair of lengths `[dash, gap]`. Use numeric font weights and fractions for opacity and ratios.
+
+Set `"member_grid":{"column_gaps":8,"row_gaps":6}` inside `style[].render` for uniform spacing. Arrays specify individual gaps. The defaults are 4 horizontally and 6 vertically. Each axis can be updated independently. In Rust use `config.member_grid.column_gaps = Some(Gaps::Uniform(8.0))` with `topolayout::Gaps`.
+
+The older `member_spacing` and `member_rank_spacing` parameters in JSON and Rust are planned for deprecation in 0.3.0. They feed the same grid as `member_grid.column_gaps` and `member_grid.row_gaps`, respectively.
 
 ### Aggregation and collapse
 
@@ -215,7 +273,7 @@ Set `show_members` independently on each replacement node. In the [member detail
 }
 ```
 
-The renderer fits a grid of original nodes inside the requested dimensions. Allow extra space for long labels or icons. Only the visible replacement's setting applies when a collapsed ancestor hides another group or aggregate. Internal edges remain hidden. With a numeric height, changing `show_members` leaves the geometry and external paths unchanged. Automatic height reserves a second band as tall as the measured title for the member thumbnail. The title retains its measured font size and the member grid scales to the remaining area.
+The visible replacement's setting controls its member grid. Internal edges stay hidden. Automatic width fits the wider of the title and the grid, including the space reserved by `member_width_ratio`. A fixed width with automatic height lets wider columns share the space left by narrow ones. The title and all member rows contribute to automatic height. With both dimensions fixed the renderer fits the natural grid into the available space by scaling it uniformly.
 
 ## Response
 

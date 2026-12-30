@@ -20,7 +20,8 @@ mod svg;
 mod view;
 
 pub use crate::{
-    Axis, Dimension, Direction, LayoutError, LayoutOptions, Size, TextConfig, TextLayout, ViewSpec,
+    Arrangement, Axis, Dimension, Direction, LayoutError, LayoutOptions, Size, TextConfig,
+    TextLayout, ViewSpec,
 };
 pub use canvas::Canvas;
 #[cfg(feature = "png")]
@@ -52,6 +53,9 @@ impl Diagram {
 
     /// Change drawing defaults before adding nodes or exporting the diagram.
     pub fn render_config(&mut self) -> &mut RenderConfig {
+        for style in self.styles.nodes.values_mut() {
+            style.reset_measurement();
+        }
         &mut self.styles.render
     }
 
@@ -66,20 +70,27 @@ impl Diagram {
         &self.graph
     }
 
+    /// Arrange siblings in nested rows, columns or grids.
+    pub fn arrange(&mut self, arrangement: Arrangement) -> Result<(), LayoutError> {
+        self.graph.arrange(arrangement)
+    }
+
     /// Estimate the size from the label and reserve room for an optional icon.
     pub fn node(&mut self, name: impl Into<String>) -> Result<&mut Style, LayoutError> {
         let name = name.into();
-        let text = TextLayout::measure(&name, &TextConfig::node())?;
         let cfg = &self.styles.render;
-        let width =
-            (text.size.width + cfg.icon_size + cfg.icon_gap).max(Graph::DEFAULT_NODE_SIZE.width);
-        let height = text
-            .size
-            .height
-            .max(cfg.icon_size + 2. * text.config.padding_y);
+        let text = TextLayout::with_icon(
+            &name,
+            &TextConfig::node(),
+            Some((true, cfg.icon_size, cfg.icon_gap)),
+        )?;
+        let width = text.size.width.max(Graph::DEFAULT_NODE_SIZE.width);
+        let height = text.size.height;
         let id = self.graph.add_node(&name, width, height)?;
         self.nodes.push(name);
-        Ok(self.styles.node(id).text_layout(text))
+        let style = self.styles.node(id).text_layout(text);
+        style.measured = Some(Box::default());
+        Ok(style)
     }
 
     /// Measure a node before layout and retain the same lines for image export.
@@ -94,7 +105,11 @@ impl Diagram {
         let size = layout.size;
         let id = self.graph.add_node(name, size.width, size.height)?;
         self.nodes.push(text);
-        Ok(self.styles.node(id).text_layout(layout))
+        let style = self.styles.node(id).text_layout(layout);
+        if config.width == Dimension::Auto || config.height == Dimension::Auto {
+            style.measured = Some(Box::default());
+        }
+        Ok(style)
     }
 
     /// Add a fixed-size node. Its icon and text share the supplied rectangle.
@@ -201,9 +216,31 @@ impl Diagram {
         Ok(self.styles.edge(id).text_layout(layout))
     }
 
+    fn measured_graph(&self) -> Result<std::borrow::Cow<'_, Graph>, LayoutError> {
+        let mut graph = std::borrow::Cow::Borrowed(&self.graph);
+        let cfg = &self.styles.render;
+        for (&id, style) in &self.styles.nodes {
+            if let (Some(slot), Some(_), Some(text)) = (&style.measured, style.icon, &style.text) {
+                let size = if let Some(layout) = slot.get() {
+                    layout.size
+                } else {
+                    let icon = (style.position.horizontal(), cfg.icon_size, cfg.icon_gap);
+                    let layout = TextLayout::with_icon(&self.nodes[id], &text.config, Some(icon))?;
+                    let size = layout.size;
+                    let _ = slot.set(layout);
+                    size
+                };
+                if graph.sizes[id] != size {
+                    graph.to_mut().sizes[id] = size;
+                }
+            }
+        }
+        Ok(graph)
+    }
+
     /// Obtain the geometry alone without producing an image.
     pub fn layout(&self) -> Result<LayoutResult, LayoutError> {
-        self.graph.layout_with(&self.options)
+        self.measured_graph()?.layout_with(&self.options)
     }
 
     /// Apply this diagram's styles to a layout returned by [Self::layout].

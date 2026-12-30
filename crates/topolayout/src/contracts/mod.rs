@@ -1,4 +1,6 @@
 //! Public graph builder, layout settings and output types.
+mod arrangement;
+pub use arrangement::*;
 mod constraints;
 pub use constraints::*;
 mod engine;

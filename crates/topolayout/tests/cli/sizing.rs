@@ -79,5 +79,5 @@ fn aggregate_and_collapsed_titles_are_measured_before_rendering() {
         .iter()
         .find(|n| n["id"] == "pool")
         .unwrap();
-    assert_eq!(pool["height"], 182.);
+    assert_eq!(pool["height"], 131.);
 }

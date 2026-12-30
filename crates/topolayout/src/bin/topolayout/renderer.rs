@@ -1,12 +1,12 @@
 //! Apply CLI presentation rules to a layout and draw its SVG.
 use serde::Deserialize;
 use std::collections::HashMap;
-use topolayout::json::Drawing;
+use topolayout::json::{Drawing, StyleSelector};
 use topolayout::render::{
     Icon, IconPosition, MembershipLabelConfig, RenderConfig, Style, Styles, Svg, paint,
 };
 
-// The geometry adapter ignores style. Decode just this field for image exports.
+// Geometry fields have already been resolved by PreparedRequest.
 #[derive(Deserialize)]
 struct Presentation {
     style: Option<Vec<Rule>>,
@@ -34,6 +34,12 @@ macro_rules! render_rule {
             $($field: Option<$ty>,)*
             $($color: Option<String>,)*
             palette: Option<[String; 4]>,
+            #[serde(rename = "member_grid")]
+            _member_grid: Option<serde::de::IgnoredAny>,
+            #[serde(rename = "member_spacing")]
+            _member_spacing: Option<serde::de::IgnoredAny>,
+            #[serde(rename = "member_rank_spacing")]
+            _member_rank_spacing: Option<serde::de::IgnoredAny>,
         }
 
         impl RenderRule {
@@ -84,8 +90,6 @@ render_rule! {
         icon_cross_ratio: f64,
         icon_width_ratio: f64,
         icon_height_ratio: f64,
-        member_spacing: f64,
-        member_rank_spacing: f64,
         member_header_ratio: f64,
         member_header_max: f64,
         member_width_ratio: f64,
@@ -125,9 +129,9 @@ impl MembershipLabelRule {
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct Rule {
-    nodes: Vec<String>,
-    groups: Vec<String>,
-    edges: Vec<usize>,
+    nodes: StyleSelector<String>,
+    groups: StyleSelector<String>,
+    edges: StyleSelector<usize>,
     background: Option<String>,
     render: Option<Box<RenderRule>>,
     membership_label: Option<MembershipLabelRule>,
@@ -175,6 +179,7 @@ fn styles(
     proxies: &[usize],
 ) -> Result<(Styles, Styles), Box<dyn std::error::Error>> {
     let mut styles = Styles::default();
+    styles.render = drawing.render_config();
     let mut members = Styles::default();
     let geometry = drawing.geometry();
     for group in &geometry.groups {
@@ -190,15 +195,6 @@ fn styles(
     for edge in &geometry.edges {
         if let Some(layout) = drawing.edge_layout(edge.id) {
             styles.edge(edge.id).text_layout(layout.clone());
-        }
-    }
-    if let Some(view) = drawing.view() {
-        for &proxy in proxies {
-            for &id in &view.origins.nodes[proxy] {
-                if let Some(layout) = drawing.original_node_layout(id) {
-                    members.node(id).text_layout(layout.clone());
-                }
-            }
         }
     }
     let Some(rules) = serde_json::from_slice::<Presentation>(data)?.style else {
@@ -233,20 +229,20 @@ fn styles(
         if let Some(color) = &rule.background {
             styles.background(color);
         }
-        for name in &rule.nodes {
+        for name in drawing.select_nodes(&rule.nodes) {
             if let Some(&id) = nodes.get(name.as_str()) {
                 rule.apply(styles.node(id));
             } else if let Some(&id) = originals.get(name.as_str()) {
                 rule.apply(members.node(id));
             }
         }
-        for name in &rule.groups {
+        for name in drawing.select_groups(&rule.groups) {
             if let Some(&id) = groups.get(name.as_str()) {
                 rule.apply(styles.group(id));
             }
         }
         // Project input edge indices onto the visible paths, including merged edges.
-        for &id in &rule.edges {
+        for &id in drawing.select_edges(&rule.edges) {
             if let Some(visible) = drawing.visible_edge(id) {
                 rule.apply(styles.edge(visible));
             }
@@ -275,10 +271,8 @@ pub(super) fn svg(
     let proxies = drawing.member_proxies();
     let (styles, members) = styles(data, drawing, &proxies)?;
     let mut svg = scene(drawing, &styles);
-    if let Some(view) = drawing.view() {
-        for id in proxies {
-            svg.add_member_grid(view, id, |i| drawing.original_node(i).1, &members)?;
-        }
+    for id in proxies {
+        svg.add_prepared_members(drawing, id, &members);
     }
     Ok(svg.to_string().into_bytes())
 }

@@ -28,6 +28,10 @@ For clients that send requests to older builds, supply `width` and `height` on e
 
 JSON requests now default node dimensions to `"auto"`, including aggregate and collapsed titles. Existing requests that omit sizes can produce different bounds and routes. To retain the previous ordinary-node dimensions, set `"node_defaults":{"width":96,"height":40}`. Replacement nodes have independent defaults, so set their dimensions explicitly when preserving an earlier layout. The low-level Rust `Graph::add_default_node` and `ViewSpec::collapse_group` APIs keep their fixed-size contracts.
 
+In 0.2.2, icons and visible member grids contribute to automatic dimensions. To preserve a particular rectangle, set both `width` and `height` on that node, aggregate or collapsed group. To keep a specific connection point, set `from_port` or `to_port` on that edge. The other end can stay automatic.
+
+The JSON and Rust settings `member_spacing` and `member_rank_spacing` still work in 0.2.2 and are planned for deprecation in 0.3.0. In `style[].render`, replace `"member_spacing":8` with `"member_grid":{"column_gaps":8}`. Use `row_gaps` for `member_rank_spacing`. For Rust, see the [member grid settings](interface.md#rendering-defaults).
+
 The `topolayout-ffi` release archives contain `libtopolayout_ffi.so` and `topolayout.h`. The FFI installer puts the library in `$CARGO_HOME/lib` or `~/.cargo/lib`. Set `TOPOLAYOUT_FFI_NO_MODIFY_PATH=1` when running the installer to leave your shell's `PATH` unchanged.
 
 Within one ABI version, function signatures, buffer layout, release rules and status code meanings stay the same. After loading the shared library, call `topolayout_abi_version` first and check that it returns 1.

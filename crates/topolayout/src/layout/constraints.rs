@@ -2,25 +2,6 @@
 use crate::*;
 use std::collections::VecDeque;
 
-pub(super) fn grid(out: &mut LayoutResult, cols: usize, opt: &LayoutOptions) {
-    let cols = cols.min(out.nodes.len()).max(1);
-    let mut widths = vec![0_f64; cols];
-    for (i, v) in out.nodes.iter().enumerate() {
-        widths[i % cols] = widths[i % cols].max(v.bounds.width)
-    }
-    let mut y = 0.;
-    for row in out.nodes.chunks_mut(cols) {
-        let mut x = 0.;
-        let h = row.iter().map(|v| v.bounds.height).fold(0., f64::max);
-        for (v, &w) in row.iter_mut().zip(&widths) {
-            v.bounds.x = x + (w - v.bounds.width) / 2.;
-            v.bounds.y = y + (h - v.bounds.height) / 2.;
-            x += w + opt.node_spacing;
-        }
-        y += h + opt.rank_spacing;
-    }
-}
-
 // Move whole bands so aligned centers and the order of disjoint boxes survive.
 // Only whitespace extending across the entire scope is available for reuse.
 pub(super) fn compact(nodes: &mut [NodeLayout], g: &Graph, opt: &LayoutOptions, axis: Axis) {
@@ -108,22 +89,31 @@ pub(super) fn compact(nodes: &mut [NodeLayout], g: &Graph, opt: &LayoutOptions, 
 
 // Overlapping equality rules form one set. Keep the first item's position
 // as the reference when aligning centers.
-fn linked_items<'a>(n: usize, rules: impl Iterator<Item = &'a Rule>) -> Vec<usize> {
+fn linked_items<'a>(
+    n: usize,
+    rules: impl Iterator<Item = &'a Rule>,
+    anchor: impl Fn(usize) -> (usize, f64),
+) -> (Vec<usize>, Vec<f64>) {
     let mut root: Vec<_> = (0..n).collect();
+    let mut offset = vec![0.; n];
     for r in rules {
-        let leader = root[r.items[0]];
-        for &i in &r.items[1..] {
+        let (first, a) = anchor(r.items[0]);
+        let leader = root[first];
+        for &item in &r.items[1..] {
+            let (i, b) = anchor(item);
             let old = root[i];
             if old != leader {
-                for p in &mut root {
+                let delta = offset[first] + a - offset[i] - b;
+                for (p, shift) in root.iter_mut().zip(&mut offset) {
                     if *p == old {
-                        *p = leader
+                        *p = leader;
+                        *shift += delta;
                     }
                 }
             }
         }
     }
-    root
+    (root, offset)
 }
 
 // Children have already been measured. Grow their frames before the parent
@@ -137,7 +127,7 @@ pub(crate) fn equalize_groups(graph: &mut Graph) {
     if rules.peek().is_none() {
         return;
     }
-    let root = linked_items(graph.sizes.len(), rules);
+    let (root, _) = linked_items(graph.sizes.len(), rules, |i| (i, 0.));
     for (i, &leader) in root.iter().enumerate() {
         let size = graph.sizes[i];
         let largest = &mut graph.sizes[leader];
@@ -149,9 +139,14 @@ pub(crate) fn equalize_groups(graph: &mut Graph) {
     }
 }
 
+// A member is anchored relative to the center of its outer block. Ordinary
+// nodes form single-item blocks and keep their original indices.
+type Members<'a> = Option<(&'a [usize], &'a [NodeLayout])>;
+
 struct Placement {
     root: Vec<usize>,
     center: Vec<f64>,
+    offset: Vec<f64>,
     half: Vec<f64>,
     fixed: Vec<bool>,
     after: Vec<Vec<(usize, f64)>>,
@@ -162,22 +157,32 @@ impl Placement {
         axis: Axis,
         rules: &[Rule],
         gap: f64,
+        members: Members<'_>,
     ) -> Result<Self, LayoutError> {
         let n = nodes.len();
-        let root = linked_items(
+        let extent = |b: Rect| match axis {
+            Axis::X => (b.x, b.width / 2.),
+            Axis::Y => (b.y, b.height / 2.),
+        };
+        let half: Vec<_> = nodes.iter().map(|node| extent(node.bounds).1).collect();
+        let anchor = |i: usize| match members {
+            Some((owner, local)) => {
+                let block = owner[i];
+                let (start, radius) = extent(local[i].bounds);
+                (block, start + radius - half[block], radius)
+            }
+            None => (i, 0., half[i]),
+        };
+        let (root, offset) = linked_items(
             n,
             rules
                 .iter()
                 .filter(|r| matches!(r.kind, Constraint::Align(a) if a == axis)),
+            |id| {
+                let (block, shift, _) = anchor(id);
+                (block, shift)
+            },
         );
-        let mut half = vec![0.; n];
-        for v in nodes {
-            half[v.id] = if axis == Axis::X {
-                v.bounds.width
-            } else {
-                v.bounds.height
-            } / 2.;
-        }
         let mut after = vec![vec![]; n];
         let mut degree = vec![0; n];
         let mut fixed = vec![false; n];
@@ -186,22 +191,18 @@ impl Placement {
         let mut desired = vec![0.; n];
         for v in nodes {
             let id = root[v.id];
-            center[id] = center[id].max(half[v.id]);
+            center[id] = center[id].max(half[v.id] - offset[v.id]);
             if id == v.id {
-                desired[id] = half[id]
-                    + if axis == Axis::X {
-                        v.bounds.x
-                    } else {
-                        v.bounds.y
-                    }
+                desired[id] = half[id] + extent(v.bounds).0;
             }
         }
         for r in rules {
             match r.kind {
                 Constraint::Pin(p) => {
-                    let i = r.items[0];
+                    let (i, shift, radius) = anchor(r.items[0]);
                     let k = root[i];
-                    let value = half[i] + if axis == Axis::X { p.x } else { p.y };
+                    let value =
+                        radius - shift - offset[i] + if axis == Axis::X { p.x } else { p.y };
                     if !value.is_finite() {
                         return Err(LayoutError::NumericOverflow);
                     }
@@ -214,8 +215,12 @@ impl Placement {
                 }
                 Constraint::Order(a) if a == axis => {
                     for w in r.items.windows(2) {
-                        let (i, j) = (w[0], w[1]);
-                        let distance = half[i] + half[j] + gap;
+                        let (i, a, left) = anchor(w[0]);
+                        let (j, b, right) = anchor(w[1]);
+                        let distance = left + right + gap + offset[i] + a - offset[j] - b;
+                        if root[i] == root[j] && distance <= 0. {
+                            continue;
+                        }
                         if !distance.is_finite() {
                             return Err(LayoutError::NumericOverflow);
                         }
@@ -261,13 +266,17 @@ impl Placement {
         Ok(Self {
             root,
             center,
+            offset,
             half,
             fixed,
             after,
         })
     }
+    fn position(&self, i: usize) -> f64 {
+        self.center[self.root[i]] + self.offset[i]
+    }
     fn origin(&self, i: usize) -> f64 {
-        self.center[self.root[i]] - self.half[i]
+        self.position(i) - self.half[i]
     }
     fn separate(&mut self, i: usize, j: usize, gap: f64) -> bool {
         let (a, b) = (self.root[i], self.root[j]);
@@ -275,7 +284,7 @@ impl Placement {
             return false;
         }
         let mut trial = self.center.clone();
-        trial[b] = trial[a] + self.half[i] + self.half[j] + gap;
+        trial[b] = trial[a] + self.offset[i] - self.offset[j] + self.half[i] + self.half[j] + gap;
         let mut queue = VecDeque::from([b]);
         while let Some(k) = queue.pop_front() {
             for &(l, d) in &self.after[k] {
@@ -296,19 +305,23 @@ pub(super) fn apply(
     nodes: &mut [NodeLayout],
     rules: &[Rule],
     opt: &LayoutOptions,
+    members: Members<'_>,
 ) -> Result<bool, LayoutError> {
-    if rules.is_empty() {
+    if rules
+        .iter()
+        .all(|r| matches!(r.kind, Constraint::Arrange(..)))
+    {
         return Ok(false);
     }
-    let mut x = Placement::new(nodes, Axis::X, rules, opt.node_spacing)?;
-    let mut y = Placement::new(nodes, Axis::Y, rules, opt.rank_spacing)?;
+    let mut x = Placement::new(nodes, Axis::X, rules, opt.node_spacing, members)?;
+    let mut y = Placement::new(nodes, Axis::Y, rules, opt.rank_spacing, members)?;
     // Resolve overlaps by shifting an unpinned set together with its successors.
     for _ in 0..=nodes.len().saturating_mul(2) {
         let mut changed = false;
         for j in 0..nodes.len() {
             for i in 0..j {
-                if (x.center[x.root[i]] - x.center[x.root[j]]).abs() < x.half[i] + x.half[j]
-                    && (y.center[y.root[i]] - y.center[y.root[j]]).abs() < y.half[i] + y.half[j]
+                if (x.position(i) - x.position(j)).abs() < x.half[i] + x.half[j]
+                    && (y.position(i) - y.position(j)).abs() < y.half[i] + y.half[j]
                 {
                     if !(x.separate(i, j, opt.node_spacing)
                         || x.separate(j, i, opt.node_spacing)

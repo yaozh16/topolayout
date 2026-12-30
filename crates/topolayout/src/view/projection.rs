@@ -12,7 +12,7 @@ fn names(map: &HashMap<String, usize>) -> Vec<&str> {
 
 // A folded ancestor hides any folds below it. Resolve parent chains once,
 // including groups declared before their parents.
-fn fold_roots(g: &Graph, spec: &ViewSpec) -> Result<Vec<Option<GroupId>>, LayoutError> {
+pub(crate) fn fold_roots(g: &Graph, spec: &ViewSpec) -> Result<Vec<Option<GroupId>>, LayoutError> {
     let n = g.groups.parents.len();
     if let Some(&id) = spec.collapsed.keys().find(|&&id| id >= n) {
         return Err(LayoutError::UnknownGroup(id.to_string()));
@@ -202,7 +202,8 @@ fn constraints(src: &Graph, g: &mut Graph, map: &OriginMap) {
     // Preserve constraints on a collapsed group's own rectangle.
     for rule in &src.rules {
         let mut items = vec![];
-        for &id in &rule.items {
+        let mut slots = vec![];
+        for (i, &id) in rule.items.iter().enumerate() {
             let item = if id < src.sizes.len() {
                 let v = map.node_map[id];
                 if map.nodes[v].len() > 1 || !map.collapsed_groups[v].is_empty() {
@@ -227,12 +228,18 @@ fn constraints(src: &Graph, g: &mut Graph, map: &OriginMap) {
                     }
                 }
             };
+            if let Constraint::Arrange(_, leaves) = &rule.kind {
+                slots.push(leaves[i]);
+            }
             items.push(item);
         }
         if !items.is_empty() {
             g.rules.push(Rule {
                 items,
-                kind: rule.kind,
+                kind: match &rule.kind {
+                    Constraint::Arrange(tree, _) => Constraint::Arrange(tree.clone(), slots),
+                    kind => kind.clone(),
+                },
             })
         }
     }

@@ -1,7 +1,7 @@
 //! Fit icons, text and optional member layouts inside existing node rectangles.
 use super::{Style, Svg};
 use crate::render::{Icon, IconPosition, NodeShape, RenderConfig};
-use crate::{Rect, TextConfig, TextLayout};
+use crate::{Rect, Size, TextConfig, TextLayout, layout::tracks::Tracks};
 use std::fmt::{self, Write};
 
 pub(super) fn nodes(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
@@ -58,17 +58,29 @@ pub(super) fn nodes(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
         if let Some(grid) = drawing.members.get(&node.id) {
             // Reserve a title strip. Scale the whole grid uniformly to fit the proxy.
             let mut header = (height * cfg.member_header_ratio).min(cfg.member_header_max);
-            if let Some(text) = style.text.as_deref()
+            if let Some(text) = style.node_text()
                 && text.config.height == crate::Dimension::Auto
             {
                 header = header.max(text.size.height).min(height);
             }
-            content(out, cfg, name, style, stroke, width, header)?;
-            let scale = ((width * cfg.member_width_ratio) / grid.layout.width)
-                .min((height - header) * cfg.member_height_ratio / grid.layout.height)
+            let (_, title, body) = Tracks::pair(
+                Size {
+                    width,
+                    height: header,
+                },
+                Size {
+                    width,
+                    height: height - header,
+                },
+                false,
+                0.,
+            );
+            content(out, cfg, name, style, stroke, title.width, title.height)?;
+            let scale = (body.width * cfg.member_width_ratio / grid.layout.width)
+                .min(body.height * cfg.member_height_ratio / grid.layout.height)
                 .min(1.);
-            let left = (width - grid.layout.width * scale) / 2.;
-            let top = (height + header - grid.layout.height * scale) / 2.;
+            let left = body.x + (body.width - grid.layout.width * scale) / 2.;
+            let top = body.y + (body.height - grid.layout.height * scale) / 2.;
             writeln!(
                 out,
                 r#"<g transform="translate({left} {top}) scale({scale})">"#
@@ -95,7 +107,7 @@ fn content(
     let ink = style.color.as_deref().unwrap_or(&cfg.node_color);
     // Fixed, unstyled rectangles use the same metrics as explicitly measured text.
     let measured;
-    let text = if let Some(layout) = style.text.as_deref() {
+    let text = if let Some(layout) = style.node_text() {
         layout
     } else {
         measured = TextLayout::measure(name, &TextConfig::node()).map_err(|_| fmt::Error)?;
@@ -108,7 +120,7 @@ fn content(
     }
     let fit;
     if let Some(icon) = style.icon {
-        let vertical = matches!(style.position, IconPosition::Top | IconPosition::Bottom);
+        let vertical = !style.position.horizontal();
         let (span, cross, ratio) = if vertical {
             (height, width, cfg.icon_height_ratio)
         } else {
@@ -126,28 +138,27 @@ fn content(
         };
         let (dw, dh) = if vertical { (0., offset) } else { (offset, 0.) };
         fit = super::text::Fitted::new(text, width - dw, height - dh);
-        let extent = if vertical { fit.height } else { fit.width };
-        let start = (span - offset - extent) / 2.;
-        let end = span - side - start;
-        let center = (cross - side) / 2.;
-        let (left, top) = match style.position {
-            IconPosition::Left => {
-                cx += dw / 2.;
-                (start, center)
+        let symbol = Size {
+            width: side,
+            height: side,
+        };
+        let lines = Size {
+            width: fit.width,
+            height: fit.height,
+        };
+        let (size, image, label) = match style.position {
+            IconPosition::Left | IconPosition::Top => {
+                Tracks::pair(symbol, lines, !vertical, offset - side)
             }
-            IconPosition::Right => {
-                cx -= dw / 2.;
-                (end, center)
-            }
-            IconPosition::Top => {
-                cy += dh / 2.;
-                (center, start)
-            }
-            IconPosition::Bottom => {
-                cy -= dh / 2.;
-                (center, end)
+            IconPosition::Right | IconPosition::Bottom => {
+                let (size, label, image) = Tracks::pair(lines, symbol, !vertical, offset - side);
+                (size, image, label)
             }
         };
+        let left = (width - size.width) / 2. + image.x;
+        let top = (height - size.height) / 2. + image.y;
+        cx += label.x + (label.width - size.width) / 2.;
+        cy += label.y + (label.height - size.height) / 2.;
         writeln!(
             out,
             r#"<path data-icon="{}" transform="translate({left} {top}) scale({})" d="{}" stroke="{stroke}" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>"#,

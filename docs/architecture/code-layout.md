@@ -30,6 +30,7 @@ topolayout/ — Graph layout library and its clients
 │   │   │   ├── [x] json/ — Adapts JSON v1 to the SDK
 │   │   │   │   ├── [x] mod.rs — Converts JSON requests to SDK inputs
 │   │   │   │   │   └── [x] compute — Processes one UTF-8 document
+│   │   │   │   ├── [x] style.rs — Resolves class selectors, icons and member grid settings before measurement
 │   │   │   │   ├── [x] text.rs — Resolves JSON dimensions and inherited text settings
 │   │   │   │   ├── [x] output.rs — Encodes existing geometry and projected drawings as JSON
 │   │   │   │   └── [x] prepared.rs — Supports repeated layout of a JSON graph
@@ -62,6 +63,7 @@ topolayout/ — Graph layout library and its clients
 │   │   │   │   │   ├── [x] LayoutOptions — Controls engine behavior
 │   │   │   │   │   ├── [x] LayoutResult — Exposes the drawing geometry
 │   │   │   │   │   └── [x] LayoutError — Describes layout and graph errors
+│   │   │   │   ├── [x] arrangement.rs — Defines recursive sibling arrangements and cell alignment
 │   │   │   │   ├── [x] constraints.rs — Specifies placement rules and ports
 │   │   │   │   ├── [x] groups.rs — Defines physical containment
 │   │   │   │   ├── [x] labels.rs — Attaches multiline labels to edges
@@ -84,12 +86,16 @@ topolayout/ — Graph layout library and its clients
 │   │   │   │   └── [x] solve_with — Supports alternate component placement strategies
 │   │   │   ├── [x] layout/ — Implements placement policies
 │   │   │   │   ├── [x] alignment.rs — Aligns branches and long paths
+│   │   │   │   ├── [x] arrange.rs — Measures and places nested sibling blocks
 │   │   │   │   ├── [x] constraints.rs — Applies geometric constraints
+│   │   │   │   ├── [x] content.rs — Measures icons, titles and member grids
+│   │   │   │   ├── [x] tracks.rs — Shares row and column geometry across grids and flex layouts
 │   │   │   │   ├── [x] incremental.rs — Caches reusable component geometry
 │   │   │   │   └── [x] packing.rs — Arranges disconnected components
 │   │   │   ├── [x] routing.rs — Routes edges between placed nodes
 │   │   │   ├── [x] routing/ — Implements routing policies
 │   │   │   │   ├── [x] channels.rs — Allocates paths between layers
+│   │   │   │   ├── [x] contacts.rs — Finds common contacts on facing sibling rectangles
 │   │   │   │   ├── [x] corners.rs — Fits quarter circles at orthogonal bends
 │   │   │   │   ├── [x] path.rs — Connects endpoints around obstacles
 │   │   │   │   ├── [x] labels.rs — Places edge labels and expands the canvas

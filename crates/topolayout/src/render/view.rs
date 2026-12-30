@@ -1,8 +1,8 @@
 //! Draw a projected graph with optional detail inside its aggregate and collapsed nodes.
+use crate::layout::content::{ContentConfig, MemberText};
 use crate::render::{Diagram, LayoutError, Styles, Svg, ViewSpec};
-use crate::{
-    Algorithm, Graph, LayoutOptions, LayoutResult, NodeId, TextConfig, TextLayout, ViewLayout,
-};
+use crate::{Dimension, Gaps, LayoutResult, NodeId, TextConfig, TextLayout, ViewLayout};
+use std::borrow::Cow;
 use std::{collections::HashMap, io, path::Path};
 
 /// A projection with independent drawing styles keyed by visible IDs.
@@ -17,7 +17,7 @@ pub struct DiagramView<'a> {
 impl Diagram {
     /// Project once. Changing the drawing options never changes the projection.
     pub fn view(&self, spec: &ViewSpec) -> Result<DiagramView<'_>, LayoutError> {
-        let layout = self.graph.layout_view(spec, &self.options)?;
+        let layout = self.measured_graph()?.layout_view(spec, &self.options)?;
         let mut styles = Styles {
             render: self.styles.render.clone(),
             membership_label: self.styles.membership_label,
@@ -129,7 +129,7 @@ impl DiagramView<'_> {
 pub(crate) struct MemberGrid<'a> {
     labels: Vec<&'a str>,
     styles: Styles,
-    pub layout: LayoutResult,
+    pub layout: Cow<'a, LayoutResult>,
 }
 
 impl MemberGrid<'_> {
@@ -156,49 +156,89 @@ impl<'a> Svg<'a> {
         if ids.is_empty() {
             return Ok(());
         }
-        let mut graph = Graph::new();
         let cfg = &self.styles.render;
+        let mut grid = cfg.member_grid.clone();
+        grid.column_gaps
+            .get_or_insert(Gaps::Uniform(cfg.member_spacing));
+        grid.row_gaps
+            .get_or_insert(Gaps::Uniform(cfg.member_rank_spacing));
+        let config = ContentConfig {
+            icon_size: cfg.icon_size,
+            icon_gap: cfg.icon_gap,
+            member_grid: grid,
+            member_width_ratio: cfg.member_width_ratio,
+            ..ContentConfig::default()
+        };
+        let mut items: Vec<_> = ids
+            .iter()
+            .map(|&id| {
+                let style = source.nodes.get(&id);
+                let text = style.and_then(|s| s.text.as_ref());
+                let config = TextConfig {
+                    width: Dimension::Auto,
+                    height: Dimension::Auto,
+                    ..text.map_or_else(TextConfig::node, |t| t.config)
+                };
+                MemberText {
+                    text: label(id),
+                    config,
+                    horizontal_icon: style.and_then(|s| s.icon.map(|_| s.position.horizontal())),
+                }
+            })
+            .collect();
+        let members = config.members(&mut items, Dimension::Auto)?;
+        self.insert_members(
+            proxy,
+            ids,
+            |i| items[i].text,
+            source,
+            Cow::Owned(members.layout),
+            &members.text,
+        );
+        Ok(())
+    }
+
+    /// Draw the grid measured for a JSON view without sizing or wrapping it again.
+    #[cfg(feature = "json")]
+    pub fn add_prepared_members(
+        &mut self,
+        drawing: &'a crate::json::Drawing<'_>,
+        proxy: NodeId,
+        source: &Styles,
+    ) {
+        if let (Some(view), Some((layout, text))) = (drawing.view(), drawing.member_layout(proxy)) {
+            let ids = &view.origins.nodes[proxy];
+            self.insert_members(
+                proxy,
+                ids,
+                |i| drawing.original_node(ids[i]).1,
+                source,
+                Cow::Borrowed(layout),
+                text,
+            );
+        }
+    }
+
+    fn insert_members(
+        &mut self,
+        proxy: NodeId,
+        ids: &[NodeId],
+        label: impl Fn(usize) -> &'a str,
+        source: &Styles,
+        layout: Cow<'a, LayoutResult>,
+        text: &[TextLayout],
+    ) {
         let mut styles = Styles {
-            render: cfg.clone(),
+            render: self.styles.render.clone(),
             ..Styles::default()
         };
         let mut labels = Vec::with_capacity(ids.len());
-        let columns = (ids.len() as f64).sqrt().ceil() as usize;
-        let options = LayoutOptions::default()
-            .algorithm(Algorithm::Grid { columns })
-            .node_spacing(cfg.member_spacing)
-            .rank_spacing(cfg.member_rank_spacing);
-        for &id in ids {
-            let name = label(id);
+        for (local, &id) in ids.iter().enumerate() {
             let mut style = source.nodes.get(&id).cloned().unwrap_or_default();
-            // The grid has its own scale. Use the measured lines without
-            // carrying over the original graph's fixed rectangle.
-            let size = if let Some(text) = style.text.as_deref() {
-                text.config.natural_size(&text.lines)
-            } else {
-                let text = TextLayout::measure(name, &TextConfig::node())?;
-                let size = text.size;
-                style.text_layout(text);
-                size
-            };
-            let (mut width, mut height) = (size.width, size.height);
-            if style.icon.is_some() {
-                let extra = cfg.icon_size + cfg.icon_gap;
-                match style.position {
-                    crate::render::IconPosition::Left | crate::render::IconPosition::Right => {
-                        width += extra
-                    }
-                    crate::render::IconPosition::Top | crate::render::IconPosition::Bottom => {
-                        height += extra
-                    }
-                }
-            }
-            // Display text can repeat even though the original IDs are unique.
-            let local = graph.add_node(id.to_string(), width, height)?;
-            labels.push(name);
+            style.text_layout(text[local].clone());
+            labels.push(label(local));
             styles.nodes.insert(local, style);
         }
-        let layout = graph.layout_with(&options)?;
         self.members.insert(
             proxy,
             MemberGrid {
@@ -207,6 +247,5 @@ impl<'a> Svg<'a> {
                 layout,
             },
         );
-        Ok(())
     }
 }

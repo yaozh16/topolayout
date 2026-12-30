@@ -1,6 +1,10 @@
 //! Stable layer ordering and horizontal placement, solved in top-down coordinates.
 mod alignment;
+mod arrange;
 mod constraints;
+#[cfg(any(feature = "json", feature = "render"))]
+pub(crate) mod content;
+pub(crate) mod tracks;
 pub(crate) use constraints::equalize_groups;
 pub(crate) mod incremental;
 mod packing;
@@ -47,7 +51,7 @@ pub(crate) fn solve(
     opt: &LayoutOptions,
     custom: Option<&dyn LayoutAlgorithm>,
 ) -> Result<LayoutResult, LayoutError> {
-    solve_with(g, opt, custom, |_, _| false)
+    solve_with(g, opt, custom, |_, _| false, |_| true)
 }
 
 // A compound scope can use its measured child geometry to place a whole
@@ -57,13 +61,21 @@ pub(crate) fn solve_with(
     opt: &LayoutOptions,
     custom: Option<&dyn LayoutAlgorithm>,
     mut place_component: impl FnMut(&graph::Component, &mut LayoutResult) -> bool,
+    direct: impl Fn(EdgeId) -> bool,
 ) -> Result<LayoutResult, LayoutError> {
     let sideways = matches!(
         opt.direction,
         Direction::LeftToRight | Direction::RightToLeft
     );
     let mut result = empty(g, opt);
-    if let Some(algo) = custom {
+    let arranged = g
+        .rules
+        .iter()
+        .any(|r| matches!(r.kind, Constraint::Arrange(..)));
+    let mut extent = Size::default();
+    if arranged {
+        extent = arrange::place(g, opt, custom, &mut result.nodes)?;
+    } else if let Some(algo) = custom {
         let mut points = vec![Point::default(); g.sizes.len()];
         algo.place(&g.sizes, &g.edges, opt, &mut points)?;
         for (node, p) in result.nodes.iter_mut().zip(points) {
@@ -74,7 +86,16 @@ pub(crate) fn solve_with(
             node.bounds.y = p.y;
         }
     } else if let Algorithm::Grid { columns } = opt.algorithm {
-        constraints::grid(&mut result, columns, opt);
+        let (_, cells) = tracks::Tracks::grid(
+            &g.sizes,
+            columns.max(1),
+            &GridGaps::default(),
+            opt.node_spacing,
+            opt.rank_spacing,
+        );
+        for (node, cell) in result.nodes.iter_mut().zip(cells) {
+            node.bounds = cell;
+        }
     } else {
         let mut index = vec![0; g.sizes.len()];
         let parts = graph::split(g);
@@ -95,9 +116,9 @@ pub(crate) fn solve_with(
         }
         packing::compact(&mut result, &parts, opt);
     }
-    let placed = custom.is_some() || opt.algorithm != Algorithm::Layered;
+    let placed = arranged || custom.is_some() || opt.algorithm != Algorithm::Layered;
     if placed || !g.rules.is_empty() || !g.ports.is_empty() {
-        let moved = constraints::apply(&mut result.nodes, &g.rules, opt)?;
+        let moved = !arranged && constraints::apply(&mut result.nodes, &g.rules, opt, None)?;
         // Repurpose empty rows and columns before routing. Pins, custom
         // placements and grids retain their original coordinates.
         if moved && !placed && !g.rules.iter().any(|r| matches!(r.kind, Constraint::Pin(_))) {
@@ -124,7 +145,9 @@ pub(crate) fn solve_with(
         }
         // A satisfied alignment leaves the original layered routes intact.
         if placed || moved || !g.ports.is_empty() {
-            routing::path::reroute(g, opt, &mut result, placed || moved)?;
+            routing::path::reroute(g, opt, &mut result, placed || moved, direct)?;
+            result.width = result.width.max(extent.width);
+            result.height = result.height.max(extent.height);
         }
     }
     if !result.width.is_finite() || !result.height.is_finite() {

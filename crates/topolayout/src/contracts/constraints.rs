@@ -45,8 +45,9 @@ impl Port {
         }
     }
 }
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub(crate) enum Constraint {
+    Arrange(std::sync::Arc<Arrangement>, Vec<usize>),
     Pin(Point),
     Align(Axis),
     Order(Axis),

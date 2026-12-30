@@ -1,5 +1,6 @@
 //! Assign boundary contacts and disjoint tracks in the gaps between ranks.
 mod channels;
+mod contacts;
 mod corners;
 mod jumps;
 mod labels;

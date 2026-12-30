@@ -357,7 +357,7 @@ fn automatic_text_sizes_inherit_metrics_and_keep_the_source_text() {
     assert_eq!(label["text"], doc["edges"][0]["label"]["text"]);
     assert_eq!(label["lines"], json!(["控制", "信号", "OK"]));
     assert_eq!(label["height"], 59.);
-    doc["style"] = json!([{"nodes":["u"], "icon":"cpu", "color":"#123456"}]);
+    doc["style"] = json!([{"nodes":["u"], "color":"#123456"}]);
     assert_eq!(layout(&doc), result);
 
     // A width alone has always kept the hard lines.

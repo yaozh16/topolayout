@@ -47,7 +47,7 @@
 
 ## Quick Start
 
-Building from source requires Rust 1.90 or later.
+See [Cargo.toml](https://github.com/yaozh16/topolayout/blob/main/crates/topolayout/Cargo.toml) for the minimum Rust version.
 
 <details>
 <summary>How the Rust API, CLI and C library fit together</summary>
@@ -101,6 +101,8 @@ echo '{"nodes":[{"id":"API"},{"id":"DB"}],"edges":[{"source":"API","target":"DB"
 topolayout layout examples/input-json/01-services.json -o services.png
 ```
 
+Follow the [JSON walkthrough](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#arrange-and-style-a-json-diagram) to arrange a worker pool with Grid and Flex, set font sizes and apply styles by class.
+
 ##### Read Mermaid C4 or Flowcharts
 
 ```sh
@@ -123,18 +125,16 @@ The CLI accepts `.mmd` and `.mermaid` files and detects Mermaid on standard inpu
 
 #### Install/Integration
 
-For layout only, add this to `Cargo.toml`.
+For layout only, run this in your Rust project.
 
-```toml
-[dependencies]
-topolayout = "0.2"
+```sh
+cargo add topolayout
 ```
 
 For SVG, enable `render`.
 
-```toml
-[dependencies]
-topolayout = { version = "0.2", features = ["render"] }
+```sh
+cargo add topolayout --features render
 ```
 
 | Output | Cargo feature | Rust API |

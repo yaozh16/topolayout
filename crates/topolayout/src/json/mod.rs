@@ -1,23 +1,31 @@
 //! Shared, versioned JSON boundary. Keep serialization outside the geometry SDK.
+mod style;
 mod text;
 use crate::core::*;
 use serde::Deserialize;
 use std::collections::HashMap;
+pub use style::StyleSelector;
 use text::{Length, Metrics};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
-    // Only image exporters interpret presentation data.
-    #[serde(rename = "style")]
-    _style: Option<serde::de::IgnoredAny>,
+    #[serde(default)]
+    style: style::Content,
+    font_size: Option<f64>,
+    #[serde(default)]
+    member_defaults: TextDefaults,
+    #[serde(default)]
+    proxy_defaults: TextDefaults,
+    #[serde(default)]
+    edge_label_defaults: TextDefaults,
     #[serde(default)]
     version: Option<u32>,
     view: Option<View>,
     #[serde(default)]
     node_defaults: NodeDefaults,
     #[serde(default)]
-    group_defaults: GroupDefaults,
+    group_defaults: TextDefaults,
     nodes: Vec<Node>,
     #[serde(default)]
     edges: Vec<Edge>,
@@ -46,11 +54,14 @@ struct View {
 struct Proxy {
     text: String,
     layout: TextLayout,
+    members: Option<crate::layout::content::Members>,
+    show_members: bool,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Aggregate {
     id: String,
+    class: Option<String>,
     members: Vec<String>,
     text: Option<String>,
     width: Option<Length>,
@@ -81,13 +92,14 @@ struct Membership {
 }
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct GroupDefaults {
+struct TextDefaults {
     text_layout: Option<Metrics>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Group {
     id: String,
+    class: Option<String>,
     text: Option<String>,
     parent: Option<String>,
     text_layout: Option<Box<Metrics>>,
@@ -105,6 +117,7 @@ struct NodeDefaults {
 #[serde(deny_unknown_fields)]
 struct Node {
     id: String,
+    class: Option<String>,
     text: Option<String>,
     width: Option<Length>,
     height: Option<Length>,
@@ -187,10 +200,24 @@ impl From<&Dim> for Axis {
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 enum Rule {
-    Pin { id: String, x: f64, y: f64 },
-    Align { axis: Dim, items: Vec<String> },
-    Order { axis: Dim, items: Vec<String> },
-    EqualSize { items: Vec<String> },
+    Pin {
+        id: String,
+        x: f64,
+        y: f64,
+    },
+    Align {
+        axis: Dim,
+        items: Vec<String>,
+    },
+    Order {
+        axis: Dim,
+        items: Vec<String>,
+    },
+    EqualSize {
+        items: Vec<String>,
+    },
+    #[serde(untagged)]
+    Arrange(Arrangement),
 }
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -271,9 +298,10 @@ impl Options {
 }
 impl Request {
     fn build(&mut self) -> Result<(Graph, Option<ViewSpec>), LayoutError> {
+        self.resolve_styles();
         let mut g = Graph::new();
         for group in &mut self.groups {
-            let title = group.measure(&self.group_defaults)?;
+            let title = group.measure(self.font_size, &self.group_defaults)?;
             g.add_group_with_title(&group.id, &title)?;
             group.layout = Some(Box::new(title));
         }
@@ -284,17 +312,18 @@ impl Request {
         }
         // Only original nodes inherit the request's dimensions. Views size their own proxies.
         for a in &mut self.nodes {
-            let size = a.measure(&self.node_defaults)?;
+            let size = a.measure(self.font_size, &self.node_defaults, &self.style)?;
             g.add_node(&a.id, size.width, size.height)?;
             if let Some(p) = &a.parent {
                 g.set_parent(&a.id, p)?
             }
         }
-        let mut view = self
-            .view
+        let mut request_view = self.view.take();
+        let mut view = request_view
             .as_mut()
-            .map(|v| v.build(&mut g, &self.groups))
+            .map(|v| v.build(&mut g, self))
             .transpose()?;
+        self.view = request_view;
         for e in &mut self.edges {
             let id = if let Some(spec) = &mut view {
                 let id = spec.add_edge(&mut g, &e.source, &e.target)?;
@@ -306,7 +335,7 @@ impl Request {
                 g.add_edge(&e.source, &e.target)?
             };
             if let Some(label) = &mut e.label {
-                g.set_edge_label(id, label.build()?)?;
+                g.set_edge_label(id, label.build(self.font_size, &self.edge_label_defaults)?)?;
             }
             if e.from_port.is_some() || e.to_port.is_some() {
                 g.set_ports(
@@ -316,15 +345,16 @@ impl Request {
                 )?
             }
         }
-        for rule in &self.constraints {
+        for rule in self.constraints.drain(..) {
             match rule {
-                Rule::Pin { id, x, y } => g.pin(id, *x, *y)?,
+                Rule::Arrange(layout) => g.arrange(layout)?,
+                Rule::Pin { id, x, y } => g.pin(&id, x, y)?,
                 Rule::Align { axis, items } => g.align(
-                    axis.into(),
+                    (&axis).into(),
                     &items.iter().map(String::as_str).collect::<Vec<_>>(),
                 )?,
                 Rule::Order { axis, items } => g.order(
-                    axis.into(),
+                    (&axis).into(),
                     &items.iter().map(String::as_str).collect::<Vec<_>>(),
                 )?,
                 Rule::EqualSize { items } => {
@@ -342,7 +372,7 @@ fn resolve(g: &Graph, id: &str) -> Result<NodeId, LayoutError> {
 }
 
 impl View {
-    fn build(&mut self, g: &mut Graph, groups: &[Group]) -> Result<ViewSpec, LayoutError> {
+    fn build(&mut self, g: &mut Graph, request: &Request) -> Result<ViewSpec, LayoutError> {
         let mut spec = ViewSpec::new();
         for set in &self.memberships {
             let ids = set
@@ -366,17 +396,15 @@ impl View {
                 .iter()
                 .map(|id| resolve(g, id))
                 .collect::<Result<Vec<_>, _>>()?;
-            let proxy = Proxy::measure(
+            let proxy = request.proxy(
+                &item.id,
                 item.text.as_deref().unwrap_or(&item.id),
                 item.width,
                 item.height,
                 item.text_layout.as_deref(),
+                item.show_members.unwrap_or(false),
             )?;
-            spec.aggregate(
-                &item.id,
-                &ids,
-                proxy.size(item.show_members.unwrap_or(false)),
-            )?;
+            spec.aggregate(&item.id, &ids, proxy.layout.size)?;
             self.proxies.insert(item.id.clone(), proxy);
         }
         for item in &self.collapsed_groups {
@@ -393,10 +421,37 @@ impl View {
             let group = g
                 .group_id(id)
                 .ok_or_else(|| LayoutError::UnknownGroup(id.clone()))?;
-            let text = groups[group].text.as_deref().unwrap_or(id);
-            let proxy = Proxy::measure(text, width, height, metrics)?;
-            spec.collapse_with_size(group, proxy.size(show_members))?;
+            let text = request.groups[group].text.as_deref().unwrap_or(id);
+            let proxy = request.proxy(id, text, width, height, metrics, show_members)?;
+            spec.collapse_with_size(group, proxy.layout.size)?;
             self.proxies.insert(id.clone(), proxy);
+        }
+        if self.proxies.values().any(|p| p.show_members) {
+            let roots = crate::view::fold_roots(g, &spec)?;
+            let mut folded = vec![Vec::new(); roots.len()];
+            for i in 0..request.nodes.len() {
+                if let Some(root) = g.groups.members.get(&i).and_then(|&id| roots[id]) {
+                    folded[root].push(i);
+                }
+            }
+            for (&id, size) in &mut spec.collapsed {
+                let proxy = self.proxies.get_mut(&request.groups[id].id).unwrap();
+                *size = proxy.measure_members(request, &folded[id])?;
+            }
+            for (name, ids, size) in &mut spec.aggregates {
+                if g.groups
+                    .members
+                    .get(&ids[0])
+                    .and_then(|&id| roots[id])
+                    .is_none()
+                {
+                    *size = self
+                        .proxies
+                        .get_mut(name)
+                        .unwrap()
+                        .measure_members(request, ids)?;
+                }
+            }
         }
         Ok(spec)
     }
