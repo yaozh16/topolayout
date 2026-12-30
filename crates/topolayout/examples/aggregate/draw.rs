@@ -2,7 +2,9 @@
 //! Run with `cargo run --release --features render --example draw_aggregate`.
 //! Writes `aggregate.svg` in the current directory.
 use topolayout::render::{Styles, Svg};
-use topolayout::{Axis, EdgeLabel, Graph, LayoutOptions, Size, TextConfig, TextLayout, ViewSpec};
+use topolayout::{
+    Axis, Dimension, EdgeLabel, Graph, LayoutOptions, TextConfig, TextLayout, ViewSpec,
+};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = Graph::new();
@@ -21,33 +23,106 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     graph.set_parent("left_worker", "left")?;
     graph.set_parent("right_worker", "right")?;
 
-    for name in ["left_input", "left_a", "left_b"] {
-        graph.add_default_node(name)?;
+    let mut node_layouts = Vec::new();
+    for (name, label) in [("left_input", "input"), ("left_a", "a"), ("left_b", "b")] {
+        let text = TextLayout::measure(
+            label,
+            &TextConfig {
+                width: Dimension::Auto,
+                height: Dimension::Auto,
+                ..TextConfig::node()
+            },
+        )?;
+        let node = graph.add_node(name, text.size.width, text.size.height)?;
+        node_layouts.push((node, text));
         graph.set_parent(name, "left")?;
     }
-    graph.add_default_node("left_c")?;
+    let text = TextLayout::measure(
+        "c",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("left_c", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("left_c", "left_worker")?;
-    graph.add_default_node("left_d")?;
+    let text = TextLayout::measure(
+        "d",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("left_d", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("left_d", "left_worker")?;
-    for name in ["right_input", "right_a", "right_b"] {
-        graph.add_default_node(name)?;
+    for (name, label) in [("right_input", "input"), ("right_a", "a"), ("right_b", "b")] {
+        let text = TextLayout::measure(
+            label,
+            &TextConfig {
+                width: Dimension::Auto,
+                height: Dimension::Auto,
+                ..TextConfig::node()
+            },
+        )?;
+        let node = graph.add_node(name, text.size.width, text.size.height)?;
+        node_layouts.push((node, text));
         graph.set_parent(name, "right")?;
     }
-    graph.add_default_node("right_c")?;
+    let text = TextLayout::measure(
+        "c",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("right_c", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("right_c", "right_worker")?;
-    graph.add_default_node("right_d")?;
+    let text = TextLayout::measure(
+        "d",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("right_d", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("right_d", "right_worker")?;
 
     let mut spec = ViewSpec::new();
+    let mut proxy_layouts = Vec::new();
+    let text = TextLayout::measure(
+        "pair",
+        &TextConfig {
+            width: Dimension::Fixed(112.0),
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let size = text.size;
+    proxy_layouts.push(("pair", text));
     spec.aggregate(
         "pair",
         &["right_a", "right_b"].map(|name| graph.node_id(name).unwrap()),
-        Size {
-            width: 112.0,
-            height: ViewSpec::DEFAULT_PROXY_SIZE.height,
+        size,
+    )?;
+    let text = TextLayout::measure(
+        "worker",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
         },
     )?;
-    spec.collapse_group(graph.group_id("right_worker").unwrap())?;
+    let size = text.size;
+    proxy_layouts.push(("right_worker", text));
+    spec.collapse_with_size(graph.group_id("right_worker").unwrap(), size)?;
 
     let edge = spec.add_edge(&mut graph, "left_input", "left_a")?;
     spec.set_edge_class(edge, "data");
@@ -87,6 +162,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     for (i, &original) in view.origins.groups.iter().enumerate() {
         styles.group(i).text_layout(titles[original].clone());
+    }
+
+    for (original, text) in node_layouts {
+        let i = view.origins.node_map[original];
+        if graph.node_id(&view.node_names[i]) == Some(original) {
+            styles.node(i).text_layout(text);
+        }
+    }
+
+    for (name, text) in proxy_layouts {
+        if let Some(i) = view.node_names.iter().position(|id| id == name) {
+            styles.node(i).text_layout(text);
+        }
     }
 
     let mut svg = Svg::new(

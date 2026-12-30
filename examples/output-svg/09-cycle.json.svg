@@ -1,40 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="176" height="536" viewBox="0 0 176 536" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="516" viewBox="0 0 160 516" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
 <title id="title">Cycle</title>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff" rx="12"/>
-<g transform="translate(24 24)">
+<g transform="translate(46 24)">
 <g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
-<path d="M64,40 L64,112" marker-end="url(#arrow)"><title>A → B</title></path>
-<path d="M48,152 L48,180 A8 8 0 0 1 40,188 L8,188 A8 8 0 0 0 0,196 L0,404 A8 8 0 0 0 8,412 L40,412 A8 8 0 0 1 48,420 L48,448" marker-end="url(#arrow)"><title>B → C</title></path>
-<path d="M80,448 L80,420 A8 8 0 0 1 88,412 L120,412 A8 8 0 0 0 128,404 L128,84 A8 8 0 0 0 120,76 L88,76 A8 8 0 0 1 80,68 L80,40" marker-end="url(#arrow)"><title>C → A</title></path>
-<path d="M64,152 L64,224" marker-end="url(#arrow)"><title>B → D</title></path>
-<path d="M64,264 L64,336" marker-end="url(#arrow)"><title>D → E</title></path>
-<path d="M64,376 L64,448" marker-end="url(#arrow)"><title>E → C</title></path>
+<path d="M34,36 L34,108" marker-end="url(#arrow)"><title>A → B</title></path>
+<path d="M25,144 L25,172 A8 8 0 0 1 17,180 L8,180 A8 8 0 0 0 0,188 L0,388 A8 8 0 0 0 8,396 L17,396 A8 8 0 0 1 25,404 L25,432" marker-end="url(#arrow)"><title>B → C</title></path>
+<path d="M43,432 L43,404 A8 8 0 0 1 51,396 L60,396 A8 8 0 0 0 68,388 L68,80 A8 8 0 0 0 60,72 L51,72 A8 8 0 0 1 43,64 L43,36" marker-end="url(#arrow)"><title>C → A</title></path>
+<path d="M34,144 L34,216" marker-end="url(#arrow)"><title>B → D</title></path>
+<path d="M34,252 L34,324" marker-end="url(#arrow)"><title>D → E</title></path>
+<path d="M34,360 L34,432" marker-end="url(#arrow)"><title>E → C</title></path>
 </g>
 <g transform="translate(16 0)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">A</text>
+  <rect width="36" height="36" rx="7" fill="white"/>
+  <rect width="36" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="18" y="23.1" text-anchor="middle" font-size="15" font-weight="600">A</text>
 </g>
-<g transform="translate(16 112)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">B</text>
+<g transform="translate(16 108)">
+  <rect width="36" height="36" rx="7" fill="white"/>
+  <rect width="36" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="18" y="23.1" text-anchor="middle" font-size="15" font-weight="600">B</text>
 </g>
-<g transform="translate(16 448)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">C</text>
+<g transform="translate(16 432)">
+  <rect width="36" height="36" rx="7" fill="white"/>
+  <rect width="36" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="18" y="23.1" text-anchor="middle" font-size="15" font-weight="600">C</text>
 </g>
-<g transform="translate(16 224)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">D</text>
+<g transform="translate(16 216)">
+  <rect width="36" height="36" rx="7" fill="white"/>
+  <rect width="36" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="18" y="23.1" text-anchor="middle" font-size="15" font-weight="600">D</text>
 </g>
-<g transform="translate(16 336)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">E</text>
+<g transform="translate(16 324)">
+  <rect width="36" height="36" rx="7" fill="white"/>
+  <rect width="36" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="18" y="23.1" text-anchor="middle" font-size="15" font-weight="600">E</text>
 </g>
 </g>
 </svg>

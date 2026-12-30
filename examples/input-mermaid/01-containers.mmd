@@ -1,0 +1,14 @@
+%% A customer, a service and its database.
+C4Container
+    title Order service
+    Person(customer, "Customer", "Places an order")
+    System_Boundary(shop, "Shop") { %% Physical containment
+        Container_Boundary(backend, "Backend") {
+            Container(api, "Order API", $techn="Rust", $descr="Accepts orders<br/>Reports status")
+            ContainerDb(db, "Orders", "SQL", "Keeps order history")
+        }
+    }
+    System_Ext(mail, "Email service")
+    Rel(customer, api, "Submits an order", "HTTPS")
+    BiRel(api, db, "Read, write", "SQL")
+    Rel(api, mail, "Sends a receipt")

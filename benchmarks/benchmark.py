@@ -9,6 +9,8 @@ import subprocess
 import sys
 import time
 
+from progress import log
+
 
 # V8 reserves virtual address space for its code and the TypeScript loader.
 ADDRESS_SPACE_MIB = 1024
@@ -59,6 +61,7 @@ def measure_block(work, engine, args, source, graph, warmups):
 
 
 def cases(work, reports, source):
+    jobs = list(workloads())
     header = ["case", "engine", "edges", "build_us", "p50_us", "p95_us",
               "layouts_per_second_at_p50", "copy_us", "allocations", "bytes", "peak_heap_delta"]
     with (reports/"samples.csv").open("w") as stream, (reports/"timing.csv").open("w") as summary:
@@ -66,9 +69,10 @@ def cases(work, reports, source):
         raw.writerow(["case", "engine", "block", "sample", "build_ns", "layout_ns", "copy_ns"])
         timings = csv.writer(summary, lineterminator="\n")
         timings.writerow(header)
-        for args in workloads():
+        for index, args in enumerate(jobs, 1):
             kind, size, mode = args
             label = "-".join(args)
+            prefix = f"[timing {index}/{len(jobs)}] {label}"
             # Pele has no matching bus routing mode.
             engines = ENGINES if mode == "off" else ("topolayout", "shoal")
             graph = invoke(work/"worker", "input", kind, size)
@@ -81,6 +85,8 @@ def cases(work, reports, source):
             # Use fresh processes, reversing the engine order for the second block.
             for block, order in enumerate((engines, engines[::-1])):
                 for engine in order:
+                    log(f"{prefix} | {engine} | round {block + 1}/2 | "
+                        f"warmup {warmups} + samples {SAMPLES}")
                     count, rows = measure_block(work, engine, args, source, graph, warmups)
                     expected = [0, SAMPLES, 0] if engine == "pele" else [SAMPLES] * 3
                     if count != [edges] or list(map(len, rows)) != expected:
@@ -97,6 +103,7 @@ def cases(work, reports, source):
                 p50, p95 = stats(layout)
                 build_us = copy_us = alloc = total = peak = ""
                 if engine != "pele":
+                    log(f"{prefix} | {engine} | memory")
                     count, (alloc, total, peak) = sample_lines(work/"memory", engine, *args)
                     if count != [edges] or not 0 < peak <= total:
                         raise ValueError(f"invalid allocation counters for {label} {engine}")
@@ -105,6 +112,7 @@ def cases(work, reports, source):
                 timings.writerow([label, engine, edges, build_us, f"{p50:.2f}", f"{p95:.2f}",
                                   f"{1e6/p50:.1f}", copy_us, alloc, total, peak])
             summary.flush()
+            log(f"{prefix} | completed")
 
 
 def crossings(work, reports):
@@ -115,7 +123,9 @@ def crossings(work, reports):
         raw = csv.writer(f, lineterminator="\n")
         raw.writerow(["case", "mode", "block", "sample", "layout_ns"])
         for block, order in enumerate((modes, modes[::-1])):
-            for mode in order:
+            for index, mode in enumerate(order, 1):
+                log(f"[crossings {block * len(modes) + index}/{2 * len(modes)}] "
+                    f"{mode} | round {block + 1}/2")
                 samples, = sample_lines(work/"worker", "crossings", mode)
                 if len(samples) != 21:
                     raise ValueError("incomplete crossing measurements")
@@ -157,8 +167,10 @@ def calls(work, reports, cli):
         "forest_cached": [work/"worker","session","cached"],
     }
     values={name:[] for name in jobs}
-    for order in (list(jobs),list(reversed(jobs))):
-        for name in order:
+    for block,order in enumerate((list(jobs),list(reversed(jobs)))):
+        for index,name in enumerate(order,1):
+            log(f"[integration {block * len(jobs) + index}/{2 * len(jobs)}] "
+                f"{name} | round {block + 1}/2")
             values[name].extend(map(int,invoke(*jobs[name],data=data).split()))
     rows=["mode,p50_us,p95_us"]
     for name,series in values.items():

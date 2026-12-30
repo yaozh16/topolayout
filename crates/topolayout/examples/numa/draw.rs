@@ -2,7 +2,7 @@
 //! Run with `cargo run --release --features render --example draw_numa`.
 //! Writes `numa.svg` in the current directory.
 use topolayout::render::{Styles, Svg};
-use topolayout::{Graph, LayoutOptions, Port, Side, TextConfig, TextLayout};
+use topolayout::{Dimension, Graph, LayoutOptions, Port, Side, TextConfig, TextLayout};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = Graph::new();
@@ -16,17 +16,54 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     graph.set_parent("numa0", "host")?;
     graph.set_parent("numa1", "host")?;
 
-    graph.add_default_node("cpu0")?;
+    let mut node_layouts = Vec::new();
+    let text = TextLayout::measure(
+        "cpu0",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("cpu0", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("cpu0", "numa0")?;
-    graph.add_default_node("cpu1")?;
+    let text = TextLayout::measure(
+        "cpu1",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("cpu1", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("cpu1", "numa1")?;
     graph.add_node("npu0", 100.0, 48.0)?;
     graph.set_parent("npu0", "numa0")?;
     graph.add_node("npu1", 100.0, 48.0)?;
     graph.set_parent("npu1", "numa1")?;
-    graph.add_node("shared_mem", 240.0, Graph::DEFAULT_NODE_SIZE.height)?;
+    let text = TextLayout::measure(
+        "shared_mem",
+        &TextConfig {
+            width: Dimension::Fixed(240.0),
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("shared_mem", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("shared_mem", "host")?;
-    graph.add_node("socket", Graph::DEFAULT_NODE_SIZE.width, 48.0)?;
+    let text = TextLayout::measure(
+        "socket",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Fixed(48.0),
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("socket", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
 
     for (source, target) in [("socket", "cpu0"), ("cpu0", "npu0"), ("cpu1", "npu1")] {
         graph.add_edge(source, target)?;
@@ -56,6 +93,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     for (i, title) in titles.into_iter().enumerate() {
         styles.group(i).text_layout(title);
+    }
+
+    for (i, text) in node_layouts {
+        styles.node(i).text_layout(text);
     }
 
     let nodes = ["cpu0", "cpu1", "npu0", "npu1", "shared_mem", "socket"];

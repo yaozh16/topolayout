@@ -14,8 +14,8 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | `$.version` | integer | No | `1` | Only `1` is supported. |
 | `$.style` | object[] | No | Omitted | [Image styles](#image-styles) for SVG and PNG. Geometry requests skip this field. |
 | `$.node_defaults` | object | No | `{}` | Shared dimensions and text settings for `nodes`. Aggregates and collapsed groups keep their own defaults. |
-| `$.node_defaults.width` | number or `"auto"` | No | `96` | Positive width including padding, or [automatic sizing](#text-layout). |
-| `$.node_defaults.height` | number or `"auto"` | No | `40` | Positive height including padding, or [automatic sizing](#text-layout). |
+| `$.node_defaults.width` | number or `"auto"` | No | `"auto"` | Positive width including padding, or [automatic sizing](#text-layout). |
+| `$.node_defaults.height` | number or `"auto"` | No | `"auto"` | Positive height including padding, or [automatic sizing](#text-layout). |
 | `$.node_defaults.text_layout` | object | No | `{}` | Shared [text settings](#text-layout) for original nodes. |
 | `$.nodes` | object[] | Yes | — | Nodes to place. An empty array is valid. |
 | `$.nodes[].id` | string | Yes | — | Node ID. Must be unique across nodes and groups. |
@@ -81,14 +81,17 @@ Omit a field to use its default. Optional fields also accept `null` unless the d
 | `$.view.aggregates` | object[] | No | `[]` | [Combine sibling nodes](#aggregation-and-collapse) into one node. |
 | `$.view.aggregates[].id` | string | Yes | — | New ID unique across nodes, groups and aggregates. |
 | `$.view.aggregates[].members` | string[] | Yes | — | Nonempty list of sibling node IDs. Each node can join at most one aggregate. |
-| `$.view.aggregates[].width` | number | No | `96` | Positive width of the replacement node. |
-| `$.view.aggregates[].height` | number | No | `40` | Positive height of the replacement node. |
+| `$.view.aggregates[].text` | string | No | `id` | Display title of the replacement node. |
+| `$.view.aggregates[].width` | number or `"auto"` | No | `"auto"` | Width including padding, measured from the title by default. |
+| `$.view.aggregates[].height` | number or `"auto"` | No | `"auto"` | Height including padding, measured from the title by default. |
+| `$.view.aggregates[].text_layout` | object | No | `{}` | Independent node [text settings](#text-layout) for the title. |
 | `$.view.aggregates[].show_members` | boolean | No | `false` | Display the original nodes inside this aggregate in SVG and PNG. |
 | `$.view.collapsed_groups` | array | No | `[]` | [Collapse a group](#aggregation-and-collapse) into one node. Position constraints still apply. Constraints on hidden members are inactive. |
 | `$.view.collapsed_groups[]` | string or object | — | — | Use a group ID or an object such as `{"id": "worker", "height": 48}`. |
 | `$.view.collapsed_groups[].id` | string | Object form | — | Existing group ID. |
-| `$.view.collapsed_groups[].width` | number | No | `96` | Positive width of the replacement node. |
-| `$.view.collapsed_groups[].height` | number | No | `40` | Positive height of the replacement node. |
+| `$.view.collapsed_groups[].width` | number or `"auto"` | No | `"auto"` | Width including padding, measured from the group display text by default. |
+| `$.view.collapsed_groups[].height` | number or `"auto"` | No | `"auto"` | Height including padding, measured from the group display text by default. |
+| `$.view.collapsed_groups[].text_layout` | object | No | `{}` | Independent node [text settings](#text-layout) for the collapsed title. |
 | `$.view.collapsed_groups[].show_members` | boolean | No | `false` | Display descendant nodes inside this collapsed group in SVG and PNG. Use the object form to enable it. |
 
 ### Text layout
@@ -102,9 +105,9 @@ Set each axis independently. The layout engine measures the display text before 
 | `"auto"` | Number | Use the widest line plus padding. Shrink the text if the lines exceed the height. |
 | Number | Number | Keep both dimensions and all explicit breaks. Shrink the text to fit. |
 
-Omitted node dimensions inherit `node_defaults`. The default is 96 × 40. An edge label with only a numeric width keeps its original line count. Set its height to `"auto"` to enable wrapping. The engine prefers word boundaries, can split long words and allows breaks between CJK characters.
+Omitted node dimensions inherit `node_defaults`, which defaults to automatic width and height. The default font size stays at 15 while the node expands to fit its text. A numeric width with automatic height wraps the text. Aggregates and collapsed groups use the same sizing modes with independent defaults and title settings. An edge label with only a numeric width keeps its original line count. Set its height to `"auto"` to enable wrapping. The engine prefers word boundaries, can split long words and allows breaks between CJK characters.
 
-Text dimensions and padding use layout units. Nodes and groups inherit their own defaults field by field. A group reserves space above its contents for every title line. If you change only the title font size, the line height adjusts to keep the default leading.
+Text dimensions and padding use layout units. Nodes and groups inherit their own defaults field by field. A group reserves space above its contents for every title line. If you change the font size of a node or group without setting its line height, the line height adjusts to keep the default leading.
 
 | Field | Group title | Node | Edge label | Meaning |
 |---|---|---|---|---|
@@ -185,6 +188,8 @@ Both sides use the same display text with different IDs. Only the right side app
 }
 ```
 
+Aggregate titles also accept automatic sizing and their own text settings. For example, use `{"id":"pool","text":"Background workers","members":["a","b"],"width":140,"height":"auto"}` to wrap the title while keeping the default font size.
+
 ![The left side shows a and b with the worker group open. The right side shows pair and the collapsed worker.](../examples/output-svg/19-aggregate.json.svg)
 
 | Operation | What it replaces | What the view shows |
@@ -210,7 +215,7 @@ Set `show_members` independently on each replacement node. In the [member detail
 }
 ```
 
-The renderer fits a grid of original nodes inside the requested dimensions. Allow extra space for long labels or icons. Only the visible replacement's setting applies when a collapsed ancestor hides another group or aggregate. Internal edges remain hidden. Changing `show_members` leaves the geometry, external paths, origin mappings and JSON response unchanged.
+The renderer fits a grid of original nodes inside the requested dimensions. Allow extra space for long labels or icons. Only the visible replacement's setting applies when a collapsed ancestor hides another group or aggregate. Internal edges remain hidden. With a numeric height, changing `show_members` leaves the geometry and external paths unchanged. Automatic height reserves a second band as tall as the measured title for the member thumbnail. The title retains its measured font size and the member grid scales to the remaining area.
 
 ## Response
 

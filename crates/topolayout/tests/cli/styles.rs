@@ -6,7 +6,7 @@ use std::{
 };
 use topolayout::render::{Diagram, Icon, IconPosition};
 
-fn export(request: &Value, format: &str) -> Vec<u8> {
+pub(super) fn export(request: &Value, format: &str) -> Vec<u8> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_topolayout"))
         .args(["layout", "--format", format])
         .stdin(Stdio::piped())
@@ -268,12 +268,17 @@ fn hidden_group_detail_does_not_enable_a_parent_or_sibling() {
     let svg = String::from_utf8(export(&request, "svg")).unwrap();
     assert!(svg.contains(">outer</text>") && !svg.contains(">one</text>"));
     assert!(svg.contains(">two</text>"));
-    let geometry = export(&request, "json");
+    let geometry: Value = serde_json::from_slice(&export(&request, "json")).unwrap();
     request["view"]["collapsed_groups"][1] = json!({"id":"outer","show_members":true});
     let svg = String::from_utf8(export(&request, "svg")).unwrap();
     assert_eq!(svg.matches(">one</text>").count(), 1);
     assert!(!svg.contains(">child</text>"));
-    assert_eq!(geometry, export(&request, "json"));
+    let detailed: Value = serde_json::from_slice(&export(&request, "json")).unwrap();
+    assert_eq!(geometry["nodes"][1], detailed["nodes"][1]);
+    assert_eq!(
+        detailed["nodes"][0]["height"].as_f64().unwrap(),
+        geometry["nodes"][0]["height"].as_f64().unwrap() * 2.
+    );
 }
 
 #[test]

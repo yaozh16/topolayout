@@ -1,13 +1,12 @@
 //! Fit icons, text and optional member layouts inside existing node rectangles.
 use super::{Style, Svg};
-use crate::render::{Icon, IconPosition, RenderConfig};
+use crate::render::{Icon, IconPosition, NodeShape, RenderConfig};
 use crate::{Rect, TextConfig, TextLayout};
 use std::fmt::{self, Write};
 
 pub(super) fn nodes(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
     let layout = drawing.layout;
     let cfg = &drawing.styles.render;
-    let radius = cfg.node_radius;
     let base = &cfg.node_background;
     // Distinguish sources, intermediate nodes and sinks.
     let mut incoming = vec![false; layout.nodes.len()];
@@ -43,15 +42,27 @@ pub(super) fn nodes(out: &mut String, drawing: &Svg<'_>) -> fmt::Result {
         } else {
             cfg.node_fill_opacity
         };
+        let frame = style.shape.frame(width, height, cfg.node_radius);
         writeln!(
             out,
             r#"<g transform="translate({x} {y})">
-<rect width="{width}" height="{height}" rx="{radius}" fill="{base}"/>
-<rect width="{width}" height="{height}" rx="{radius}" fill="{fill}" fill-opacity="{opacity}" stroke="{stroke}" stroke-width="{weight}"/>"#
+<{frame} fill="{base}"/>
+<{frame} fill="{fill}" fill-opacity="{opacity}" stroke="{stroke}" stroke-width="{weight}"/>"#
         )?;
+        if let Some(detail) = style.shape.detail(width, height) {
+            writeln!(
+                out,
+                r#"<path d="{detail}" fill="none" stroke="{stroke}" stroke-width="{weight}"/>"#
+            )?;
+        }
         if let Some(grid) = drawing.members.get(&node.id) {
             // Reserve a title strip. Scale the whole grid uniformly to fit the proxy.
-            let header = (height * cfg.member_header_ratio).min(cfg.member_header_max);
+            let mut header = (height * cfg.member_header_ratio).min(cfg.member_header_max);
+            if let Some(text) = style.text.as_deref()
+                && text.config.height == crate::Dimension::Auto
+            {
+                header = header.max(text.size.height).min(height);
+            }
             content(out, cfg, name, style, stroke, width, header)?;
             let scale = ((width * cfg.member_width_ratio) / grid.layout.width)
                 .min((height - header) * cfg.member_height_ratio / grid.layout.height)
@@ -92,6 +103,9 @@ fn content(
     };
     let mut cx = width / 2.;
     let mut cy = height / 2.;
+    if style.shape == NodeShape::Cylinder {
+        cy += 4.;
+    }
     let fit;
     if let Some(icon) = style.icon {
         let vertical = matches!(style.position, IconPosition::Top | IconPosition::Bottom);

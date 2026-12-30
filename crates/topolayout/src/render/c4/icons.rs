@@ -13,10 +13,10 @@ pub(super) enum Icon {
 impl Icon {
     pub fn for_kind(kind: &str) -> Self {
         match kind {
-            "Person" => Self::Person,
+            "Person" | "External Person" => Self::Person,
             "External System" => Self::External,
-            "Database" => Self::Database,
-            "Component" => Self::Component,
+            "Database" | "External Database" => Self::Database,
+            "Component" | "External Component" => Self::Component,
             _ => Self::System,
         }
     }

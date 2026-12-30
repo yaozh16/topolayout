@@ -54,7 +54,7 @@ fn file_and_pipe_agree() {
     assert!(png.pixels().iter().any(|pixel| pixel != &png.pixels()[0]));
 }
 
-fn compare_outputs(input: &str, format: &str) -> Vec<u8> {
+pub(super) fn compare_outputs(input: &str, format: &str) -> Vec<u8> {
     let fixture = format!("{}/tests/cli/data/{input}", env!("CARGO_MANIFEST_DIR"));
     let file = std::env::temp_dir().join(format!(
         "topolayout-{}-{input}.{format}",

@@ -8,6 +8,6 @@ import sys,os
 if int(sys.argv[1]) not in os.sched_getaffinity(0):
     raise SystemExit("Select one CPU in the allowed set")
 PY
-taskset -pc "$cpu" $$ >&2
+LC_ALL=C taskset -pc "$cpu" $$ >&2
 export CARGO_BUILD_JOBS=1 RAYON_NUM_THREADS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 unset CARGO_TARGET_DIR

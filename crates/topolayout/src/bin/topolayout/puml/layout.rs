@@ -39,7 +39,7 @@ impl Diagram {
             .iter()
             .chain(&self.groups)
             .find(|n| n.id == id)
-            .ok_or_else(|| format!("PUML line {line}: unknown alias {id}"))?;
+            .ok_or_else(|| format!("{} line {line}: unknown alias {id}", self.source()))?;
         let mut ids = vec![item];
         while let Some(parent) = item.parent {
             item = &self.groups[parent];

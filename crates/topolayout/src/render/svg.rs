@@ -1,13 +1,15 @@
 //! Draw the visible rectangles, complete paths, line jumps and labels of a layout.
 mod nodes;
+mod shapes;
 mod text;
 
-use crate::render::{Canvas, RenderConfig, Style, Styles, view::MemberGrid};
+use crate::render::{Arrowheads, Canvas, RenderConfig, Style, Styles, view::MemberGrid};
 use crate::{
     EdgeLabelLayout, Endpoint, JumpLayout, LayoutResult, LineJump, Point, Rect, RegionLayout, Side,
     TextConfig, TextLayout,
 };
 use nodes::nodes;
+pub use shapes::NodeShape;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::{self, Write};
 
@@ -307,7 +309,13 @@ fn routes(
             x: p.x.clamp(b.x, b.right()),
             y: p.y.clamp(b.y, b.bottom()),
         };
-        (point, Label(drawing.nodes[node]))
+        let shape = drawing
+            .styles
+            .nodes
+            .get(&node)
+            .map(|s| s.shape)
+            .unwrap_or_default();
+        (shape.contact(b, point), Label(drawing.nodes[node]))
     };
     let mut jumps = layout.jumps.iter().peekable();
     let mut corners = layout.rounded_corners_with_bounds(&visible).peekable();
@@ -326,13 +334,21 @@ fn routes(
         }
     };
     for edge in &layout.edges {
-        let color = drawing
-            .styles
-            .edges
-            .get(&edge.id)
+        let style = drawing.styles.edges.get(&edge.id);
+        let arrows = style.map(|s| s.arrows).unwrap_or_default();
+        if arrows == Arrowheads::None {
+            continue;
+        }
+        let color = style
             .and_then(|s| s.stroke.as_deref())
             .unwrap_or(&cfg.edge_color);
         let id = marker(color);
+        if arrows == Arrowheads::Both && markers.insert(format!("{id}-start")) {
+            writeln!(
+                out,
+                r#"<defs><marker id="{id}-start" markerWidth="{size}" markerHeight="{size}" refX="0" refY="{half}" markerUnits="userSpaceOnUse" orient="auto"><path d="M{size} 0L0 {half}L{size} {size}Z" fill="{color}"/></marker></defs>"#
+            )?;
+        }
         if !markers.contains(&id) {
             writeln!(
                 out,
@@ -397,10 +413,18 @@ fn routes(
         }
         let dash = if style.dashed { dashed.as_str() } else { "" };
         out.push_str(dash);
-        write!(
-            out,
-            r#" marker-end="url(#{marker})"><title>{source} → {target}</title></path>"#
-        )?;
+        if style.arrows == Arrowheads::Both {
+            write!(out, r#" marker-start="url(#{marker}-start)""#)?;
+        }
+        if style.arrows != Arrowheads::None {
+            write!(out, r#" marker-end="url(#{marker})""#)?;
+        }
+        let symbol = match style.arrows {
+            Arrowheads::None => "—",
+            Arrowheads::End => "→",
+            Arrowheads::Both => "↔",
+        };
+        write!(out, "><title>{source} {symbol} {target}</title></path>")?;
         if arcs.len() > arc_start
             && (style.stroke.is_some() || style.stroke_width.is_some() || style.dashed)
         {

@@ -1,4 +1,4 @@
-//! Read the C4-PlantUML statements supported by the CLI without running a preprocessor.
+//! Read C4-PlantUML and Mermaid C4 into the same cards, boundaries and relations.
 mod export;
 mod layout;
 
@@ -11,6 +11,7 @@ pub struct Diagram {
     pub legend: String,
     pub style: Style,
     orders: Vec<Order>,
+    mermaid: bool,
 }
 
 #[derive(Default)]
@@ -36,6 +37,7 @@ pub struct Relation {
     target: String,
     pub label: String,
     pub technology: String,
+    both: bool,
     line: usize,
 }
 
@@ -126,14 +128,68 @@ impl Diagram {
                 input.lines().count() + 1
             ));
         }
-        for r in &diagram.relations {
+        diagram.finish()
+    }
+
+    pub fn parse_mermaid<'a>(
+        kind: &str,
+        lines: impl Iterator<Item = (usize, &'a str)>,
+    ) -> Result<Self, String> {
+        let mut diagram = Self {
+            mermaid: true,
+            style: Style {
+                font: topolayout::render::RenderConfig::default()
+                    .font_family
+                    .trim_end_matches(", sans-serif")
+                    .to_owned(),
+                ..Style::default()
+            },
+            ..Self::default()
+        };
+        let mut groups = Vec::new();
+        let mut last = 0;
+        for (number, line) in lines {
+            last = number;
+            if let Some(title) = line.strip_prefix("title ") {
+                diagram.title = title.trim().to_owned();
+            } else if line == "}" {
+                groups
+                    .pop()
+                    .ok_or_else(|| format!("Mermaid line {number}: unexpected closing brace"))?;
+            } else {
+                diagram
+                    .statement(line, number, &mut groups)
+                    .map_err(|message| format!("Mermaid line {number}: {message}"))?;
+            }
+        }
+        if !groups.is_empty() {
+            return Err(format!("Mermaid line {last}: unclosed boundary"));
+        }
+        if kind == "C4Dynamic" {
+            for (i, relation) in diagram.relations.iter_mut().enumerate() {
+                relation.label = format!("{}. {}", i + 1, relation.label);
+            }
+        }
+        diagram.finish()
+    }
+
+    fn source(&self) -> &'static str {
+        if self.mermaid { "Mermaid" } else { "PUML" }
+    }
+
+    fn finish(self) -> Result<Self, String> {
+        for r in &self.relations {
             for id in [&r.source, &r.target] {
-                if !diagram.nodes.iter().any(|n| n.id == *id) {
-                    return Err(format!("PUML line {}: unknown endpoint {id}", r.line));
+                if !self.nodes.iter().any(|n| n.id == *id) {
+                    return Err(format!(
+                        "{} line {}: unknown endpoint {id}",
+                        self.source(),
+                        r.line
+                    ));
                 }
             }
         }
-        Ok(diagram)
+        Ok(self)
     }
 
     fn statement(
@@ -148,39 +204,75 @@ impl Diagram {
             .strip_suffix(')')
             .and_then(|s| s.split_once('('))
             .ok_or_else(|| format!("unsupported C4 statement {line}"))?;
-        let name = name.trim();
-        let args = arguments(args)?;
+        let mut name = name.trim();
+        let mut args = arguments(args)?;
+        // Normalize Mermaid aliases before applying the shared C4 rules.
+        if self.mermaid {
+            name = match name {
+                "UpdateElementStyle" | "UpdateRelStyle" | "UpdateLayoutConfig" if !boundary => {
+                    eprintln!("Mermaid line {number}: {name} uses topolayout defaults");
+                    return Ok(());
+                }
+                "RelIndex" if !args.is_empty() => {
+                    args.remove(0);
+                    "Rel"
+                }
+                "Rel_Back" if args.len() >= 2 => {
+                    args.swap(0, 1);
+                    "Rel"
+                }
+                "Rel_Right" => "Rel_R",
+                "Rel_Left" => "Rel_L",
+                "Rel_Up" => "Rel_U",
+                "Rel_Down" => "Rel_D",
+                "Node" | "Node_L" | "Node_R" => "Deployment_Node",
+                _ => name,
+            };
+            args = mermaid_arguments(name, args);
+        }
         let get = |i: usize| args.get(i).cloned().unwrap_or_default();
         let arity = args.len();
-        match name {
-            "Rel" | "Rel_R" | "Rel_D" | "Lay_R" => {
-                let lay = name == "Lay_R";
-                if boundary || (lay && arity != 2) || (!lay && !(3..=4).contains(&arity)) {
-                    return Err(format!("invalid {name} arguments"));
-                }
-                if name != "Rel" {
-                    self.orders.push(Order {
-                        source: get(0),
-                        target: get(1),
-                        horizontal: name != "Rel_D",
-                        line: number,
-                    });
-                }
-                if !lay {
-                    self.relations.push(Relation {
-                        source: get(0),
-                        target: get(1),
-                        label: get(2),
-                        technology: get(3),
-                        line: number,
-                    });
-                }
-                return Ok(());
+        let relation = matches!(name, "Rel" | "Rel_R" | "Rel_D" | "Lay_R")
+            || self.mermaid && matches!(name, "Rel_L" | "Rel_U" | "BiRel");
+        if relation {
+            let lay = name == "Lay_R";
+            if boundary || (lay && arity != 2) || (!lay && !(3..=4).contains(&arity)) {
+                return Err(format!("invalid {name} arguments"));
             }
-            _ => {}
+            if !matches!(name, "Rel" | "BiRel") {
+                let (a, b) = if matches!(name, "Rel_L" | "Rel_U") {
+                    (1, 0)
+                } else {
+                    (0, 1)
+                };
+                self.orders.push(Order {
+                    source: get(a),
+                    target: get(b),
+                    horizontal: !matches!(name, "Rel_D" | "Rel_U"),
+                    line: number,
+                });
+            }
+            if !lay {
+                self.relations.push(Relation {
+                    source: get(0),
+                    target: get(1),
+                    label: get(2),
+                    technology: get(3),
+                    both: name == "BiRel",
+                    line: number,
+                });
+            }
+            return Ok(());
         }
-        let (kind, tech, max) = match name {
+        let (base, external) = if self.mermaid {
+            name.strip_suffix("_Ext")
+                .map_or((name, false), |s| (s, true))
+        } else {
+            (name, false)
+        };
+        let (kind, tech, max) = match base {
             "Person" => ("Person", false, 3),
+            "System" if external => ("External System", false, 3),
             "System" => ("Software System", false, 3),
             "System_Ext" => ("External System", false, 3),
             "Container" => ("Container", true, 4),
@@ -189,9 +281,17 @@ impl Diagram {
             "System_Boundary" => ("Software System", false, 2),
             "Container_Boundary" => ("Container", false, 2),
             "Boundary" => ("Boundary", false, 3),
+            "Enterprise_Boundary" if self.mermaid => ("Enterprise", false, 2),
+            "Deployment_Node" if self.mermaid => ("Deployment Node", false, 3),
+            "SystemDb" if self.mermaid => ("Database", false, 3),
+            "ComponentDb" if self.mermaid => ("Database", true, 4),
+            "SystemQueue" if self.mermaid => ("Queue", false, 3),
+            "ComponentQueue" | "ContainerQueue" if self.mermaid => ("Queue", true, 4),
             _ => return Err(format!("unsupported C4 macro {name}")),
         };
-        if boundary != name.ends_with("Boundary") || !(2..=max).contains(&arity) {
+        if boundary != (name.ends_with("Boundary") || name == "Deployment_Node")
+            || !(2..=max).contains(&arity)
+        {
             return Err(format!("invalid {name} declaration"));
         }
         let id = get(0);
@@ -201,7 +301,11 @@ impl Diagram {
         let item = Item {
             id,
             name: get(1),
-            kind: kind.into(),
+            kind: if external && base != "System" {
+                format!("External {kind}")
+            } else {
+                kind.into()
+            },
             parent: groups.last().copied(),
             technology: if tech { get(2) } else { String::new() },
             description: get(if tech { 3 } else { 2 }),
@@ -275,4 +379,48 @@ fn arguments(source: &str) -> Result<Vec<String>, String> {
     }
     fields.push(value.trim().into());
     Ok(fields)
+}
+
+// Named fields can omit earlier optional arguments. Tags, links and sprites
+// have no representation in the local C4 cards.
+fn mermaid_arguments(name: &str, args: Vec<String>) -> Vec<String> {
+    let relation = name.starts_with("Rel") || name == "BiRel";
+    let boundary = name.ends_with("Boundary") || name == "Deployment_Node";
+    let tech = !boundary && (name.starts_with("Container") || name.starts_with("Component"));
+    let limit = if relation || tech {
+        4
+    } else if name.ends_with("_Boundary") {
+        2
+    } else {
+        3
+    };
+    let mut fields = Vec::new();
+    for (i, arg) in args.iter().enumerate() {
+        let (index, value) = match arg.split_once('=') {
+            Some((key, value)) if key.starts_with('$') => {
+                let index = match key.trim_end() {
+                    "$techn" if relation => 3,
+                    "$techn" if tech => 2,
+                    "$descr" if !relation && !boundary => {
+                        if tech {
+                            3
+                        } else {
+                            2
+                        }
+                    }
+                    "$type" if boundary => 2,
+                    _ => continue,
+                };
+                (index, value.trim())
+            }
+            _ => (i, arg.as_str()),
+        };
+        if index < limit {
+            if fields.len() <= index {
+                fields.resize(index + 1, String::new());
+            }
+            fields[index] = crate::mermaid::breaks(value);
+        }
+    }
+    fields
 }

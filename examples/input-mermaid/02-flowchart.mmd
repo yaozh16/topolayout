@@ -1,0 +1,13 @@
+%% A request with a cache decision and a background task.
+flowchart LR
+    start([Request]) --> cached{Cached?}
+    subgraph backend [Backend & storage]
+        subgraph cache [Cache]
+            cached -->|Yes| read[Read]
+        end
+        cached -- No --> db[(Database)]
+        db -. fetch .-> read
+    end
+    read ==> done((Done))
+    read <-->|sync| task[[Task]]
+    task --- worker{{Worker}}

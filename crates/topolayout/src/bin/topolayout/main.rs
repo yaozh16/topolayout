@@ -1,4 +1,5 @@
-//! Read one JSON or C4 diagram and write the layout or an image. Diagnostics go to stderr.
+//! Read one graph and write the layout or an image. Diagnostics go to stderr.
+mod mermaid;
 mod puml;
 mod renderer;
 
@@ -11,7 +12,7 @@ use std::{
 };
 use topolayout::json::PreparedRequest;
 
-/// Compute graph layouts from JSON or C4-PlantUML.
+/// Compute graph layouts from JSON, C4-PlantUML or Mermaid C4 and flowcharts.
 #[derive(Parser)]
 #[command(name = "topolayout", version)]
 enum Cli {
@@ -23,7 +24,7 @@ enum Cli {
 
 #[derive(Args)]
 struct Layout {
-    /// Read JSON or C4-PlantUML (.puml) from this file or from standard input (-).
+    /// Read JSON, C4-PlantUML (.puml) or Mermaid (.mmd, .mermaid) from a file or stdin (-).
     #[arg(default_value = "-")]
     input: PathBuf,
 
@@ -74,6 +75,8 @@ impl Layout {
         let bytes = if is_puml {
             let diagram = puml::Diagram::parse(std::str::from_utf8(input)?)?;
             diagram.export(format)?
+        } else if mermaid::recognizes(&self.input, input) {
+            mermaid::export(std::str::from_utf8(input)?, format)?
         } else {
             let request = PreparedRequest::parse(&data)?;
             let drawing = request.layout()?;

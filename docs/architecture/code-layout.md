@@ -17,6 +17,11 @@ topolayout/ — Graph layout library and its clients
 │   │   │   ├── [x] bin/ — Contains executable targets
 │   │   │   │   └── [x] topolayout/ — Processes requests from the command line
 │   │   │   │       ├── [x] main.rs — Handles files, pipes and process exit status
+│   │   │   │       ├── [x] mermaid.rs — Detects Mermaid diagrams and separates source statements
+│   │   │   │       ├── [x] mermaid/ — Adapts Mermaid flowcharts to the shared layout and renderer
+│   │   │   │       │   ├── [x] flowchart.rs — Maps nodes, links and subgraphs to JSON requests
+│   │   │   │       │   └── [x] flowchart/ — Reads flowchart syntax
+│   │   │   │       │       └── [x] syntax.rs — Reads node labels, shapes and link operators
 │   │   │   │       ├── [x] puml.rs — Reads C4 diagrams
 │   │   │   │       ├── [x] puml/ — Adapts C4 diagrams to JSON layout requests
 │   │   │   │       │   ├── [x] layout.rs — Converts C4 cards and layout hints to JSON
@@ -47,6 +52,7 @@ topolayout/ — Graph layout library and its clients
 │   │   │   │   ├── [x] svg.rs — Draws SVG from layout geometry
 │   │   │   │   ├── [x] svg/ — Draws individual layout elements
 │   │   │   │   │   ├── [x] nodes.rs — Fits node contents inside layout rectangles
+│   │   │   │   │   ├── [x] shapes.rs — Sizes node outlines and attaches paths to their boundaries
 │   │   │   │   │   └── [x] text.rs — Scales measured lines to fit a node or caption
 │   │   │   │   └── [x] view.rs — Draws projected graphs with optional member detail
 │   │   │   │       └── [x] DiagramView — Associates projected geometry with visible styles
@@ -112,16 +118,22 @@ topolayout/ — Graph layout library and its clients
 │   │       │   │   ├── [x] 25-worker-pools.json — Links to the worker comparison input
 │   │       │   │   ├── [x] 26-styled.json — Links to the styled hardware input
 │   │       │   │   ├── [x] 27-member-detail.json — Links to the member detail input
+│   │       │   │   ├── [x] containers.mmd — Links to the Mermaid C4 container example
 │   │       │   │   ├── [x] diagram.puml — Defines a C4 diagram with nested boundaries
+│   │       │   │   ├── [x] flowchart.mmd — Links to the Mermaid flowchart example
 │   │       │   │   ├── [x] graph.json — Defines a graph with nested groups
 │   │       │   │   └── [x] rows.puml — Aligns elements with return and parallel edges
 │   │       │   ├── [x] documents.rs — Compares file and pipe results
+│   │       │   ├── [x] mermaid.rs — Checks Mermaid layouts, images and CLI failures
+│   │       │   ├── [x] sizing.rs — Checks font sizes for automatic nodes and titles
 │   │       │   └── [x] styles.rs — Compares styled image exports with Rust diagrams and JSON geometry
 │   │       ├── [x] json/ — Checks the JSON contract
-│   │       │   └── [x] main.rs — Checks projected geometry and identifiers
+│   │       │   ├── [x] main.rs — Checks projected geometry and identifiers
+│   │       │   └── [x] sizing.rs — Checks automatic dimensions before and after projection
 │   │       ├── [x] render/ — Checks the drawing API
 │   │       │   ├── [x] main.rs — Runs rendering integration tests
 │   │       │   ├── [x] diagram.rs — Exercises styled diagrams and existing layouts
+│   │       │   ├── [x] shapes.rs — Checks path contacts on nonrectangular nodes
 │   │       │   └── [x] views.rs — Checks aggregate and collapsed member detail
 │   │       ├── [x] data/ — Supplies SDK regression inputs
 │   │       │   └── [x] graphs.txt — Stores small directed multigraphs
@@ -144,6 +156,7 @@ topolayout/ — Graph layout library and its clients
 ├── [x] examples/ — Pairs runnable CLI inputs with their diagrams
 │   ├── [x] input-json/ — Supplies JSON graph requests
 │   ├── [x] input-puml/ — Supplies C4 diagrams
+│   ├── [x] input-mermaid/ — Supplies Mermaid C4 and flowchart examples
 │   └── [x] output-svg/ — Stores the rendered gallery images
 ├── [x] scripts/ — Supports development and packaging
 │   ├── [x] check-dist.sh — Tests the installed CLI and shared library with the packaged C header
@@ -157,6 +170,7 @@ topolayout/ — Graph layout library and its clients
 │   │   ├── [x] layout.mjs — Emits options, constraints and view specifications
 │   │   ├── [x] render.mjs — Selects drawing APIs and maps labels to visible items
 │   │   ├── [x] styles.mjs — Applies style rules to original and visible IDs
+│   │   ├── [x] text.mjs — Emits text dimensions and metrics for nodes and titles
 │   │   └── [x] rust.mjs — Formats Rust literals, loops and imports
 │   └── [x] gallery/ — Renders example layouts
 │       ├── [x] generate.mjs — Writes the gallery index, diagrams and icon reference
@@ -186,6 +200,8 @@ topolayout/ — Graph layout library and its clients
     │   ├── [x] metrics.test.mjs — Tests intersections, overlaps and line jumps
     │   ├── [x] quality.mjs — Compares geometry on shared examples
     │   ├── [x] tables.py — Formats quality and runtime measurements as Markdown
+    │   ├── [x] update.py — Refreshes saved measurements and documentation tables
+    │   ├── [x] update_test.py — Tests benchmark publication and saved results
     │   └── [x] time-pele.mjs — Times Pele on graphs from the Rust generator
     ├── [x] topology/ — Evaluates synthetic networks
     │   ├── [x] cases.py — Defines synthetic graph families

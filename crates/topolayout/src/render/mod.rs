@@ -26,8 +26,10 @@ pub use canvas::Canvas;
 #[cfg(feature = "png")]
 pub use export::svg_to_png;
 pub use icons::Icon;
-pub use style::{IconPosition, MembershipLabelConfig, RenderConfig, Style, Styles, paint};
-pub use svg::{Label, Svg, labels};
+pub use style::{
+    Arrowheads, IconPosition, MembershipLabelConfig, RenderConfig, Style, Styles, paint,
+};
+pub use svg::{Label, NodeShape, Svg, labels};
 pub use view::DiagramView;
 
 use crate::{EdgeLabel, Graph, LayoutResult};

@@ -1,7 +1,7 @@
 //! Prepare a JSON graph once and keep output encoding separate from layout.
 use super::{
     Collapse, EdgeId, EdgeTarget, Graph, GroupId, LayoutError, LayoutOptions, LayoutResult, NodeId,
-    Request, TextLayout, ViewLayout, ViewSpec,
+    Proxy, Request, TextLayout, ViewLayout, ViewSpec,
 };
 use serde::Deserialize;
 
@@ -121,11 +121,23 @@ impl Drawing<'_> {
 
     /// Measured text for a visible node. Proxies have independent labels.
     pub fn node_layout(&self, id: NodeId) -> Option<&TextLayout> {
+        if let Some(proxy) = self.proxy(id) {
+            return Some(&proxy.layout);
+        }
         let original = match self.view() {
             None => id,
             Some(view) => self.prepared.graph.node_id(&view.node_names[id])?,
         };
         self.original_node_layout(original)
+    }
+
+    fn proxy(&self, id: NodeId) -> Option<&Proxy> {
+        self.prepared
+            .request
+            .view
+            .as_ref()?
+            .proxies
+            .get(self.node_name(id))
     }
 
     /// Resolve an input edge to its visible path, including merged edges.
@@ -189,6 +201,9 @@ impl Drawing<'_> {
 
     /// Display text for a visible node, including a collapsed group.
     pub fn node_text(&self, id: NodeId) -> &str {
+        if let Some(proxy) = self.proxy(id) {
+            return &proxy.text;
+        }
         let request = &self.prepared.request;
         let name = self.node_name(id);
         let Some(view) = self.view() else {

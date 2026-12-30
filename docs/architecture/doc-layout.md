@@ -3,6 +3,7 @@
 ```text
 topolayout/ — Public documentation and runnable examples
 ├── [x] README.md — Introduces the library and quick start
+├── [x] CHANGELOG.md — Lists changes and upgrade instructions for each release
 ├── [x] examples/ — Supplies CLI inputs and their rendered diagrams
 │   ├── [x] input-json/ — Provides JSON graph examples
 │   │   ├── [x] 01-services.json — A horizontal service dependency graph
@@ -33,6 +34,9 @@ topolayout/ — Public documentation and runnable examples
 │   │   ├── [x] 26-styled.json — Built-in icons and colors for a hardware diagram
 │   │   ├── [x] 27-member-detail.json — Selective member visibility for aggregates and collapsed groups
 │   │   └── [x] 28-usage.json — How the Rust API, CLI and C library share the layout engine
+│   ├── [x] input-mermaid/ — Demonstrates Mermaid C4 and flowcharts
+│   │   ├── [x] 01-containers.mmd — A customer, an API and its database in nested boundaries
+│   │   └── [x] 02-flowchart.mmd — A cache decision with labeled links and node shapes
 │   ├── [x] input-puml/ — Demonstrates C4 diagrams
 │   │   ├── [x] 01-system-context.puml — Command-line users and native applications that use Topolayout
 │   │   ├── [x] 02-containers.puml — Gallery generation with Node.js and the CLI

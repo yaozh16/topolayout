@@ -330,9 +330,9 @@ On x86-64 or ARM64 Linux with glibc, install the [prebuilt CLI](../README.md#cli
 
 To build from source, run `cargo install topolayout --features cli`. From a checkout, use `cargo install --path crates/topolayout --features cli`. Both the prebuilt CLI and the `cli` feature include JSON, SVG and PNG support.
 
-Run `topolayout layout` with one UTF-8 [JSON request](interface.md) or [C4-PlantUML diagram](../examples/input-puml/). The CLI writes JSON by default. Use `-o` or `--output` with a `.svg` or `.png` file name to render the graph.
+Run `topolayout layout` with one UTF-8 [JSON request](interface.md), [C4-PlantUML diagram](../examples/input-puml/) or [Mermaid C4 or flowchart](#mermaid). The CLI writes JSON by default. Use `-o` or `--output` with a `.svg` or `.png` file name to render the graph.
 
-In JSON, `{"id": "A"}` gives you a 96 × 40 node. Use `{"id": "A", "width": 120, "height": "auto"}` for [automatic wrapping](interface.md#text-layout). Set `node_defaults` once to change the size for the graph. In the [service example](../examples/input-json/01-services.json), the nodes share a height of 56 and only Gateway overrides the width.
+In JSON, `{"id": "A"}` sizes the node to its text at the default font size. Use `{"id": "A", "width": 120, "height": "auto"}` for [automatic wrapping](interface.md#text-layout). Set `node_defaults` once to change the size for the graph. In the [service example](../examples/input-json/01-services.json), the nodes share a height of 56 and only Gateway overrides the width.
 
 ```sh
 topolayout layout examples/input-json/01-services.json
@@ -367,6 +367,67 @@ Use one statement per line. The CLI recognizes the built-in C4 context, containe
 | Placement | `LAYOUT_TOP_DOWN()`, `Lay_R` |
 | Annotations | `title`, `legend bottom`, `note right of`, `\n` in quoted text |
 | Skin parameters | `defaultFontName`, `legendFontColor`, `legendBackgroundColor`, `legendBorderColor` |
+
+### Mermaid
+
+```sh
+topolayout layout examples/input-mermaid/01-containers.mmd -o containers.svg
+topolayout layout examples/input-mermaid/02-flowchart.mmd -o flowchart.png
+topolayout layout < examples/input-mermaid/02-flowchart.mmd
+```
+
+The CLI recognizes `.mmd` and `.mermaid` files, with case-insensitive extensions. Standard input is detected from its diagram header after blank lines and `%%` comments. Both formats use topolayout's layout engine and visual style. Rendering runs locally in Rust.
+
+Use one statement per line. Flowchart statements can also be separated by semicolons. Quoted labels can contain punctuation and Unicode. Use `<br>`, `<br/>`, `<br />` or `\n` in quoted text for line breaks. Input must contain the diagram source without Markdown fences or YAML frontmatter.
+
+#### C4 diagrams
+
+```text
+C4Container
+    Person(user, "Customer")
+    Container_Boundary(app, "Application") {
+        Container(api, "API", "Rust", "Accepts requests")
+        ContainerDb(db, "Storage", "SQL")
+    }
+    Rel(user, api, "Calls", "HTTPS")
+    BiRel(api, db, "Read, write")
+```
+
+| Feature | Supported syntax |
+|---|---|
+| Headers | `C4Context`, `C4Container`, `C4Component`, `C4Dynamic`, `C4Deployment` |
+| Elements | `Person`, `System`, `Container`, `Component`, their `_Ext` variants, and `Db` and `Queue` variants of systems, containers and components |
+| Boundaries | `Boundary`, `Enterprise_Boundary`, `System_Boundary`, `Container_Boundary` |
+| Deployment | `Deployment_Node`, `Node`, `Node_L`, `Node_R` with nested braces |
+| Relationships | `Rel`, `BiRel`, `Rel_Back`, `RelIndex`, and `Rel_U`, `Rel_D`, `Rel_L`, `Rel_R` with their full-word aliases |
+| Text | `title`, positional descriptions and technologies, `$descr`, `$techn` and boundary `$type` |
+
+`BiRel` draws one path with two arrowheads. `Rel_Back` reverses the source and target. Dynamic diagrams number relationships in declaration order. `RelIndex` uses that order and ignores the supplied index. Queue elements use labeled cards. Deployment frames display their type in the heading.
+
+Tags, sprites and links are omitted. `UpdateElementStyle`, `UpdateRelStyle` and `UpdateLayoutConfig` emit a warning and use topolayout's defaults. Deployment descriptions and Mermaid-specific styling are not rendered.
+
+#### Flowcharts
+
+```text
+flowchart LR
+    start([Request]) --> cached{Cached?}
+    cached -->|Yes| done((Done))
+    cached -- No --> db[(Database)]
+    db -. fetch .-> done
+```
+
+| Feature | Supported syntax |
+|---|---|
+| Headers and direction | `flowchart` or `graph` with `TB`, `TD`, `BT`, `LR` or `RL`. Omitted direction uses `TB`. |
+| Nodes | Bare IDs, `A[text]`, `A(text)`, `A([text])`, `A((text))`, `A{text}`, `A{{text}}`, `A[(text)]`, `A[[text]]` |
+| Links | `-->`, `---`, `-.->`, `-.-`, `==>`, `===`, `<-->`, `<-.->`, `<==>` |
+| Labels | `A -->\|text\| B`, `A -- text --> B`, `A -. text .-> B`, `A == text ==> B` |
+| Chains and fan-out | `A --> B --> C`, `A & B --> C & D` |
+| Groups | Nested `subgraph id [title]` / `end`, links to group frames, forward references |
+
+Later node declarations replace earlier labels and shapes. Nodes and groups use their Mermaid IDs in JSON output. Images draw the requested shapes and attach paths to their outlines. JSON v1 reports rectangular bounds and routing contacts before the renderer extends contacts to a shape's outline. Arrowheads and stroke styles are image properties.
+
+Flowchart CSS, `style`, `classDef`, `class`, `linkStyle`, local subgraph directions, click handlers, Markdown labels, extended link lengths, circle/cross arrowheads and the `@{...}` shape syntax are not supported. Other Mermaid diagram types are outside the CLI's scope. Unsupported statements return an error before the output file is opened.
 
 ## C API and dynamic loading
 

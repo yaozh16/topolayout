@@ -7,6 +7,13 @@ import { loadPele } from "../engines/pele.mjs";
 import { alignment, metrics } from "./metrics.mjs";
 
 const [, , pele, worker, out] = process.argv;
+const started = Number(process.env.TOPOLAYOUT_BENCH_START ?? Date.now() / 1000);
+function progress(message) {
+  const elapsed = Math.floor(Date.now() / 1000 - started);
+  const minutes = String(Math.floor(elapsed / 60)).padStart(2, "0");
+  const seconds = String(elapsed % 60).padStart(2, "0");
+  console.error(`[${minutes}:${seconds}] ${message}`);
+}
 const runPele = await loadPele(pele);
 // Map benchmark case IDs to the public input files.
 const cases = {
@@ -56,7 +63,8 @@ const engines = {topolayout: "topolayout", pele: "Pele", shoal: "Shoal"};
 const results = [];
 const index = ["# Layout comparison", "", `| Example | ${Object.values(engines).join(" | ")} |`, "|---|---|---|---|"];
 for (const engine of Object.keys(engines)) mkdirSync(join(out, engine), {recursive: true});
-for (const [name, basename] of Object.entries(cases)) {
+const inputs = Object.entries(cases);
+for (const [caseIndex, [name, basename]] of inputs.entries()) {
   const slug = basename.replace(/^\d+-/, "");
   const input = JSON.parse(readFileSync(new URL(`../../examples/input-json/${basename}.json`, import.meta.url)));
   input.options = {...input.options, bundling: "off", port_spacing: 16};
@@ -64,13 +72,16 @@ for (const [name, basename] of Object.entries(cases)) {
   const record = comparisons[name] = { labels };
   const cells = [slug];
   for (const [engine, title] of Object.entries(engines)) {
+    const prefix = `[quality ${caseIndex + 1}/${inputs.length}] ${slug} | ${title}`;
     if (engine === "pele" && input.edges.some(e => e.source === e.target)) {
       // Pele draws self-loops in its renderer, outside its layout API.
+      progress(`${prefix} | skipped (self-loops)`);
       cells.push("N/A");
       results.push({ name, engine });
       record[engine] = null;
       continue;
     }
+    progress(prefix);
     const layout = engine === "pele" ? runPele(input, 1).layout
       : JSON.parse(execFileSync(worker, [engine, "1"], {input: JSON.stringify(input)})).layout;
     const graph = record[engine] = numeric(name, input, layout);
@@ -83,6 +94,7 @@ for (const [name, basename] of Object.entries(cases)) {
     cells.push(`![${title}](${file})`);
   }
   index.push(`| ${cells.join(" | ")} |`);
+  progress(`[quality ${caseIndex + 1}/${inputs.length}] ${slug} | completed`);
 }
 // Unsupported cases have a row but never contribute zeroes to a comparison.
 function writeTable(filename, key) {

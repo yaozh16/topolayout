@@ -117,6 +117,7 @@ pub struct Artwork<'a> {
     config: Config,
     cards: Vec<Card>,
     captions: Vec<Block>,
+    styles: Styles,
     title: Block,
     legend: Block,
 }
@@ -172,9 +173,15 @@ impl<'a> Artwork<'a> {
             config,
             cards,
             captions,
+            styles: Styles::default(),
             title,
             legend,
         })
+    }
+
+    /// Style a relationship route in declaration order.
+    pub fn edge_style(&mut self, id: usize) -> &mut crate::render::Style {
+        self.styles.edge(id)
     }
 
     pub fn sizes(&self) -> impl Iterator<Item = Size> + '_ {
@@ -271,7 +278,7 @@ impl<'a> Artwork<'a> {
         // Contacts and rounded bends can use the clear strip around the card.
         Svg::new(
             layout,
-            &Styles::default(),
+            &self.styles,
             |i| diagram.nodes[i].id,
             |i| diagram.groups[i].id,
         )

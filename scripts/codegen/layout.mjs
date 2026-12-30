@@ -1,5 +1,6 @@
 // Map the JSON v1 layout settings and logical views to the public Rust API.
 import { array, fields, integer, number, str, variant } from "./rust.mjs";
+import { config, dimension } from "./text.mjs";
 
 const directions = { TB: "TopToBottom", BT: "BottomToTop", LR: "LeftToRight", RL: "RightToLeft" };
 const distances = [
@@ -48,19 +49,28 @@ export function constraints(rules, target) {
   }).join("\n");
 }
 
-function proxySize({ width, height }) {
-  const defaults = "ViewSpec::DEFAULT_PROXY_SIZE";
-  if (width == null && height == null) return defaults;
-  const w = width == null ? `${defaults}.width` : number(width);
-  const h = height == null ? `${defaults}.height` : number(height);
-  return `Size { width: ${w}, height: ${h} }`;
-}
-
-export function viewSpec(view, edges, diagram) {
+export function viewSpec({ view, edges, groups }, ctx) {
   fields(view, "memberships shared aggregates collapsed_groups");
-  const graph = diagram ? "diagram.as_graph()" : "graph";
+  const graph = ctx.diagram ? "diagram.as_graph()" : "graph";
   const ids = members => `&${array(members.map(str))}.map(|name| ${graph}.node_id(name).unwrap())`;
   const lines = [];
+  const proxySize = (item, text) => {
+    if (typeof item.width === "number" && typeof item.height === "number" && !item.text_layout) {
+      return `Size { width: ${number(item.width)}, height: ${number(item.height)} }`;
+    }
+    const length = value => dimension(value == null || value === "auto" ? "auto" : number(value));
+    const settings = config("node", null, item, { width: length(item.width), height: length(item.height) });
+    const measure = `TextLayout::measure(${str(text)}, &${settings})?`;
+    const detail = item.show_members && (item.height == null || item.height === "auto");
+    if (!ctx.svg && !detail) return `${measure}.size`;
+    lines.push(`let text = ${measure};`, `let ${detail ? "mut " : ""}size = text.size;`);
+    if (detail) lines.push("size.height *= 2.;");
+    if (ctx.svg) {
+      ctx.proxyLayouts = true;
+      lines.push(`proxy_layouts.push((${str(item.id)}, text));`);
+    }
+    return "size";
+  };
   for (const set of view.memberships ?? []) {
     fields(set, "id members");
     lines.push(`spec.add_membership(${str(set.id)}, ${ids(set.members)})?;`);
@@ -70,17 +80,16 @@ export function viewSpec(view, edges, diagram) {
     lines.push(`graph.place_shared(graph.node_id(${str(shared.id)}).unwrap(), ${ids(shared.members)})?;`);
   }
   for (const proxy of view.aggregates ?? []) {
-    fields(proxy, "id members width height show_members");
-    lines.push(`spec.aggregate(${str(proxy.id)}, ${ids(proxy.members)}, ${proxySize(proxy)})?;`);
+    fields(proxy, "id text members width height text_layout show_members");
+    lines.push(`spec.aggregate(${str(proxy.id)}, ${ids(proxy.members)}, ${proxySize(proxy, proxy.text ?? proxy.id)})?;`);
   }
-  for (const group of view.collapsed_groups ?? []) {
-    if (typeof group === "string") {
-      lines.push(`spec.collapse_group(graph.group_id(${str(group)}).unwrap())?;`);
-    } else {
-      fields(group, "id width height show_members");
-      lines.push(`spec.collapse_with_size(graph.group_id(${str(group.id)}).unwrap(), ${proxySize(group)})?;`);
-    }
+  for (const entry of view.collapsed_groups ?? []) {
+    const group = typeof entry === "string" ? { id: entry } : entry;
+    fields(group, "id width height text_layout show_members");
+    const source = groups.find(g => g.id === group.id);
+    const size = proxySize(group, source?.text ?? group.id);
+    lines.push(`spec.collapse_with_size(graph.group_id(${str(group.id)}).unwrap(), ${size})?;`);
   }
-  const mutable = (!diagram && edges.length) || lines.some(line => line.startsWith("spec."));
-  return [`let ${mutable ? "mut " : ""}spec = ViewSpec::new();`, ...lines].join("\n");
+  const mutable = (!ctx.diagram && edges.length) || lines.some(line => line.startsWith("spec."));
+  return [`let ${mutable ? "mut " : ""}spec = ViewSpec::new();`, ctx.proxyLayouts && "let mut proxy_layouts = Vec::new();", ...lines].filter(Boolean).join("\n");
 }

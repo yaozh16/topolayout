@@ -6,10 +6,13 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 from cases import aggregate, machine, membership, pipeline, resources, sockets
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/"benchmarks"))
+from progress import log
 
 
 def compute(exe, doc):
@@ -101,11 +104,13 @@ def main():
     opts = p.parse_args()
     os.sched_setaffinity(0,{int(os.getenv("BENCH_CPU",max(os.sched_getaffinity(0))))})
     rows, drawings = [], {}
-    for name,doc in cases():
+    inputs = list(cases())
+    for index,(name,doc) in enumerate(inputs,1):
         drawings[name] = {}
         for mode in ("baseline","off","auto"):
             if mode=="baseline" and (not opts.baseline or "view" in doc):
                 continue
+            log(f"[topology {index}/{len(inputs)}] {name} | {mode}")
             current = mode!="baseline"
             req = dict(doc,options={"bundling":mode}) if current else doc
             g = compute(opts.exe if current else opts.baseline,req)
@@ -114,6 +119,7 @@ def main():
                 raise ValueError(f"invalid geometry in {name} {mode}")
             rows.append(row)
             drawings[name][mode] = dict(geometry=g,metrics=row)
+        log(f"[topology {index}/{len(inputs)}] {name} | completed")
     fan = {r["case"]:r["crossings"] for r in rows if r["mode"]=="auto"}
     if fan["socket_fanout-44"]>min(1260,fan["socket_fanout-43"]+420):
         raise ValueError("fan crossing regression")

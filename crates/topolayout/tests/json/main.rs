@@ -1,6 +1,7 @@
 //! The wire contract links visible geometry back to the original request.
 use serde_json::{Value, json};
 use topolayout::json::PreparedRequest;
+mod sizing;
 
 fn layout(doc: &Value) -> Value {
     let bytes = topolayout::json::compute(&serde_json::to_vec(doc).unwrap()).unwrap();
@@ -55,6 +56,7 @@ fn inherited_node_sizes_preserve_bounds_and_routes() {
         "edges": [{"source":"a","target":"b"}, {"source":"a","target":"c"}]
     });
     let explicit = layout(&doc);
+    doc["node_defaults"] = json!({"width":96,"height":40});
     doc["nodes"] = json!([{"id":"a"}, {"id":"b","width":120}, {"id":"c","height":60}]);
     assert_eq!(layout(&doc), explicit);
 
@@ -77,15 +79,16 @@ fn aggregate_and_collapsed_group_dimensions_default_independently() {
         ],
         "edges": [{"source":"a","target":"c"}]
     });
-    for (dimensions, width, height) in [
-        (json!({}), 96., 40.),
-        (json!({"width":10}), 10., 40.),
-        (json!({"height":20}), 96., 20.),
-        (json!({"width":112,"height":48}), 112., 48.),
+    for dimensions in [
+        json!({}),
+        json!({"width":"auto","height":"auto"}),
+        json!({"width":100}),
+        json!({"height":20}),
+        json!({"width":112,"height":48}),
     ] {
         let mut group = dimensions.clone();
         group["id"] = json!("worker");
-        let mut pair = dimensions;
+        let mut pair = dimensions.clone();
         pair["id"] = json!("pair");
         pair["members"] = json!(["a", "b"]);
         doc["view"] = json!({"aggregates":[pair],"collapsed_groups":[group]});
@@ -93,8 +96,19 @@ fn aggregate_and_collapsed_group_dimensions_default_independently() {
         let nodes = drawing["nodes"].as_array().unwrap();
         assert_eq!(nodes.len(), 2);
         for node in nodes {
-            assert_eq!(node["width"], width);
-            assert_eq!(node["height"], height);
+            use topolayout::{Dimension, TextConfig, TextLayout};
+            let config = TextConfig {
+                width: dimensions["width"]
+                    .as_f64()
+                    .map_or(Dimension::Auto, Dimension::Fixed),
+                height: dimensions["height"]
+                    .as_f64()
+                    .map_or(Dimension::Auto, Dimension::Fixed),
+                ..TextConfig::node()
+            };
+            let measured = TextLayout::measure(node["id"].as_str().unwrap(), &config).unwrap();
+            assert_eq!(node["width"], measured.size.width);
+            assert_eq!(node["height"], measured.size.height);
         }
         assert_eq!(drawing["edges"][0]["source"], "pair");
         assert_eq!(drawing["edges"][0]["target"], "worker");

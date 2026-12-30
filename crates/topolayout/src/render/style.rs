@@ -1,6 +1,6 @@
 //! Drawing properties keyed by visible geometry IDs, independent of the layout engine.
 mod config;
-use crate::render::Icon;
+use crate::render::{Icon, NodeShape};
 use crate::{EdgeId, GroupId, NodeId, Point, Rect, TextLayout, text_width};
 pub use config::RenderConfig;
 use std::collections::HashMap;
@@ -29,6 +29,15 @@ impl std::str::FromStr for IconPosition {
     }
 }
 
+/// Which ends of a path carry arrowheads.
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Arrowheads {
+    None,
+    #[default]
+    End,
+    Both,
+}
+
 /// A partial style. Each setter replaces just that property.
 #[derive(Default, Debug, Clone)]
 pub struct Style {
@@ -39,6 +48,8 @@ pub struct Style {
     pub(crate) stroke: Option<String>,
     pub(crate) stroke_width: Option<f64>,
     pub(crate) dashed: bool,
+    pub(crate) shape: NodeShape,
+    pub(crate) arrows: Arrowheads,
     pub(crate) color: Option<String>,
 }
 
@@ -53,6 +64,18 @@ impl Style {
     /// Supply the lines already measured for this rectangle. This never resizes it.
     pub fn text_layout(&mut self, layout: TextLayout) -> &mut Self {
         self.text = Some(Box::new(layout));
+        self
+    }
+
+    /// Draw this outline inside the node bounds.
+    pub fn shape(&mut self, shape: NodeShape) -> &mut Self {
+        self.shape = shape;
+        self
+    }
+
+    /// Set the arrowheads on an edge without reversing its layout direction.
+    pub fn arrows(&mut self, arrows: Arrowheads) -> &mut Self {
+        self.arrows = arrows;
         self
     }
 

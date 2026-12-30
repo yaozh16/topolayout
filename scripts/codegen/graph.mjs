@@ -1,25 +1,7 @@
 // Build each graph in JSON insertion order. Reuse the same sequence for both programs.
 import { constraints, options, viewSpec } from "./layout.mjs";
+import { config, dimension } from "./text.mjs";
 import { array, calls, fields, number, str, variant } from "./rust.mjs";
-
-function config(kind, defaults, item, dimensions = {}) {
-  const values = {};
-  for (const metrics of [defaults?.text_layout, item.text_layout]) {
-    if (!metrics) continue;
-    fields(metrics, "font_size line_height padding_x padding_y baseline_em");
-    for (const [key, value] of Object.entries(metrics)) {
-      if (value != null) values[key] = number(value);
-    }
-  }
-  if (kind === "group" && values.font_size && !values.line_height) {
-    values.line_height = `TextConfig::group().line_height + (${values.font_size} - TextConfig::group().font_size)`;
-  }
-  const props = Object.entries({ ...dimensions, ...values }).map(([key, value]) => `${key}: ${value}`);
-  const base = `TextConfig::${kind}()`;
-  if (!props.length) return base;
-  if (props.length < 7) props.push(`..${base}`);
-  return `TextConfig { ${props.join(", ")} }`;
-}
 
 function groups({ groups, group_defaults }, ctx) {
   fields(group_defaults, "text_layout");
@@ -50,17 +32,13 @@ function groups({ groups, group_defaults }, ctx) {
     calls(rows, ["name", "text"]), ...parents].filter(Boolean).join("\n");
 }
 
-function dimension(size) {
-  return size === "auto" ? "Dimension::Auto" : `Dimension::Fixed(${size})`;
-}
-
 function nodes({ nodes, node_defaults: defaults }, ctx) {
   fields(defaults, "width height text_layout");
   const rows = nodes.map(node => {
     fields(node, "id text parent width height text_layout");
     const length = axis => {
       const value = node[axis] ?? defaults[axis];
-      if (value == null) return `Graph::DEFAULT_NODE_SIZE.${axis}`;
+      if (value == null) return "auto";
       return value === "auto" ? value : number(value);
     };
     const w = length("width"), h = length("height");
@@ -174,7 +152,7 @@ export function graph(request, ctx) {
     diagram && ctx.defaults,
     groups(request, ctx),
     nodes(request, ctx),
-    view && viewSpec(view, request.edges, diagram),
+    view && viewSpec(request, ctx),
     edges(request, ctx),
     constraints(request.constraints, target),
   ];

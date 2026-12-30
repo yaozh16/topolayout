@@ -1,67 +1,67 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="676" height="448" viewBox="0 0 676 448" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<svg xmlns="http://www.w3.org/2000/svg" width="594" height="432" viewBox="0 0 594 432" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
 <title id="title">Hardware groups</title>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff" rx="12"/>
 <g transform="translate(24 24)">
 <g fill="#007e73">
-  <rect x="0" y="0" width="284" height="192" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
+  <rect x="0" y="0" width="243" height="184" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
   <text x="8" y="12" font-size="11" font-weight="bold">NUMA 0</text>
 </g>
 <g fill="#3866b1">
-  <rect x="344" y="0" width="284" height="192" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
-  <text x="352" y="12" font-size="11" font-weight="bold">NUMA 1</text>
+  <rect x="303" y="0" width="243" height="184" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
+  <text x="311" y="12" font-size="11" font-weight="bold">NUMA 1</text>
 </g>
 <g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
-<path d="M142,64 L142,92 A8 8 0 0 0 150,100 L212,100 A8 8 0 0 1 220,108 L220,136" marker-end="url(#arrow)"><title>CPU 0 → NPU 0</title></path>
-<path d="M486,64 L486,92 A8 8 0 0 1 478,100 L416,100 A8 8 0 0 0 408,108 L408,136" marker-end="url(#arrow)"><title>CPU 1 → NPU 1</title></path>
-<path d="M220,176 L220,260 A8 8 0 0 0 228,268 L266,268" marker-end="url(#arrow)"><title>NPU 0 → MEM</title></path>
-<path d="M408,176 L408,260 A8 8 0 0 1 400,268 L362,268" marker-end="url(#arrow)"><title>NPU 1 → MEM</title></path>
-<path d="M268,149.33333333333334 L360,149.33333333333334" marker-end="url(#arrow)"><title>NPU 0 → NPU 1</title></path>
-<path d="M360,162.66666666666666 L268,162.66666666666666" marker-end="url(#arrow)"><title>NPU 1 → NPU 0</title></path>
-<path d="M142,64 L142,92 A8 8 0 0 1 134,100 L72,100 A8 8 0 0 0 64,108 L64,136" marker-end="url(#arrow)"><title>CPU 0 → Sock 0</title></path>
-<path d="M486,64 L486,92 A8 8 0 0 0 494,100 L556,100 A8 8 0 0 1 564,108 L564,136" marker-end="url(#arrow)"><title>CPU 1 → Sock 1</title></path>
-<path d="M64,176 L64,372 A8 8 0 0 0 72,380 L266,380" marker-end="url(#arrow)"><title>Sock 0 → Sink</title></path>
-<path d="M564,176 L564,372 A8 8 0 0 1 556,380 L362,380" marker-end="url(#arrow)"><title>Sock 1 → Sink</title></path>
+<path d="M122.75,60 L122.75,88 A8 8 0 0 0 130.75,96 L182.5,96 A8 8 0 0 1 190.5,104 L190.5,132" marker-end="url(#arrow)"><title>CPU 0 → NPU 0</title></path>
+<path d="M423.25,60 L423.25,88 A8 8 0 0 1 415.25,96 L363.5,96 A8 8 0 0 0 355.5,104 L355.5,132" marker-end="url(#arrow)"><title>CPU 1 → NPU 1</title></path>
+<path d="M190.5,168 L190.5,250 A8 8 0 0 0 198.5,258 L240.5,258" marker-end="url(#arrow)"><title>NPU 0 → MEM</title></path>
+<path d="M355.5,168 L355.5,250 A8 8 0 0 1 347.5,258 L305.5,258" marker-end="url(#arrow)"><title>NPU 1 → MEM</title></path>
+<path d="M227,144 L319,144" marker-end="url(#arrow)"><title>NPU 0 → NPU 1</title></path>
+<path d="M319,156 L227,156" marker-end="url(#arrow)"><title>NPU 1 → NPU 0</title></path>
+<path d="M122.75,60 L122.75,88 A8 8 0 0 1 114.75,96 L63,96 A8 8 0 0 0 55,104 L55,132" marker-end="url(#arrow)"><title>CPU 0 → Sock 0</title></path>
+<path d="M423.25,60 L423.25,88 A8 8 0 0 0 431.25,96 L483,96 A8 8 0 0 1 491,104 L491,132" marker-end="url(#arrow)"><title>CPU 1 → Sock 1</title></path>
+<path d="M55,168 L55,358 A8 8 0 0 0 63,366 L243,366" marker-end="url(#arrow)"><title>Sock 0 → Sink</title></path>
+<path d="M491,168 L491,358 A8 8 0 0 1 483,366 L303,366" marker-end="url(#arrow)"><title>Sock 1 → Sink</title></path>
 </g>
-<g transform="translate(94 24)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">CPU 0</text>
+<g transform="translate(86.25 24)">
+  <rect width="73" height="36" rx="7" fill="white"/>
+  <rect width="73" height="36" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="36.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">CPU 0</text>
 </g>
-<g transform="translate(438 24)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">CPU 1</text>
+<g transform="translate(386.75 24)">
+  <rect width="73" height="36" rx="7" fill="white"/>
+  <rect width="73" height="36" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="36.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">CPU 1</text>
 </g>
-<g transform="translate(172 136)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">NPU 0</text>
+<g transform="translate(154 132)">
+  <rect width="73" height="36" rx="7" fill="white"/>
+  <rect width="73" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="36.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">NPU 0</text>
 </g>
-<g transform="translate(360 136)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">NPU 1</text>
+<g transform="translate(319 132)">
+  <rect width="73" height="36" rx="7" fill="white"/>
+  <rect width="73" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="36.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">NPU 1</text>
 </g>
-<g transform="translate(266 248)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">MEM</text>
+<g transform="translate(240.5 240)">
+  <rect width="65" height="36" rx="7" fill="white"/>
+  <rect width="65" height="36" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="32.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">MEM</text>
 </g>
-<g transform="translate(16 136)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">Sock 0</text>
+<g transform="translate(16 132)">
+  <rect width="78" height="36" rx="7" fill="white"/>
+  <rect width="78" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="39" y="23.1" text-anchor="middle" font-size="15" font-weight="600">Sock 0</text>
 </g>
-<g transform="translate(516 136)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">Sock 1</text>
+<g transform="translate(452 132)">
+  <rect width="78" height="36" rx="7" fill="white"/>
+  <rect width="78" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="39" y="23.1" text-anchor="middle" font-size="15" font-weight="600">Sock 1</text>
 </g>
-<g transform="translate(266 360)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">Sink</text>
+<g transform="translate(243 348)">
+  <rect width="60" height="36" rx="7" fill="white"/>
+  <rect width="60" height="36" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="30" y="23.1" text-anchor="middle" font-size="15" font-weight="600">Sink</text>
 </g>
 </g>
 </svg>

@@ -1,76 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="528" viewBox="0 0 900 528" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
+<svg xmlns="http://www.w3.org/2000/svg" width="862" height="516" viewBox="0 0 862 516" role="img" aria-labelledby="title" font-family="DejaVu Sans, sans-serif" fill="#14334b">
 <title id="title">Aggregation</title>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="8" refY="4" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#325877"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff" rx="12"/>
 <g transform="translate(24 24)">
 <g fill="#007e73">
-  <rect x="0" y="0" width="404" height="480" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
+  <rect x="0" y="0" width="385" height="468" rx="10" fill-opacity=".05" stroke="#007e73" stroke-opacity=".55"/>
   <text x="8" y="12" font-size="11" font-weight="bold">original</text>
 </g>
 <g fill="#3866b1">
-  <rect x="448" y="0" width="404" height="480" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
-  <text x="456" y="12" font-size="11" font-weight="bold">with aggregate and collapsed_groups</text>
+  <rect x="429" y="0" width="385" height="468" rx="10" fill-opacity=".05" stroke="#3866b1" stroke-opacity=".55"/>
+  <text x="437" y="12" font-size="11" font-weight="bold">with aggregate and collapsed_groups</text>
 </g>
 <g fill="#8053a3">
-  <rect x="28" y="300" width="348" height="152" rx="10" fill-opacity=".05" stroke="#8053a3" stroke-opacity=".55"/>
-  <text x="36" y="312" font-size="11" font-weight="bold">worker</text>
+  <rect x="80.5" y="292" width="224" height="148" rx="10" fill-opacity=".05" stroke="#8053a3" stroke-opacity=".55"/>
+  <text x="88.5" y="304" font-size="11" font-weight="bold">worker</text>
 </g>
 <g fill="none" stroke="#325877" stroke-width="1.8" stroke-linejoin="round">
-<path d="M162.66666666666669,68 L162.66666666666669,94 A8 8 0 0 1 154.66666666666669,102 L132,102 A8 8 0 0 0 124,110 L124,164" marker-end="url(#arrow)"><title>input → a</title></path>
-<path d="M194.66666666666669,68 L194.66666666666669,94 A8 8 0 0 0 202.66666666666669,102 L264,102 A8 8 0 0 1 272,110 L272,164" marker-end="url(#arrow)"><title>input → b</title></path>
-<path d="M178.66666666666669,68 L178.66666666666669,122 A8 8 0 0 1 170.66666666666669,130 L148,130 A8 8 0 0 0 140,138 L140,164" marker-end="url(#arrow)"><title>input → a</title></path>
-<path d="M132,204 L132,356" marker-end="url(#arrow)"><title>a → c</title></path>
-<path d="M272,204 L272,356" marker-end="url(#arrow)"><title>b → d</title></path>
-<path d="M180,376 L224,376" marker-end="url(#arrow)"><title>c → d</title></path>
-<path d="M642,68 L642,164" marker-end="url(#arrow)"><title>input → pair</title></path>
-<path d="M658,68 L658,164" marker-end="url(#arrow)"><title>input → pair</title></path>
-<path d="M650,204 L650,300" marker-end="url(#arrow)"><title>pair → worker</title></path>
+<path d="M163.5,64 L163.5,90.16666666666666 A7.833333333333343 7.833333333333343 0 0 1 155.66666666666666,98 L155.66666666666666,98 A7.833333333333343 7.833333333333343 0 0 0 147.83333333333331,105.83333333333334 L147.83333333333331,160" marker-end="url(#arrow)"><title>input → a</title></path>
+<path d="M195.5,64 L195.5,90 A8 8 0 0 0 203.5,98 L223.5,98 A8 8 0 0 1 231.5,106 L231.5,160" marker-end="url(#arrow)"><title>input → b</title></path>
+<path d="M179.5,64 L179.5,118 A8 8 0 0 1 171.5,126 L167.16666666666669,126 A8 8 0 0 0 159.16666666666669,134 L159.16666666666669,160" marker-end="url(#arrow)"><title>input → a</title></path>
+<path d="M153.5,196 L153.5,348" marker-end="url(#arrow)"><title>a → c</title></path>
+<path d="M231.5,196 L231.5,348" marker-end="url(#arrow)"><title>b → d</title></path>
+<path d="M170.5,366 L214.5,366" marker-end="url(#arrow)"><title>c → d</title></path>
+<path d="M613.5,64 L613.5,160" marker-end="url(#arrow)"><title>input → pair</title></path>
+<path d="M629.5,64 L629.5,160" marker-end="url(#arrow)"><title>input → pair</title></path>
+<path d="M621.5,196 L621.5,292" marker-end="url(#arrow)"><title>pair → worker</title></path>
 </g>
-<g transform="translate(602 300)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">worker</text>
+<g transform="translate(579 292)">
+  <rect width="85" height="36" rx="7" fill="white"/>
+  <rect width="85" height="36" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="42.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">worker</text>
 </g>
-<g transform="translate(130.66666666666669 28)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">input</text>
+<g transform="translate(146 28)">
+  <rect width="67" height="36" rx="7" fill="white"/>
+  <rect width="67" height="36" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="33.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">input</text>
 </g>
-<g transform="translate(84 164)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">a</text>
+<g transform="translate(136.5 160)">
+  <rect width="34" height="36" rx="7" fill="white"/>
+  <rect width="34" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="17" y="23.1" text-anchor="middle" font-size="15" font-weight="600">a</text>
 </g>
-<g transform="translate(224 164)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">b</text>
+<g transform="translate(214.5 160)">
+  <rect width="34" height="36" rx="7" fill="white"/>
+  <rect width="34" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="17" y="23.1" text-anchor="middle" font-size="15" font-weight="600">b</text>
 </g>
-<g transform="translate(84 356)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">c</text>
+<g transform="translate(136.5 348)">
+  <rect width="34" height="36" rx="7" fill="white"/>
+  <rect width="34" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="17" y="23.1" text-anchor="middle" font-size="15" font-weight="600">c</text>
 </g>
-<g transform="translate(224 356)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">d</text>
+<g transform="translate(214.5 348)">
+  <rect width="34" height="36" rx="7" fill="white"/>
+  <rect width="34" height="36" rx="7" fill="#8053a3" fill-opacity=".08" stroke="#8053a3" stroke-width="1.6"/>
+  <text x="17" y="23.1" text-anchor="middle" font-size="15" font-weight="600">d</text>
 </g>
-<g transform="translate(602 28)">
-  <rect width="96" height="40" rx="7" fill="white"/>
-  <rect width="96" height="40" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
-  <text x="48" y="25.1" text-anchor="middle" font-size="15" font-weight="600">input</text>
+<g transform="translate(588 28)">
+  <rect width="67" height="36" rx="7" fill="white"/>
+  <rect width="67" height="36" rx="7" fill="#007e73" fill-opacity=".08" stroke="#007e73" stroke-width="1.6"/>
+  <text x="33.5" y="23.1" text-anchor="middle" font-size="15" font-weight="600">input</text>
 </g>
-<g transform="translate(594 164)">
-  <rect width="112" height="40" rx="7" fill="white"/>
-  <rect width="112" height="40" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
-  <text x="56" y="25.1" text-anchor="middle" font-size="15" font-weight="600">pair</text>
+<g transform="translate(565.5 160)">
+  <rect width="112" height="36" rx="7" fill="white"/>
+  <rect width="112" height="36" rx="7" fill="#3866b1" fill-opacity=".08" stroke="#3866b1" stroke-width="1.6"/>
+  <text x="56" y="23.1" text-anchor="middle" font-size="15" font-weight="600">pair</text>
 </g>
-<text x="156.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
-<text x="156.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
-<text x="296.5" y="254.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
-<text x="296.5" y="273.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
-<text x="674.5" y="248" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
-<text x="674.5" y="267" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="178" y="246.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="178" y="265.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="256" y="246.28571428571428" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="256" y="265.2857142857143" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
+<text x="646" y="240" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">POST</text>
+<text x="646" y="259" text-anchor="middle" font-size="14" fill="#243851" xml:space="preserve">/jobs</text>
 </g>
 </svg>

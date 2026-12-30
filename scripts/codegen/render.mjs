@@ -6,6 +6,7 @@ import { edgeStyles, presentation } from "./styles.mjs";
 
 function supportsDiagram({ groups, edges, view, constraints, style }) {
   return !groups.some(g => g.text != null && g.text !== g.id)
+    && !view?.aggregates?.some(a => a.text != null || a.text_layout || typeof a.width !== "number" || typeof a.height !== "number")
     && !view?.shared?.length && !view?.memberships?.length && !view?.collapsed_groups?.length
     && !constraints.some(c => c.type === "pin")
     && !style?.some(r => r.membership_label)
@@ -86,11 +87,19 @@ function svg(request, ctx, output) {
   if (ctx.nodeLayouts) {
     if (view) {
       if (members.length) memberStyles.push("for (i, text) in &node_layouts { members.node(*i).text_layout(text.clone()); }");
-      styles.push(`for (original, text) in node_layouts {
-        let i = view.origins.node_map[original];
-        if graph.node_id(&view.node_names[i]) == Some(original) { styles.node(i).text_layout(text); }
+      const original = members.length ? "*original" : "original";
+      styles.push(`for (original, text) in ${members.length ? "&" : ""}node_layouts {
+        let i = view.origins.node_map[${original}];
+        if graph.node_id(&view.node_names[i]) == Some(${original}) { styles.node(i).text_layout(text${members.length ? ".clone()" : ""}); }
       }`);
     } else styles.push("for (i, text) in node_layouts { styles.node(i).text_layout(text); }");
+  }
+  if (ctx.proxyLayouts) {
+    styles.push(`for (name, text) in proxy_layouts {
+      if let Some(i) = view.node_names.iter().position(|id| id == name) {
+        styles.node(i).text_layout(text);
+      }
+    }`);
   }
   if (ctx.edgeLayouts) {
     styles.push(view
@@ -124,7 +133,7 @@ function svg(request, ctx, output) {
   styles.push(edgeStyles(request, false));
   body.push(`let ${styles.some(Boolean) ? "mut " : ""}styles = Styles::default();`, ...styles);
   if (view) {
-    const nodeText = viewLabel("node", [...nodes, ...groups]);
+    const nodeText = viewLabel("node", [...nodes, ...groups, ...(view.aggregates ?? [])]);
     const groupText = viewLabel("group", groups);
     body.push(`let mut svg = Svg::new(&view.geometry, &styles, ${nodeText}, ${groupText});
       svg.regions = &view.regions;`);

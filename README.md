@@ -1,6 +1,14 @@
 # [![topolayout · Graph layout for Rust](https://raw.githubusercontent.com/yaozh16/topolayout/main/docs/assets/topolayout.svg)](#quick-start)
 
 <p align="center">
+  <a href="https://crates.io/crates/topolayout"><img alt="crates.io" src="https://img.shields.io/crates/v/topolayout?style=flat-square&amp;labelColor=10233c&amp;color=53e4c5&amp;logo=rust&amp;logoColor=white"></a>
+  <a href="https://docs.rs/topolayout/latest/topolayout/"><img alt="docs.rs API" src="https://img.shields.io/badge/docs.rs-API-89b9ff?style=flat-square&amp;labelColor=10233c"></a>
+  <a href="https://github.com/yaozh16/topolayout#quick-start"><img alt="Minimum supported Rust version" src="https://img.shields.io/crates/msrv/topolayout?style=flat-square&amp;labelColor=10233c&amp;color=bcabff&amp;label=Rust%20MSRV"></a>
+  <a href="https://github.com/yaozh16/topolayout/actions/workflows/features.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/yaozh16/topolayout/features.yml?branch=main&amp;style=flat-square&amp;labelColor=10233c&amp;label=CI"></a>
+  <a href="https://github.com/yaozh16/topolayout/blob/main/docs/gallery.md"><img alt="Drawn with topolayout" src="https://img.shields.io/badge/drawn%20with-topolayout-53e4c5?style=flat-square&amp;labelColor=10233c"></a>
+</p>
+
+<p align="center">
   <strong>topolayout</strong> lays out directed graphs in Rust.<br>
   Get node positions, orthogonal paths and SVGs without external dependencies.<br>
   Enable PNG, JSON or the CLI as needed.
@@ -92,6 +100,15 @@ echo '{"nodes":[{"id":"API"},{"id":"DB"}],"edges":[{"source":"API","target":"DB"
 
 topolayout layout examples/input-json/01-services.json -o services.png
 ```
+
+##### Read Mermaid C4 or Flowcharts
+
+```sh
+topolayout layout examples/input-mermaid/01-containers.mmd -o containers.svg
+topolayout layout examples/input-mermaid/02-flowchart.mmd -o flowchart.png
+```
+
+The CLI accepts `.mmd` and `.mermaid` files and detects Mermaid on standard input. See the [supported syntax](https://github.com/yaozh16/topolayout/blob/main/docs/guide.md#mermaid) and compatibility limits.
 
 <details>
 <summary>More Details</summary>
@@ -289,7 +306,9 @@ cc -std=c11 layout.c -ldl -o layout
 
 ### Layout Quality
 
-Totals across 17 graphs with edge bundling off. The 44-channel graph accounts for most of the crossings and overlapping edge length in Pele and Shoal.
+Totals across the 17 graphs supported by all three engines, with edge bundling off.
+
+<!-- BEGIN benchmark: quality -->
 
 | Metric | topolayout | Pele | Shoal |
 |---|---:|---:|---:|
@@ -298,14 +317,15 @@ Totals across 17 graphs with edge bundling off. The 44-channel graph accounts fo
 | Edge crossings | 18 | 895 | 2,849 |
 | Crossings marked by line jumps | 18 | 0 | 0 |
 | Overlapping edge length | 0 | 81,106 | 600,428 |
-| Bends | 392 | 438 | 658 |
-| Total edge length | 319,385 | 397,415 | 720,074 |
-| Layout area | 9,695,832 | 9,059,669 | 21,154,288 |
+| Bends | 390 | 438 | 658 |
+| Total edge length | 277,062 | 397,415 | 720,074 |
+| Layout area | 7,550,112 | 9,059,669 | 21,154,288 |
+
+<!-- END benchmark: quality -->
 
 | topolayout | Pele | Shoal |
 |:---:|:---:|:---:|
 | [![Nine nodes and 18 edges with line jumps at every crossing][topolayout-crossings]][topolayout-crossings] | [![The same graph routed by Pele][pele-crossings]][pele-crossings] | [![The same graph routed by Shoal][shoal-crossings]][shoal-crossings] |
-| 18 crossings · 18 marked | 12 crossings · 0 marked | 12 crossings · 0 marked |
 
 [topolayout-crossings]: https://raw.githubusercontent.com/yaozh16/topolayout/main/examples/output-svg/15-crossings.json.svg
 [pele-crossings]: https://raw.githubusercontent.com/yaozh16/topolayout/main/docs/assets/pele-crossings.svg
@@ -315,14 +335,18 @@ Totals across 17 graphs with edge bundling off. The 44-channel graph accounts fo
 
 Median layout time with edge bundling off.
 
+<!-- BEGIN benchmark: performance -->
+
 | Graph | Nodes | Edges | topolayout (ms) | Pele (ms) | Shoal (ms) |
 |---|---:|---:|---:|---:|---:|
-| Binary tree | 100 | 99 | 0.104 | 0.272 | 0.329 |
-| Binary tree | 1,000 | 999 | 1.830 | 3.386 | 4.777 |
-| Branching DAG | 100 | 196 | 1.432 | 1.848 | 3.284 |
-| Branching DAG | 1,000 | 1,996 | 175.798 | 43.493 | 243.720 |
-| Cyclic graph | 100 | 118 | 0.189 | 0.483 | 0.509 |
-| Cyclic graph | 1,000 | 1,198 | 2.713 | 8.860 | 8.605 |
+| Binary tree | 100 | 99 | 0.105 | 0.270 | 0.332 |
+| Binary tree | 1,000 | 999 | 1.821 | 3.375 | 4.675 |
+| Branching DAG | 100 | 196 | 1.429 | 1.871 | 3.286 |
+| Branching DAG | 1,000 | 1,996 | 181.425 | 43.902 | 241.227 |
+| Cyclic graph | 100 | 118 | 0.189 | 0.491 | 0.520 |
+| Cyclic graph | 1,000 | 1,198 | 2.694 | 9.274 | 8.419 |
+
+<!-- END benchmark: performance -->
 
 [Full results and reproduction steps](https://github.com/yaozh16/topolayout/blob/main/docs/benchmarks.md)
 

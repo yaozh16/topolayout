@@ -2,6 +2,7 @@
 mod text;
 use crate::core::*;
 use serde::Deserialize;
+use std::collections::HashMap;
 use text::{Length, Metrics};
 
 #[derive(Deserialize)]
@@ -38,14 +39,23 @@ struct View {
     aggregates: Vec<Aggregate>,
     #[serde(default)]
     collapsed_groups: Vec<Collapse>,
+    #[serde(skip)]
+    proxies: HashMap<String, Proxy>,
+}
+
+struct Proxy {
+    text: String,
+    layout: TextLayout,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Aggregate {
     id: String,
     members: Vec<String>,
-    width: Option<f64>,
-    height: Option<f64>,
+    text: Option<String>,
+    width: Option<Length>,
+    height: Option<Length>,
+    text_layout: Option<Box<Metrics>>,
     show_members: Option<bool>,
 }
 #[derive(Deserialize)]
@@ -58,8 +68,9 @@ enum Collapse {
 #[serde(deny_unknown_fields)]
 struct CollapsedGroup {
     id: String,
-    width: Option<f64>,
-    height: Option<f64>,
+    width: Option<Length>,
+    height: Option<Length>,
+    text_layout: Option<Box<Metrics>>,
     show_members: Option<bool>,
 }
 #[derive(Deserialize)]
@@ -279,7 +290,11 @@ impl Request {
                 g.set_parent(&a.id, p)?
             }
         }
-        let mut view = self.view.as_ref().map(|v| v.build(&mut g)).transpose()?;
+        let mut view = self
+            .view
+            .as_mut()
+            .map(|v| v.build(&mut g, &self.groups))
+            .transpose()?;
         for e in &mut self.edges {
             let id = if let Some(spec) = &mut view {
                 let id = spec.add_edge(&mut g, &e.source, &e.target)?;
@@ -326,15 +341,8 @@ fn resolve(g: &Graph, id: &str) -> Result<NodeId, LayoutError> {
         .ok_or_else(|| LayoutError::UnknownNode(id.into()))
 }
 
-fn proxy_size(width: Option<f64>, height: Option<f64>) -> Size {
-    Size {
-        width: width.unwrap_or(ViewSpec::DEFAULT_PROXY_SIZE.width),
-        height: height.unwrap_or(ViewSpec::DEFAULT_PROXY_SIZE.height),
-    }
-}
-
 impl View {
-    fn build(&self, g: &mut Graph) -> Result<ViewSpec, LayoutError> {
+    fn build(&mut self, g: &mut Graph, groups: &[Group]) -> Result<ViewSpec, LayoutError> {
         let mut spec = ViewSpec::new();
         for set in &self.memberships {
             let ids = set
@@ -358,17 +366,37 @@ impl View {
                 .iter()
                 .map(|id| resolve(g, id))
                 .collect::<Result<Vec<_>, _>>()?;
-            spec.aggregate(&item.id, &ids, proxy_size(item.width, item.height))?;
+            let proxy = Proxy::measure(
+                item.text.as_deref().unwrap_or(&item.id),
+                item.width,
+                item.height,
+                item.text_layout.as_deref(),
+            )?;
+            spec.aggregate(
+                &item.id,
+                &ids,
+                proxy.size(item.show_members.unwrap_or(false)),
+            )?;
+            self.proxies.insert(item.id.clone(), proxy);
         }
         for item in &self.collapsed_groups {
-            let (id, size) = match item {
-                Collapse::Name(id) => (id, ViewSpec::DEFAULT_PROXY_SIZE),
-                Collapse::Object(group) => (&group.id, proxy_size(group.width, group.height)),
+            let (id, width, height, metrics, show_members) = match item {
+                Collapse::Name(id) => (id, None, None, None, false),
+                Collapse::Object(group) => (
+                    &group.id,
+                    group.width,
+                    group.height,
+                    group.text_layout.as_deref(),
+                    group.show_members.unwrap_or(false),
+                ),
             };
             let group = g
                 .group_id(id)
                 .ok_or_else(|| LayoutError::UnknownGroup(id.clone()))?;
-            spec.collapse_with_size(group, size)?;
+            let text = groups[group].text.as_deref().unwrap_or(id);
+            let proxy = Proxy::measure(text, width, height, metrics)?;
+            spec.collapse_with_size(group, proxy.size(show_members))?;
+            self.proxies.insert(id.clone(), proxy);
         }
         Ok(spec)
     }

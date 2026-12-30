@@ -3,7 +3,7 @@ use super::{Diagram, Item};
 use crate::Format;
 use serde_json::{Value, json};
 use topolayout::json::Drawing;
-use topolayout::render::c4;
+use topolayout::render::{Arrowheads, c4};
 
 impl<'a> From<&'a Item> for c4::Item<'a> {
     fn from(item: &'a Item) -> Self {
@@ -73,7 +73,12 @@ impl Diagram {
     }
 
     pub(crate) fn export(&self, format: Format) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
-        let art = c4::Artwork::new(self.content(), c4::Config::default())?;
+        let mut art = c4::Artwork::new(self.content(), c4::Config::default())?;
+        for (id, relation) in self.relations.iter().enumerate() {
+            if relation.both {
+                art.edge_style(id).arrows(Arrowheads::Both);
+            }
+        }
         let spacing = Spacing::default();
         let encode = |drawing: &Drawing<'_>| {
             format.encode(|| drawing.to_json(), || Ok(art.svg(drawing.geometry())?))

@@ -2,7 +2,7 @@
 //! Run with `cargo run --release --features render --example draw_memberships`.
 //! Writes `memberships.svg` in the current directory.
 use topolayout::render::{Styles, Svg};
-use topolayout::{Graph, LayoutOptions, TextConfig, TextLayout, ViewSpec};
+use topolayout::{Dimension, Graph, LayoutOptions, TextConfig, TextLayout, ViewSpec};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut graph = Graph::new();
@@ -16,13 +16,50 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     graph.set_parent("west", "host")?;
     graph.set_parent("east", "host")?;
 
-    graph.add_default_node("A")?;
+    let mut node_layouts = Vec::new();
+    let text = TextLayout::measure(
+        "A",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("A", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("A", "west")?;
-    graph.add_default_node("B")?;
+    let text = TextLayout::measure(
+        "B",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("B", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("B", "west")?;
-    graph.add_default_node("C")?;
+    let text = TextLayout::measure(
+        "C",
+        &TextConfig {
+            width: Dimension::Auto,
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("C", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
     graph.set_parent("C", "east")?;
-    graph.add_node("memory", 112.0, Graph::DEFAULT_NODE_SIZE.height)?;
+    let text = TextLayout::measure(
+        "memory",
+        &TextConfig {
+            width: Dimension::Fixed(112.0),
+            height: Dimension::Auto,
+            ..TextConfig::node()
+        },
+    )?;
+    let node = graph.add_node("memory", text.size.width, text.size.height)?;
+    node_layouts.push((node, text));
 
     let mut spec = ViewSpec::new();
     spec.add_membership("team", &["A", "B"].map(|name| graph.node_id(name).unwrap()))?;
@@ -45,6 +82,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     for (i, &original) in view.origins.groups.iter().enumerate() {
         styles.group(i).text_layout(titles[original].clone());
+    }
+
+    for (original, text) in node_layouts {
+        let i = view.origins.node_map[original];
+        if graph.node_id(&view.node_names[i]) == Some(original) {
+            styles.node(i).text_layout(text);
+        }
     }
 
     let mut svg = Svg::new(

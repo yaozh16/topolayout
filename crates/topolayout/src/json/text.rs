@@ -1,6 +1,6 @@
 //! Resolve v1 dimensions and per-field overrides before building the graph.
-use super::{Group, GroupDefaults, Label, LabelText, Node, NodeDefaults};
-use crate::{Dimension, EdgeLabel, Graph, LayoutError, Size, TextConfig, TextLayout};
+use super::{Group, GroupDefaults, Label, LabelText, Node, NodeDefaults, Proxy};
+use crate::{Dimension, EdgeLabel, LayoutError, Size, TextConfig, TextLayout};
 use serde::Deserialize;
 
 #[derive(Clone, Copy, Deserialize)]
@@ -67,35 +67,73 @@ impl Group {
 
 impl Node {
     pub(super) fn measure(&mut self, defaults: &NodeDefaults) -> Result<Size, LayoutError> {
-        let size = Graph::DEFAULT_NODE_SIZE;
-        let width = self
-            .width
-            .or(defaults.width)
-            .map_or(Dimension::Fixed(size.width), Into::into);
-        let height = self
-            .height
-            .or(defaults.height)
-            .map_or(Dimension::Fixed(size.height), Into::into);
+        let config = node_config(
+            self.width.or(defaults.width),
+            self.height.or(defaults.height),
+            defaults
+                .text_layout
+                .iter()
+                .chain(&self.text_layout)
+                .map(Box::as_ref),
+        );
         let text = self.text.as_deref().unwrap_or(&self.id);
-        if let (Dimension::Fixed(width), Dimension::Fixed(height)) = (width, height)
+        if let (Dimension::Fixed(width), Dimension::Fixed(height)) = (config.width, config.height)
             && defaults.text_layout.is_none()
             && self.text_layout.is_none()
             && !text.contains('\n')
         {
             return Ok(Size { width, height });
         }
-        let mut config = TextConfig {
-            width,
-            height,
-            ..TextConfig::node()
-        };
-        for metrics in defaults.text_layout.iter().chain(&self.text_layout) {
-            metrics.apply(&mut config);
-        }
         let layout = TextLayout::measure(text, &config)?;
         let size = layout.size;
         self.layout = Some(Box::new(layout));
         Ok(size)
+    }
+}
+
+// Original and replacement nodes use the same automatic dimensions and leading.
+fn node_config<'a>(
+    width: Option<Length>,
+    height: Option<Length>,
+    metrics: impl Iterator<Item = &'a Metrics>,
+) -> TextConfig {
+    let mut config = TextConfig {
+        width: width.map_or(Dimension::Auto, Into::into),
+        height: height.map_or(Dimension::Auto, Into::into),
+        ..TextConfig::node()
+    };
+    let mut explicit_height = false;
+    for metrics in metrics {
+        metrics.apply(&mut config);
+        explicit_height |= metrics.line_height.is_some();
+    }
+    if !explicit_height {
+        config.line_height += config.font_size - TextConfig::node().font_size;
+    }
+    config
+}
+
+impl Proxy {
+    pub(super) fn size(&self, show_members: bool) -> Size {
+        let mut size = self.layout.size;
+        // Automatic height reserves an equally tall band for the member thumbnail.
+        if show_members && self.layout.config.height == Dimension::Auto {
+            size.height *= 2.;
+        }
+        size
+    }
+
+    pub(super) fn measure(
+        text: &str,
+        width: Option<Length>,
+        height: Option<Length>,
+        metrics: Option<&Metrics>,
+    ) -> Result<Self, LayoutError> {
+        let config = node_config(width, height, metrics.into_iter());
+        Ok(Self {
+            text: text.into(),
+            layout: TextLayout::measure(text, &config)?,
+        })
     }
 }
 
